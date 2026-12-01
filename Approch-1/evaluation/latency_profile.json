@@ -1,0 +1,53 @@
+{
+  "method": "10 warmed single-claim calls, 10 test-batch calls, 10 batches of100; local CPU",
+  "profiles": {
+    "LogisticRegression": {
+      "mean_batch_seconds": 0.00053,
+      "single_claim_latency_ms": 0.3807,
+      "single_claim_p95_ms": 0.4547,
+      "batch_amortized_claim_latency_ms": 0.0008,
+      "throughput_claims_per_second": 1269489.0,
+      "predict_100_claims_seconds": 0.00039
+    },
+    "RandomForest": {
+      "mean_batch_seconds": 0.17934,
+      "single_claim_latency_ms": 125.7671,
+      "single_claim_p95_ms": 139.314,
+      "batch_amortized_claim_latency_ms": 0.2657,
+      "throughput_claims_per_second": 3763.7,
+      "predict_100_claims_seconds": 0.13447
+    },
+    "XGBoost": {
+      "mean_batch_seconds": 0.00444,
+      "single_claim_latency_ms": 1.9503,
+      "single_claim_p95_ms": 2.7356,
+      "batch_amortized_claim_latency_ms": 0.0066,
+      "throughput_claims_per_second": 151937.0,
+      "predict_100_claims_seconds": 0.00267
+    },
+    "SVM": {
+      "mean_batch_seconds": 0.05293,
+      "single_claim_latency_ms": 0.6096,
+      "single_claim_p95_ms": 0.8187,
+      "batch_amortized_claim_latency_ms": 0.0784,
+      "throughput_claims_per_second": 12752.9,
+      "predict_100_claims_seconds": 0.00684
+    },
+    "GradientBoosting": {
+      "mean_batch_seconds": 0.00669,
+      "single_claim_latency_ms": 3.8244,
+      "single_claim_p95_ms": 4.8747,
+      "batch_amortized_claim_latency_ms": 0.0099,
+      "throughput_claims_per_second": 100838.4,
+      "predict_100_claims_seconds": 0.00461
+    },
+    "DenseMLP": {
+      "mean_batch_seconds": 0.00218,
+      "single_claim_latency_ms": 0.394,
+      "single_claim_p95_ms": 0.5739,
+      "batch_amortized_claim_latency_ms": 0.0032,
+      "throughput_claims_per_second": 309109.8,
+      "predict_100_claims_seconds": 0.00058
+    }
+  }
+}

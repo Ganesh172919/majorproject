@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "verified_at_utc": "2026-12-01T05:47:26.431164+00:00",
+  "checkpoints_verified": 6,
+  "train_only_embedding_bins": true,
+  "validation_thresholds_recomputed": true,
+  "result_rows_reproduced": 16,
+  "legacy_checkpoints_unchanged": true,
+  "result_sha256": "2ce9b278ea716a0fa73ab06d3bea85387ab919e8c03e918dcbd506f3ea97ab7a",
+  "protocol_sha256": "05787afb548225d20b5b96bc3c24fcb55350aa5b2a5ea72133cd7b503dc80188",
+  "source_sha256": "952b6e23c9845b9086994c08bc81323575968c318f845ea69e3b9609614b6a45"
+}

@@ -1,0 +1,470 @@
+{
+  "status": "completed",
+  "generated_at_utc": "2026-12-01T05:39:19.076355+00:00",
+  "source_sha256": "952b6e23c9845b9086994c08bc81323575968c318f845ea69e3b9609614b6a45",
+  "protocol": {
+    "name": "TabM with train-only piecewise-linear numerical embeddings",
+    "official_implementation": "https://github.com/yandex-research/tabm",
+    "tabm_version": "0.0.3",
+    "rtdl_num_embeddings_version": "0.0.12",
+    "scenarios": [
+      "intake",
+      "temporal"
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "architecture": {
+      "n_blocks": 2,
+      "d_block": 128,
+      "dropout": 0.1,
+      "k": 16,
+      "arch_type": "tabm"
+    },
+    "embeddings": {
+      "n_bins": 16,
+      "d_embedding": 8,
+      "activation": false,
+      "version": "B"
+    },
+    "optimizer": {
+      "name": "AdamW",
+      "learning_rate": 0.002,
+      "weight_decay": 0.0003
+    },
+    "batch_size": 128,
+    "max_epochs": 100,
+    "patience": 15,
+    "selection": "validation AP, earliest epoch at ties",
+    "positive_weight": "training negatives / training positives",
+    "training_loss": "mean of independent member weighted BCE losses",
+    "inference": "mean member sigmoid probabilities; never sigmoid of mean logits",
+    "threshold": "validation F1, larger threshold at ties",
+    "seed_aggregation": "arithmetic mean of all three predeclared seed probabilities, threshold from their validation mean",
+    "budget_scope": "CPU-constrained fixed configuration; no hyperparameter search or exact paper-benchmark replication",
+    "test_scope": "Previously reviewed internal test partitions. No external or prospective validation."
+  },
+  "checkpoints": [
+    {
+      "path": "Approch-2-DL/models/modern_tabm/intake/seed_42.pt",
+      "sha256": "84f8ca14b8fa6f0cecd349534f9e96f5a7b27106a3a0b6da56a33c464f6333e5"
+    },
+    {
+      "path": "Approch-2-DL/models/modern_tabm/intake/seed_43.pt",
+      "sha256": "aec66909befe6bf2518b9e79a2f007ef793b111c6b78f090171c2b9efd953255"
+    },
+    {
+      "path": "Approch-2-DL/models/modern_tabm/intake/seed_44.pt",
+      "sha256": "049043390f745152e6f8fbc31428f9c6efea22cc3671f64218dd577ab6e68611"
+    },
+    {
+      "path": "Approch-2-DL/models/modern_tabm/temporal/seed_42.pt",
+      "sha256": "6558a623db9095494237f488ba55d30a77a6686262f8504042960cb7b13e13b8"
+    },
+    {
+      "path": "Approch-2-DL/models/modern_tabm/temporal/seed_43.pt",
+      "sha256": "dd7334dc945ba29c51bb7c8ea73051716f178ead5fdf294e59ad36714c52f448"
+    },
+    {
+      "path": "Approch-2-DL/models/modern_tabm/temporal/seed_44.pt",
+      "sha256": "683af94ffb1298fd4d66ccde4d3cdb873aa5a0acfec84b3a39b4130b9ff1bd5e"
+    }
+  ],
+  "results": [
+    {
+      "scenario": "intake",
+      "n": 675,
+      "positives": 40,
+      "feature_count": 28,
+      "seed_results": [
+        {
+          "seed": 42,
+          "threshold": 0.9330534338951111,
+          "validation": {
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "roc_auc": 1.0,
+            "ap": 1.0,
+            "tn": 634,
+            "fp": 0,
+            "fn": 0,
+            "tp": 41,
+            "threshold": 0.9330534338951111,
+            "brier": 0.004332459066063166,
+            "ece_10_bins": 0.006300676391218545
+          },
+          "test": {
+            "accuracy": 0.997037037037037,
+            "precision": 0.975,
+            "recall": 0.975,
+            "f1": 0.975,
+            "roc_auc": 0.9999212598425197,
+            "ap": 0.998765243902439,
+            "tn": 634,
+            "fp": 1,
+            "fn": 1,
+            "tp": 39,
+            "threshold": 0.9330534338951111,
+            "brier": 0.00954208243638277,
+            "ece_10_bins": 0.013295736625635376
+          }
+        },
+        {
+          "seed": 43,
+          "threshold": 0.8637927770614624,
+          "validation": {
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "roc_auc": 1.0,
+            "ap": 1.0,
+            "tn": 634,
+            "fp": 0,
+            "fn": 0,
+            "tp": 41,
+            "threshold": 0.8637927770614624,
+            "brier": 0.003863707184791565,
+            "ece_10_bins": 0.006593945475200328
+          },
+          "test": {
+            "accuracy": 0.9955555555555555,
+            "precision": 0.9302325581395349,
+            "recall": 1.0,
+            "f1": 0.963855421686747,
+            "roc_auc": 0.9998818897637796,
+            "ap": 0.9982558139534884,
+            "tn": 632,
+            "fp": 3,
+            "fn": 0,
+            "tp": 40,
+            "threshold": 0.8637927770614624,
+            "brier": 0.008791322819888592,
+            "ece_10_bins": 0.012647764405140795
+          }
+        },
+        {
+          "seed": 44,
+          "threshold": 0.7098636627197266,
+          "validation": {
+            "accuracy": 0.9985185185185185,
+            "precision": 0.9761904761904762,
+            "recall": 1.0,
+            "f1": 0.9879518072289156,
+            "roc_auc": 0.9999615295837501,
+            "ap": 0.9994192799070848,
+            "tn": 633,
+            "fp": 1,
+            "fn": 0,
+            "tp": 41,
+            "threshold": 0.7098636627197266,
+            "brier": 0.0026515412610024214,
+            "ece_10_bins": 0.004527223534575939
+          },
+          "test": {
+            "accuracy": 0.9940740740740741,
+            "precision": 0.9090909090909091,
+            "recall": 1.0,
+            "f1": 0.9523809523809523,
+            "roc_auc": 1.0,
+            "ap": 1.0,
+            "tn": 631,
+            "fp": 4,
+            "fn": 0,
+            "tp": 40,
+            "threshold": 0.7098636627197266,
+            "brier": 0.005903854966163635,
+            "ece_10_bins": 0.010369765411704538
+          }
+        }
+      ],
+      "across_seed_test": {
+        "f1": {
+          "mean": 0.9637454580225665,
+          "sample_sd": 0.011309924747926765
+        },
+        "ap": {
+          "mean": 0.9990070192853091,
+          "sample_sd": 0.0008968766598774542
+        },
+        "recall": {
+          "mean": 0.9916666666666667,
+          "sample_sd": 0.014433756729740658
+        },
+        "brier": {
+          "mean": 0.008079086740811666,
+          "sample_sd": 0.0019208422515965325
+        }
+      },
+      "seed_ensemble": {
+        "threshold": 0.8355699181556702,
+        "validation": {
+          "accuracy": 0.9985185185185185,
+          "precision": 0.9761904761904762,
+          "recall": 1.0,
+          "f1": 0.9879518072289156,
+          "roc_auc": 0.9999615295837501,
+          "ap": 0.9994192799070849,
+          "tn": 633,
+          "fp": 1,
+          "fn": 0,
+          "tp": 41,
+          "threshold": 0.8355699181556702,
+          "brier": 0.0035227607004344463,
+          "ece_10_bins": 0.005865976149647463
+        },
+        "test": {
+          "accuracy": 0.9955555555555555,
+          "precision": 0.9302325581395349,
+          "recall": 1.0,
+          "f1": 0.963855421686747,
+          "roc_auc": 1.0,
+          "ap": 1.0,
+          "tn": 632,
+          "fp": 3,
+          "fn": 0,
+          "tp": 40,
+          "threshold": 0.8355699181556702,
+          "brier": 0.007903643883764744,
+          "ece_10_bins": 0.012133028595686752
+        }
+      },
+      "reference_random_forest": {
+        "accuracy": 0.9985185185185185,
+        "precision": 1.0,
+        "recall": 0.975,
+        "f1": 0.9873417721518988,
+        "roc_auc": 1.0,
+        "ap": 1.0,
+        "tn": 635,
+        "fp": 0,
+        "fn": 1,
+        "tp": 39,
+        "threshold": 0.4166666666666667,
+        "brier": 0.005848823045267489,
+        "ece_10_bins": 0.037846913580246916
+      },
+      "paired_ensemble_minus_reference": {
+        "replicates": 1000,
+        "seed": 20261201,
+        "method": "paired stratified resampling at fixed models and validation thresholds",
+        "interpretation": "Conditional on the observed source and class counts; excludes retraining and external-domain uncertainty.",
+        "intervals": {
+          "delta_f1": [
+            -0.06976744186046513,
+            0.02564102564102566
+          ],
+          "delta_ap": [
+            -2.220446049250313e-16,
+            2.220446049250313e-16
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "temporal",
+      "n": 671,
+      "positives": 37,
+      "feature_count": 28,
+      "seed_results": [
+        {
+          "seed": 42,
+          "threshold": 0.8130238056182861,
+          "validation": {
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "roc_auc": 1.0,
+            "ap": 1.0,
+            "tn": 643,
+            "fp": 0,
+            "fn": 0,
+            "tp": 34,
+            "threshold": 0.8130238056182861,
+            "brier": 0.0015126130310818553,
+            "ece_10_bins": 0.0018237885550294554
+          },
+          "test": {
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "roc_auc": 1.0,
+            "ap": 0.9999999999999996,
+            "tn": 634,
+            "fp": 0,
+            "fn": 0,
+            "tp": 37,
+            "threshold": 0.8130238056182861,
+            "brier": 0.002542265225201845,
+            "ece_10_bins": 0.004519040008240703
+          }
+        },
+        {
+          "seed": 43,
+          "threshold": 0.9722739458084106,
+          "validation": {
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "roc_auc": 1.0,
+            "ap": 1.0,
+            "tn": 643,
+            "fp": 0,
+            "fn": 0,
+            "tp": 34,
+            "threshold": 0.9722739458084106,
+            "brier": 0.004382067825645208,
+            "ece_10_bins": 0.007162248013139411
+          },
+          "test": {
+            "accuracy": 0.9985096870342772,
+            "precision": 1.0,
+            "recall": 0.972972972972973,
+            "f1": 0.9863013698630136,
+            "roc_auc": 0.9999147412396624,
+            "ap": 0.9986139986139984,
+            "tn": 634,
+            "fp": 0,
+            "fn": 1,
+            "tp": 36,
+            "threshold": 0.9722739458084106,
+            "brier": 0.007557205855846405,
+            "ece_10_bins": 0.009659180744521977
+          }
+        },
+        {
+          "seed": 44,
+          "threshold": 0.7917910218238831,
+          "validation": {
+            "accuracy": 1.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "roc_auc": 1.0,
+            "ap": 1.0,
+            "tn": 643,
+            "fp": 0,
+            "fn": 0,
+            "tp": 34,
+            "threshold": 0.7917910218238831,
+            "brier": 0.0012617104221135378,
+            "ece_10_bins": 0.001377872747222603
+          },
+          "test": {
+            "accuracy": 0.9985096870342772,
+            "precision": 1.0,
+            "recall": 0.972972972972973,
+            "f1": 0.9863013698630136,
+            "roc_auc": 1.0,
+            "ap": 1.0,
+            "tn": 634,
+            "fp": 0,
+            "fn": 1,
+            "tp": 36,
+            "threshold": 0.7917910218238831,
+            "brier": 0.0022156406193971634,
+            "ece_10_bins": 0.003612822335405656
+          }
+        }
+      ],
+      "across_seed_test": {
+        "f1": {
+          "mean": 0.9908675799086758,
+          "sample_sd": 0.007908907797118192
+        },
+        "ap": {
+          "mean": 0.9995379995379993,
+          "sample_sd": 0.000800208273305116
+        },
+        "recall": {
+          "mean": 0.981981981981982,
+          "sample_sd": 0.015604061329449314
+        },
+        "brier": {
+          "mean": 0.004105037233481805,
+          "sample_sd": 0.0029941229193552314
+        }
+      },
+      "seed_ensemble": {
+        "threshold": 0.8603710532188416,
+        "validation": {
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "roc_auc": 1.0,
+          "ap": 1.0,
+          "tn": 643,
+          "fp": 0,
+          "fn": 0,
+          "tp": 34,
+          "threshold": 0.8603710532188416,
+          "brier": 0.0018637246685102582,
+          "ece_10_bins": 0.0034039906175628975
+        },
+        "test": {
+          "accuracy": 0.9985096870342772,
+          "precision": 1.0,
+          "recall": 0.972972972972973,
+          "f1": 0.9863013698630136,
+          "roc_auc": 1.0,
+          "ap": 0.9999999999999996,
+          "tn": 634,
+          "fp": 0,
+          "fn": 1,
+          "tp": 36,
+          "threshold": 0.8603710532188416,
+          "brier": 0.0034763808362185955,
+          "ece_10_bins": 0.005874113680797611
+        }
+      },
+      "reference_random_forest": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "ap": 1.0,
+        "tn": 634,
+        "fp": 0,
+        "fn": 0,
+        "tp": 37,
+        "threshold": 0.3566666666666667,
+        "brier": 0.004923530385825468,
+        "ece_10_bins": 0.038301043219076
+      },
+      "paired_ensemble_minus_reference": {
+        "replicates": 1000,
+        "seed": 20261201,
+        "method": "paired stratified resampling at fixed models and validation thresholds",
+        "interpretation": "Conditional on the observed source and class counts; excludes retraining and external-domain uncertainty.",
+        "intervals": {
+          "delta_f1": [
+            -0.04225352112676062,
+            0.0
+          ],
+          "delta_ap": [
+            -2.220446049250313e-16,
+            2.220446049250313e-16
+          ]
+        }
+      }
+    }
+  ],
+  "legacy_checkpoints_unchanged": true,
+  "runtime": {
+    "python": "3.15.0",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.4",
+    "tabm": "0.0.3",
+    "rtdl_num_embeddings": "0.0.12"
+  },
+  "scope": "Supplementary retrospective modern-method comparison; deployed model selection is unchanged."
+}

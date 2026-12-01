@@ -1,0 +1,21 @@
+{
+  "generated_at_utc": "2026-11-12T02:05:32.535222+00:00",
+  "offline_tests": {
+    "run": 13,
+    "failures": 0,
+    "errors": 0,
+    "passed": true,
+    "uses_mocked_provider_responses": true
+  },
+  "models": [
+    "respan/span-01-lite:free",
+    "parallel/decisions-fast:free"
+  ],
+  "archived_chat_provider_checks": {
+    "run": 28,
+    "failures": 0,
+    "errors": 0,
+    "passed": true,
+    "uses_mocked_provider_responses": true
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "declared_at_utc": "2026-12-01T05:35:22.622211+00:00",
+  "protocol": {
+    "name": "TabM with train-only piecewise-linear numerical embeddings",
+    "official_implementation": "https://github.com/yandex-research/tabm",
+    "tabm_version": "0.0.3",
+    "rtdl_num_embeddings_version": "0.0.12",
+    "scenarios": [
+      "intake",
+      "temporal"
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "architecture": {
+      "n_blocks": 2,
+      "d_block": 128,
+      "dropout": 0.1,
+      "k": 16,
+      "arch_type": "tabm"
+    },
+    "embeddings": {
+      "n_bins": 16,
+      "d_embedding": 8,
+      "activation": false,
+      "version": "B"
+    },
+    "optimizer": {
+      "name": "AdamW",
+      "learning_rate": 0.002,
+      "weight_decay": 0.0003
+    },
+    "batch_size": 128,
+    "max_epochs": 100,
+    "patience": 15,
+    "selection": "validation AP, earliest epoch at ties",
+    "positive_weight": "training negatives / training positives",
+    "training_loss": "mean of independent member weighted BCE losses",
+    "inference": "mean member sigmoid probabilities; never sigmoid of mean logits",
+    "threshold": "validation F1, larger threshold at ties",
+    "seed_aggregation": "arithmetic mean of all three predeclared seed probabilities, threshold from their validation mean",
+    "budget_scope": "CPU-constrained fixed configuration; no hyperparameter search or exact paper-benchmark replication",
+    "test_scope": "Previously reviewed internal test partitions. No external or prospective validation."
+  },
+  "source_sha256": "952b6e23c9845b9086994c08bc81323575968c318f845ea69e3b9609614b6a45",
+  "split_manifest_sha256": {
+    "intake": "36b77aaf384b26a63c9833dbc9975889d69862d72faa63719721bdd86b032cda",
+    "temporal": "b2aabc9366d096d1aabbd214e7ac427b40de5e73cfe73aab6f11b2f5c7291327"
+  }
+}

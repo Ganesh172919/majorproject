@@ -1,0 +1,16 @@
+{
+  "core_cases": 100,
+  "legitimate": 50,
+  "fraud": 50,
+  "measured_evaluations": 1300,
+  "audits": 100,
+  "billing_pdfs": 100,
+  "decision_mode": "local rules; zero cloud calls",
+  "verdict_counts": {
+    "ESCALATED_TO_SIU": 50,
+    "APPROVED": 36,
+    "FLAGGED_FOR_INVESTIGATION": 14
+  },
+  "extra_cohort": "preserved separately",
+  "caveat": "Balanced empirical demonstration; not independent real-world validation"
+}

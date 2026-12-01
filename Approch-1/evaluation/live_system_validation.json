@@ -1,0 +1,1019 @@
+{
+  "generated_at": "2026-11-12T02:06:07.215359+00:00",
+  "scope": "core live website and model API functionality",
+  "passed": 47,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "Research portal serves all four workspaces and logs",
+      "passed": true,
+      "details": null,
+      "latency_ms": 96.617
+    },
+    {
+      "name": "Six ML checkpoints and 29 features loaded",
+      "passed": true,
+      "details": null,
+      "latency_ms": 12.228
+    },
+    {
+      "name": "Model-running and private routes require sign-in",
+      "passed": true,
+      "details": {
+        "protected_routes": 7
+      },
+      "latency_ms": 68.649
+    },
+    {
+      "name": "Account creation then password sign-in",
+      "passed": true,
+      "details": {
+        "mode": "account-only"
+      },
+      "latency_ms": 303.298
+    },
+    {
+      "name": "Live claim: eleven checkpoints, Agent K, Decision, XAI and review handoff",
+      "passed": true,
+      "details": {
+        "request_id": "39257d50ae34",
+        "total_latency_ms": 373.35,
+        "ml_count": 6,
+        "dl_count": 5,
+        "tool_count": 7
+      },
+      "latency_ms": 392.097
+    },
+    {
+      "name": "Eleven model results persisted in SQLite",
+      "passed": true,
+      "details": null,
+      "latency_ms": 8.281
+    },
+    {
+      "name": "Execution log persisted per claim and hidden from guests",
+      "passed": true,
+      "details": {
+        "stored_stages": 9,
+        "decision_source": "local_policy"
+      },
+      "latency_ms": 8.955
+    },
+    {
+      "name": "12 realistic scenarios through all four paradigms",
+      "passed": true,
+      "details": {
+        "scenarios": 12
+      },
+      "latency_ms": 4643.65
+    },
+    {
+      "name": "Eight held-out workbook cases match all eleven fitted checkpoints through the portal",
+      "passed": true,
+      "details": [
+        {
+          "encounter": "Emergency",
+          "workbook_label": "Fraud",
+          "agent_route": "ESCALATE_TO_SIU",
+          "local_decision": "ESCALATED_TO_SIU",
+          "checkpoints_verified": 11
+        },
+        {
+          "encounter": "Emergency",
+          "workbook_label": "Legitimate",
+          "agent_route": "ROUTINE_REVIEW",
+          "local_decision": "FLAGGED_FOR_INVESTIGATION",
+          "checkpoints_verified": 11
+        },
+        {
+          "encounter": "Inpatient",
+          "workbook_label": "Fraud",
+          "agent_route": "ESCALATE_TO_SIU",
+          "local_decision": "ESCALATED_TO_SIU",
+          "checkpoints_verified": 11
+        },
+        {
+          "encounter": "Inpatient",
+          "workbook_label": "Legitimate",
+          "agent_route": "ROUTINE_REVIEW",
+          "local_decision": "FLAGGED_FOR_INVESTIGATION",
+          "checkpoints_verified": 11
+        },
+        {
+          "encounter": "Outpatient",
+          "workbook_label": "Fraud",
+          "agent_route": "ESCALATE_TO_SIU",
+          "local_decision": "ESCALATED_TO_SIU",
+          "checkpoints_verified": 11
+        },
+        {
+          "encounter": "Outpatient",
+          "workbook_label": "Legitimate",
+          "agent_route": "ROUTINE_REVIEW",
+          "local_decision": "FLAGGED_FOR_INVESTIGATION",
+          "checkpoints_verified": 11
+        },
+        {
+          "encounter": "Routine",
+          "workbook_label": "Fraud",
+          "agent_route": "ESCALATE_TO_SIU",
+          "local_decision": "ESCALATED_TO_SIU",
+          "checkpoints_verified": 11
+        },
+        {
+          "encounter": "Routine",
+          "workbook_label": "Legitimate",
+          "agent_route": "ROUTINE_REVIEW",
+          "local_decision": "APPROVED",
+          "checkpoints_verified": 11
+        }
+      ],
+      "latency_ms": 12791.5
+    },
+    {
+      "name": "Decision catalogue describes provider availability and free OpenRouter models",
+      "passed": true,
+      "details": {
+        "free_models": 2,
+        "live_catalogue": false,
+        "configured": [
+          "openrouter"
+        ]
+      },
+      "latency_ms": 3.058
+    },
+    {
+      "name": "Custom decision call refuses paid OpenRouter models",
+      "passed": true,
+      "details": null,
+      "latency_ms": 4.801
+    },
+    {
+      "name": "Custom decision uses the selected evidence scope",
+      "passed": true,
+      "details": {
+        "scopes": [
+          "quick",
+          "investigation"
+        ],
+        "source": "local_policy"
+      },
+      "latency_ms": 293.129
+    },
+    {
+      "name": "Review handoff preserves Agent K referral and exposes source checks",
+      "passed": true,
+      "details": {
+        "quick": {
+          "route": "ROUTINE_REVIEW",
+          "reason": "Decision support supplied the review route for this evidence scope.",
+          "agent_route": null,
+          "decision_route": "ROUTINE_REVIEW",
+          "checks": []
+        },
+        "investigation": {
+          "route": "MANUAL_REVIEW",
+          "reason": "Agent K recommended a higher level of review. The handoff retains that referral.",
+          "agent_route": "MANUAL_REVIEW",
+          "decision_route": "ROUTINE_REVIEW",
+          "checks": [
+            {
+              "source": "RULE_AGE_SPECIALTY_CONCORDANCE",
+              "action": "Verify the patient age and the provider specialty against the encounter record."
+            },
+            {
+              "source": "RULE_INCOME_BAND_BILLING_SKEW, RULE_INCOME_RATIO_ELEVATED",
+              "action": "Verify the submitted amount and income against their source records."
+            }
+          ]
+        }
+      },
+      "latency_ms": 374.545
+    },
+    {
+      "name": "Live custom decision call: Respan",
+      "passed": true,
+      "details": {
+        "decision_source": "live_decisions",
+        "model_used": "respan/span-01-lite-20260925",
+        "verdict": "APPROVED",
+        "decision_probability": 0.005098,
+        "actual_provider": "openrouter",
+        "attempts": [
+          {
+            "provider": "openrouter",
+            "requested_model": "respan/span-01-lite:free",
+            "key_index": 0,
+            "endpoint": "alpha/decisions",
+            "status": "valid",
+            "http_status": 200,
+            "actual_model": "respan/span-01-lite-20260925",
+            "latency_ms": 818.001
+          }
+        ],
+        "latency_s": 0.8196,
+        "fallback_reason": null
+      },
+      "latency_ms": 940.921
+    },
+    {
+      "name": "Live custom decision call: Parallel",
+      "passed": true,
+      "details": {
+        "decision_source": "live_decisions",
+        "model_used": "parallel/decisions-fast-20261106",
+        "verdict": "ESCALATED_TO_SIU",
+        "decision_probability": 0.931958,
+        "actual_provider": "openrouter",
+        "attempts": [
+          {
+            "provider": "openrouter",
+            "requested_model": "parallel/decisions-fast:free",
+            "key_index": 0,
+            "endpoint": "alpha/decisions",
+            "status": "valid",
+            "http_status": 200,
+            "actual_model": "parallel/decisions-fast-20261106",
+            "latency_ms": 830.117
+          }
+        ],
+        "latency_s": 0.8322,
+        "fallback_reason": null
+      },
+      "latency_ms": 1042.529
+    },
+    {
+      "name": "Live custom decision call: Automatic",
+      "passed": true,
+      "details": {
+        "decision_source": "live_decisions",
+        "model_used": "respan/span-01-lite-20260925",
+        "verdict": "APPROVED",
+        "decision_probability": 0.079725,
+        "actual_provider": "openrouter",
+        "attempts": [
+          {
+            "provider": "openrouter",
+            "requested_model": "respan/span-01-lite:free",
+            "key_index": 0,
+            "endpoint": "alpha/decisions",
+            "status": "valid",
+            "http_status": 200,
+            "actual_model": "respan/span-01-lite-20260925",
+            "latency_ms": 928.426
+          }
+        ],
+        "latency_s": 0.9295,
+        "fallback_reason": null
+      },
+      "latency_ms": 1176.683
+    },
+    {
+      "name": "Read-only what-if uses actual checkpoint inference",
+      "passed": true,
+      "details": {
+        "risk": 0.005878257096702386
+      },
+      "latency_ms": 78.208
+    },
+    {
+      "name": "Live malformed input {\"ClaimAmount\":Infinity}",
+      "passed": true,
+      "details": null,
+      "latency_ms": 3.157
+    },
+    {
+      "name": "Live malformed input {\"ClaimAmount\":NaN}",
+      "passed": true,
+      "details": null,
+      "latency_ms": 2.994
+    },
+    {
+      "name": "Live malformed input {\"PatientAge\":-1}",
+      "passed": true,
+      "details": null,
+      "latency_ms": 2.717
+    },
+    {
+      "name": "Live malformed input {\"ClaimDate\":\"2024-02-30\"}",
+      "passed": true,
+      "details": null,
+      "latency_ms": 2.551
+    },
+    {
+      "name": "Live malformed input {\"ProviderSpecialty\":\"Unknown\"}",
+      "passed": true,
+      "details": null,
+      "latency_ms": 2.533
+    },
+    {
+      "name": "Live malformed input {\"ClaimStatus\":\"Approved\"}",
+      "passed": true,
+      "details": null,
+      "latency_ms": 2.556
+    },
+    {
+      "name": "Live malformed input {\"ClaimLegitimacy\":\"Fraud\"}",
+      "passed": true,
+      "details": null,
+      "latency_ms": 2.729
+    },
+    {
+      "name": "Two-row live vectorized portfolio",
+      "passed": true,
+      "details": {
+        "total_claims": 2,
+        "total_billed_volume": 5000.0,
+        "flagged_fraud_exposure": 0.0,
+        "approved_count": 2,
+        "manual_audit_count": 0,
+        "rejected_count": 0,
+        "clean_approval_rate_pct": 100.0,
+        "average_risk_pct": 1.1,
+        "prep_latency_ms": 8.34,
+        "inference_latency_ms": 61.27,
+        "total_latency_ms": 69.78,
+        "throughput_claims_per_sec": 28.7
+      },
+      "latency_ms": 75.886
+    },
+    {
+      "name": "Twenty-row benchmark portfolio preserves claim diversity",
+      "passed": true,
+      "details": {
+        "total_claims": 20,
+        "total_billed_volume": 140475.21,
+        "flagged_fraud_exposure": 87654.27,
+        "approved_count": 10,
+        "manual_audit_count": 0,
+        "rejected_count": 10,
+        "clean_approval_rate_pct": 50.0,
+        "average_risk_pct": 49.3,
+        "prep_latency_ms": 7.64,
+        "inference_latency_ms": 48.89,
+        "total_latency_ms": 57.11,
+        "throughput_claims_per_sec": 350.2
+      },
+      "latency_ms": 70.699
+    },
+    {
+      "name": "Grounded chat answers from all four approaches",
+      "passed": true,
+      "details": {
+        "response_cards": 4
+      },
+      "latency_ms": 223.532
+    },
+    {
+      "name": "Agent K: seven core tools, reflection plan, timestamps and log boxes",
+      "passed": true,
+      "details": {
+        "tools": [
+          "get_claim_details",
+          "run_ml_predictions",
+          "run_dl_predictions",
+          "run_fraud_rules",
+          "find_similar_claims",
+          "compare_models",
+          "get_explanations"
+        ],
+        "route": "ROUTINE_REVIEW",
+        "fused_pct": 1.0
+      },
+      "latency_ms": 187.938
+    },
+    {
+      "name": "Agent K Gemini synthesis on three varied claims",
+      "passed": true,
+      "details": [
+        {
+          "scenario": "routine_pediatric_visit",
+          "source": "live_llm",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "route": "ROUTINE_REVIEW",
+          "attempts": [
+            {
+              "provider": "gemini",
+              "requested_model": "gemini-3.5-flash-lite",
+              "key_index": 0,
+              "status": "failed",
+              "endpoint": "generateContent",
+              "http_status": 403,
+              "failure_reason": "access rejected",
+              "latency_ms": 568.466
+            },
+            {
+              "provider": "gemini",
+              "requested_model": "gemini-3.5-flash-lite",
+              "key_index": 1,
+              "status": "valid",
+              "endpoint": "generateContent",
+              "http_status": 200,
+              "actual_model": "gemini-3.5-flash-lite",
+              "latency_ms": 1596.427
+            }
+          ],
+          "latency_ms": 2347.28
+        },
+        {
+          "scenario": "inpatient_cardiology_low_income",
+          "source": "live_llm",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "route": "ESCALATE_TO_SIU",
+          "attempts": [
+            {
+              "provider": "gemini",
+              "requested_model": "gemini-3.5-flash-lite",
+              "key_index": 0,
+              "status": "valid",
+              "endpoint": "generateContent",
+              "http_status": 200,
+              "actual_model": "gemini-3.5-flash-lite",
+              "latency_ms": 1292.355
+            }
+          ],
+          "latency_ms": 1492.77
+        },
+        {
+          "scenario": "adult_billed_as_pediatrics",
+          "source": "live_llm",
+          "model": "gemini-3.5-flash-lite",
+          "provider": "gemini",
+          "route": "MANUAL_REVIEW",
+          "attempts": [
+            {
+              "provider": "gemini",
+              "requested_model": "gemini-3.5-flash-lite",
+              "key_index": 0,
+              "status": "valid",
+              "endpoint": "generateContent",
+              "http_status": 200,
+              "actual_model": "gemini-3.5-flash-lite",
+              "latency_ms": 6586.147
+            }
+          ],
+          "latency_ms": 6843.12
+        }
+      ],
+      "latency_ms": 10719.185
+    },
+    {
+      "name": "Legacy service http://127.0.0.1:8000",
+      "passed": true,
+      "details": null,
+      "latency_ms": 40.432
+    },
+    {
+      "name": "Legacy service http://127.0.0.1:3113",
+      "passed": true,
+      "details": null,
+      "latency_ms": 12.342
+    },
+    {
+      "name": "Legacy service http://127.0.0.1:5173",
+      "passed": true,
+      "details": null,
+      "latency_ms": 39.559
+    },
+    {
+      "name": "Legacy service http://127.0.0.1:8020",
+      "passed": true,
+      "details": null,
+      "latency_ms": 25.138
+    },
+    {
+      "name": "Gateway reaches the separate six-stage Agentic service",
+      "passed": true,
+      "details": {
+        "served_by": "approach3-service-8020",
+        "stages": 6
+      },
+      "latency_ms": 61.285
+    },
+    {
+      "name": "Gateway real ml inference: LogisticRegression",
+      "passed": true,
+      "details": {
+        "model_version": "LogisticRegression.joblib",
+        "direct_and_gateway": [
+          {
+            "scenario": "routine_pediatric_visit",
+            "score": 5.861604214883788e-09,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "inpatient_cardiology_low_income",
+            "score": 1.0,
+            "prediction": "Fraud"
+          },
+          {
+            "scenario": "zero_amount_zero_income_edge",
+            "score": 7.536531054586656e-07,
+            "prediction": "Legitimate"
+          }
+        ]
+      },
+      "latency_ms": 98.818
+    },
+    {
+      "name": "Gateway real ml inference: RandomForest",
+      "passed": true,
+      "details": {
+        "model_version": "RandomForest.joblib",
+        "direct_and_gateway": [
+          {
+            "scenario": "routine_pediatric_visit",
+            "score": 0.021296897546897547,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "inpatient_cardiology_low_income",
+            "score": 0.8087423417832105,
+            "prediction": "Fraud"
+          },
+          {
+            "scenario": "zero_amount_zero_income_edge",
+            "score": 0.05239941539941541,
+            "prediction": "Legitimate"
+          }
+        ]
+      },
+      "latency_ms": 349.07
+    },
+    {
+      "name": "Gateway real ml inference: XGBoost",
+      "passed": true,
+      "details": {
+        "model_version": "XGBoost.joblib",
+        "direct_and_gateway": [
+          {
+            "scenario": "routine_pediatric_visit",
+            "score": 1.7837106497609057e-05,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "inpatient_cardiology_low_income",
+            "score": 0.999713122844696,
+            "prediction": "Fraud"
+          },
+          {
+            "scenario": "zero_amount_zero_income_edge",
+            "score": 0.000525611627381295,
+            "prediction": "Legitimate"
+          }
+        ]
+      },
+      "latency_ms": 73.38
+    },
+    {
+      "name": "Gateway real ml inference: SVM",
+      "passed": true,
+      "details": {
+        "model_version": "SVM.joblib",
+        "direct_and_gateway": [
+          {
+            "scenario": "routine_pediatric_visit",
+            "score": 1.543146027058969e-07,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "inpatient_cardiology_low_income",
+            "score": 0.0006223209543812276,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "zero_amount_zero_income_edge",
+            "score": 3.5348922194798514e-07,
+            "prediction": "Legitimate"
+          }
+        ]
+      },
+      "latency_ms": 65.276
+    },
+    {
+      "name": "Gateway real ml inference: GradientBoosting",
+      "passed": true,
+      "details": {
+        "model_version": "GradientBoosting.joblib",
+        "direct_and_gateway": [
+          {
+            "scenario": "routine_pediatric_visit",
+            "score": 3.245762745716989e-05,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "inpatient_cardiology_low_income",
+            "score": 0.9999688602768688,
+            "prediction": "Fraud"
+          },
+          {
+            "scenario": "zero_amount_zero_income_edge",
+            "score": 6.960832547037316e-05,
+            "prediction": "Legitimate"
+          }
+        ]
+      },
+      "latency_ms": 72.047
+    },
+    {
+      "name": "Gateway real ml inference: DenseMLP",
+      "passed": true,
+      "details": {
+        "model_version": "DenseMLP.joblib",
+        "direct_and_gateway": [
+          {
+            "scenario": "routine_pediatric_visit",
+            "score": 1.9094931204856713e-13,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "inpatient_cardiology_low_income",
+            "score": 0.9999209199509951,
+            "prediction": "Fraud"
+          },
+          {
+            "scenario": "zero_amount_zero_income_edge",
+            "score": 6.325831989462598e-13,
+            "prediction": "Legitimate"
+          }
+        ]
+      },
+      "latency_ms": 67.659
+    },
+    {
+      "name": "Gateway real dl inference: MLP",
+      "passed": true,
+      "details": {
+        "model_version": "mlp_best.pt",
+        "direct_and_gateway": [
+          {
+            "scenario": "routine_pediatric_visit",
+            "score": 3.712193052951562e-11,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "inpatient_cardiology_low_income",
+            "score": 1.0,
+            "prediction": "Fraud"
+          },
+          {
+            "scenario": "zero_amount_zero_income_edge",
+            "score": 1.3458097136709313e-10,
+            "prediction": "Legitimate"
+          }
+        ]
+      },
+      "latency_ms": 63.443
+    },
+    {
+      "name": "Gateway real dl inference: ResidualMLP",
+      "passed": true,
+      "details": {
+        "model_version": "residualmlp_best.pt",
+        "direct_and_gateway": [
+          {
+            "scenario": "routine_pediatric_visit",
+            "score": 8.669604028129945e-25,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "inpatient_cardiology_low_income",
+            "score": 1.0,
+            "prediction": "Fraud"
+          },
+          {
+            "scenario": "zero_amount_zero_income_edge",
+            "score": 2.6240312083860047e-27,
+            "prediction": "Legitimate"
+          }
+        ]
+      },
+      "latency_ms": 58.344
+    },
+    {
+      "name": "Gateway real dl inference: CNN1D",
+      "passed": true,
+      "details": {
+        "model_version": "cnn1d_best.pt",
+        "direct_and_gateway": [
+          {
+            "scenario": "routine_pediatric_visit",
+            "score": 1.455369016412078e-07,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "inpatient_cardiology_low_income",
+            "score": 1.0,
+            "prediction": "Fraud"
+          },
+          {
+            "scenario": "zero_amount_zero_income_edge",
+            "score": 5.549922188485823e-10,
+            "prediction": "Legitimate"
+          }
+        ]
+      },
+      "latency_ms": 61.975
+    },
+    {
+      "name": "Gateway real dl inference: TabTransformer",
+      "passed": true,
+      "details": {
+        "model_version": "tabtransformer_best.pt",
+        "direct_and_gateway": [
+          {
+            "scenario": "routine_pediatric_visit",
+            "score": 7.678169566815995e-08,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "inpatient_cardiology_low_income",
+            "score": 0.9984174966812134,
+            "prediction": "Fraud"
+          },
+          {
+            "scenario": "zero_amount_zero_income_edge",
+            "score": 2.7135729396832176e-07,
+            "prediction": "Legitimate"
+          }
+        ]
+      },
+      "latency_ms": 69.618
+    },
+    {
+      "name": "Gateway real dl inference: Autoencoder",
+      "passed": true,
+      "details": {
+        "model_version": "autoencoder_best.pt",
+        "direct_and_gateway": [
+          {
+            "scenario": "routine_pediatric_visit",
+            "score": 0.2513009157173231,
+            "prediction": "Legitimate"
+          },
+          {
+            "scenario": "inpatient_cardiology_low_income",
+            "score": 0.999994254260686,
+            "prediction": "Fraud"
+          },
+          {
+            "scenario": "zero_amount_zero_income_edge",
+            "score": 0.18762472963376498,
+            "prediction": "Legitimate"
+          }
+        ]
+      },
+      "latency_ms": 62.468
+    },
+    {
+      "name": "Gateway rejects nonfinite ml amount",
+      "passed": true,
+      "details": null,
+      "latency_ms": 3.068
+    },
+    {
+      "name": "Gateway rejects nonfinite dl amount",
+      "passed": true,
+      "details": null,
+      "latency_ms": 2.012
+    }
+  ],
+  "scenario_results": [
+    {
+      "scenario": "routine_pediatric_visit",
+      "expected": "legitimate",
+      "ml_mean_pct": 0.4,
+      "dl_mean_pct": 0.0,
+      "agent_k_pct": 0.8,
+      "agent_route": "ROUTINE_REVIEW",
+      "agent_reason": "Measured signals supported routine review without triggering a closer look.",
+      "agent_tools": 7,
+      "decision": "APPROVED",
+      "consensus": "Legitimate",
+      "agreement_pct": 100.0,
+      "latency_ms": 363.07
+    },
+    {
+      "scenario": "dataset_fraud_row_neurology",
+      "expected": "fraud",
+      "ml_mean_pct": 99.0,
+      "dl_mean_pct": 99.9,
+      "agent_k_pct": 90.6,
+      "agent_route": "ESCALATE_TO_SIU",
+      "agent_reason": "Fused score 90.6% met the escalation threshold, with 6 of 6 signals flagging risk.",
+      "agent_tools": 7,
+      "decision": "ESCALATED_TO_SIU",
+      "consensus": "Fraud",
+      "agreement_pct": 100.0,
+      "latency_ms": 341.44
+    },
+    {
+      "scenario": "dataset_legit_row_orthopedics",
+      "expected": "legitimate",
+      "ml_mean_pct": 1.0,
+      "dl_mean_pct": 0.8,
+      "agent_k_pct": 6.0,
+      "agent_route": "ROUTINE_REVIEW",
+      "agent_reason": "Measured signals supported routine review without triggering a closer look.",
+      "agent_tools": 7,
+      "decision": "APPROVED",
+      "consensus": "Legitimate",
+      "agreement_pct": 100.0,
+      "latency_ms": 484.3
+    },
+    {
+      "scenario": "inpatient_cardiology_low_income",
+      "expected": "fraud",
+      "ml_mean_pct": 80.1,
+      "dl_mean_pct": 100.0,
+      "agent_k_pct": 87.0,
+      "agent_route": "ESCALATE_TO_SIU",
+      "agent_reason": "Fused score 87.0% met the escalation threshold, with 6 of 6 signals flagging risk.",
+      "agent_tools": 7,
+      "decision": "ESCALATED_TO_SIU",
+      "consensus": "Fraud",
+      "agreement_pct": 100.0,
+      "latency_ms": 352.16
+    },
+    {
+      "scenario": "adult_billed_as_pediatrics",
+      "expected": "fraud",
+      "ml_mean_pct": 2.5,
+      "dl_mean_pct": 0.2,
+      "agent_k_pct": 15.1,
+      "agent_route": "MANUAL_REVIEW",
+      "agent_reason": "Borderline or conflicting signals triggered a closer look at the claim.",
+      "agent_tools": 8,
+      "decision": "APPROVED",
+      "consensus": "Legitimate",
+      "agreement_pct": 100.0,
+      "latency_ms": 398.78
+    },
+    {
+      "scenario": "routine_upcoding_spike",
+      "expected": "fraud",
+      "ml_mean_pct": 91.8,
+      "dl_mean_pct": 98.8,
+      "agent_k_pct": 88.0,
+      "agent_route": "ESCALATE_TO_SIU",
+      "agent_reason": "Fused score 88.0% met the escalation threshold, with 5 of 6 signals flagging risk.",
+      "agent_tools": 8,
+      "decision": "ESCALATED_TO_SIU",
+      "consensus": "Fraud",
+      "agreement_pct": 100.0,
+      "latency_ms": 395.52
+    },
+    {
+      "scenario": "emergency_split_billing",
+      "expected": "review",
+      "ml_mean_pct": 1.3,
+      "dl_mean_pct": 0.0,
+      "agent_k_pct": 3.6,
+      "agent_route": "ROUTINE_REVIEW",
+      "agent_reason": "Measured signals supported routine review without triggering a closer look.",
+      "agent_tools": 7,
+      "decision": "FLAGGED_FOR_INVESTIGATION",
+      "consensus": "Legitimate",
+      "agreement_pct": 75.0,
+      "latency_ms": 342.47
+    },
+    {
+      "scenario": "legit_emergency_neurology",
+      "expected": "legitimate",
+      "ml_mean_pct": 0.1,
+      "dl_mean_pct": 0.0,
+      "agent_k_pct": 0.8,
+      "agent_route": "ROUTINE_REVIEW",
+      "agent_reason": "Measured signals supported routine review without triggering a closer look.",
+      "agent_tools": 7,
+      "decision": "APPROVED",
+      "consensus": "Legitimate",
+      "agreement_pct": 100.0,
+      "latency_ms": 334.56
+    },
+    {
+      "scenario": "high_income_large_surgery",
+      "expected": "legitimate",
+      "ml_mean_pct": 0.7,
+      "dl_mean_pct": 0.0,
+      "agent_k_pct": 3.6,
+      "agent_route": "ROUTINE_REVIEW",
+      "agent_reason": "Measured signals supported routine review without triggering a closer look.",
+      "agent_tools": 7,
+      "decision": "FLAGGED_FOR_INVESTIGATION",
+      "consensus": "Legitimate",
+      "agreement_pct": 75.0,
+      "latency_ms": 333.01
+    },
+    {
+      "scenario": "zero_amount_zero_income_edge",
+      "expected": "review",
+      "ml_mean_pct": 0.9,
+      "dl_mean_pct": 0.0,
+      "agent_k_pct": 1.3,
+      "agent_route": "ROUTINE_REVIEW",
+      "agent_reason": "Measured signals supported routine review without triggering a closer look.",
+      "agent_tools": 7,
+      "decision": "APPROVED",
+      "consensus": "Legitimate",
+      "agreement_pct": 100.0,
+      "latency_ms": 323.89
+    },
+    {
+      "scenario": "extreme_amount_age_120",
+      "expected": "fraud",
+      "ml_mean_pct": 74.8,
+      "dl_mean_pct": 99.6,
+      "agent_k_pct": 84.8,
+      "agent_route": "ESCALATE_TO_SIU",
+      "agent_reason": "Fused score 84.8% met the escalation threshold, with 6 of 6 signals flagging risk.",
+      "agent_tools": 7,
+      "decision": "ESCALATED_TO_SIU",
+      "consensus": "Fraud",
+      "agreement_pct": 100.0,
+      "latency_ms": 343.32
+    },
+    {
+      "scenario": "cluster_free_intake_track",
+      "expected": "review",
+      "ml_mean_pct": 95.7,
+      "dl_mean_pct": 99.9,
+      "agent_k_pct": 89.2,
+      "agent_route": "ESCALATE_TO_SIU",
+      "agent_reason": "Fused score 89.2% met the escalation threshold, with 6 of 6 signals flagging risk.",
+      "agent_tools": 7,
+      "decision": "ESCALATED_TO_SIU",
+      "consensus": "Fraud",
+      "agreement_pct": 100.0,
+      "latency_ms": 331.42
+    }
+  ],
+  "prior_rate_limit_probe": {
+    "generated_at": "2026-11-11T23:50:21.709864+00:00",
+    "checks": [
+      {
+        "name": "Live custom decision call: Respan",
+        "passed": true,
+        "details": {
+          "decision_source": "local_policy",
+          "model_used": "Rule-Based Expert Adjudicator",
+          "verdict": "APPROVED",
+          "decision_probability": null,
+          "actual_provider": "heuristic",
+          "attempts": [
+            {
+              "provider": "openrouter",
+              "requested_model": "respan/span-01-lite:free",
+              "key_index": 0,
+              "endpoint": "alpha/decisions",
+              "status": "failed",
+              "http_status": 429,
+              "failure_reason": "rate limited",
+              "retry_after_seconds": 180,
+              "latency_ms": 416.69
+            }
+          ],
+          "latency_s": 0.4176,
+          "fallback_reason": "Respan Span-01 Lite: rate limited"
+        },
+        "latency_ms": 524.5
+      },
+      {
+        "name": "Live custom decision call: Automatic",
+        "passed": true,
+        "details": {
+          "decision_source": "live_decisions",
+          "model_used": "parallel/decisions-fast-20261106",
+          "verdict": "APPROVED",
+          "decision_probability": 0.276634,
+          "actual_provider": "openrouter",
+          "attempts": [
+            {
+              "provider": "openrouter",
+              "requested_model": "respan/span-01-lite:free",
+              "endpoint": "alpha/decisions",
+              "status": "skipped",
+              "failure_reason": "cooldown (179 s remaining)",
+              "latency_ms": 0
+            },
+            {
+              "provider": "openrouter",
+              "requested_model": "parallel/decisions-fast:free",
+              "key_index": 0,
+              "endpoint": "alpha/decisions",
+              "status": "valid",
+              "http_status": 200,
+              "actual_model": "parallel/decisions-fast-20261106",
+              "latency_ms": 809.875
+            }
+          ],
+          "latency_s": 0.8109,
+          "fallback_reason": "Respan Span-01 Lite: cooldown (179 s remaining)"
+        },
+        "latency_ms": 1071.715
+      }
+    ]
+  }
+}

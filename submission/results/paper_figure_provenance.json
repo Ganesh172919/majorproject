@@ -1,0 +1,9 @@
+{
+  "source": "submission/results/predictions.csv and research_verification.json",
+  "source_workbook_sha256": "952b6e23c9845b9086994c08bc81323575968c318f845ea69e3b9609614b6a45",
+  "prediction_sha256": "73e822441f70b41e62ac1b06258d9f08df933085d4a131c20ef68608362f788c",
+  "figures": {
+    "verified_intake_pr.png": "aacbf5cac7ed90fc158e5e578aae499a8c1499bf736abfe6834930c8f32bfe7c",
+    "verified_regime_f1.png": "0848e34b7565a4cbefbef6719a64ab14cf8d99895479c9abcafd63aa51cf6165"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "tests_run": 18,
+  "failures": 0,
+  "errors": 0,
+  "passed": true,
+  "uses_isolated_api_fixtures": true,
+  "live_provider_requests": 0
+}

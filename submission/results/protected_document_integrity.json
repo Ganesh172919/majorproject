@@ -1,0 +1,601 @@
+{
+  "verified_at_utc": "2026-12-01T05:29:25.532938+00:00",
+  "status": "passed",
+  "protected_files": 148,
+  "changed": 0,
+  "files": [
+    {
+      "path": "documentation\\index.html",
+      "sha256": "9d8b9dc6e5cfb1084c4e2e02d5080abeccefacc1792c7f203845eb258abb4e77"
+    },
+    {
+      "path": "documentation\\MASTER_FILE_BY_FILE_DOCUMENTATION.md",
+      "sha256": "f6d19b990dbbc6ddad1e5c070004f3e9fd1f5c001c17ed0dc2a52959aba0b6ce"
+    },
+    {
+      "path": "documentation\\README.md",
+      "sha256": "036af0537618f240e04b7afb96c32e6b9d54ee438f3a228c1d3fb9b05006066e"
+    },
+    {
+      "path": "documentation\\agent\\CONTINUOUS_ENGINEERING_LOG.md",
+      "sha256": "57d022157489fbf805b8468db9ff3a1b2a7ec59a4d149321e97dbeca163a1ad7"
+    },
+    {
+      "path": "documentation\\agent\\FILE_INVENTORY.md",
+      "sha256": "9b133b2309132c11dfbe9fe1393c182908c44dc90d86837f70ad35d3623e34ce"
+    },
+    {
+      "path": "documentation\\catalogs\\FILES_APPROACH_1.md",
+      "sha256": "f137421c4d69bc77912b355dbb506d8efef0ba5048550b209c27145002412473"
+    },
+    {
+      "path": "documentation\\catalogs\\FILES_APPROACH_2.md",
+      "sha256": "8548e44f2e3abbb33eff121096d424dd0c5d877748a9ad4525fb49540419075b"
+    },
+    {
+      "path": "documentation\\catalogs\\FILES_APPROACH_3.md",
+      "sha256": "6a4acbced3698b2a907457e58f224778e8f5082c50e2b90499c3eeb402fe2fd2"
+    },
+    {
+      "path": "documentation\\catalogs\\FILES_BACKEND.md",
+      "sha256": "ff4ae0f88c815252ea31ee56cd7c01dcddd66716ff9141cbf38d6bf536c2f473"
+    },
+    {
+      "path": "documentation\\catalogs\\FILES_FRONTEND.md",
+      "sha256": "5b386d64b5aca5cc773c39dfa1efaa27f83b7d89d4a08b5e8dd18a7608cde2df"
+    },
+    {
+      "path": "documentation\\catalogs\\FILES_ML_SERVICE.md",
+      "sha256": "4c682c06e344047f8bbf026c0d2f065ca89960171367684b6334f3638191b174"
+    },
+    {
+      "path": "documentation\\catalogs\\FILES_ROOT_AND_DOCS.md",
+      "sha256": "421df26f67e9cc40ed66930db3b718a46aa6f036bbccc6b7ca4051cf7fd10ef2"
+    },
+    {
+      "path": "documentation\\catalogs\\FILES_SUBMISSION.md",
+      "sha256": "b0e089b2a08803c270e6d719653eb9e9db397233628615b6df5e2deb38f6b25f"
+    },
+    {
+      "path": "documentation\\file_reference\\00_FILE_INDEX.md",
+      "sha256": "02bb302b144a8485c756e72a98f8e7686940c39aecfbca8c22de43fdbd5bdacd"
+    },
+    {
+      "path": "documentation\\file_reference\\01_ROOT_AND_DOCS_FILES.md",
+      "sha256": "b90e4690ccfb4bd8bbf20a041108899f627bbf2748d6bd4004bfbbe66a61be46"
+    },
+    {
+      "path": "documentation\\file_reference\\02_APPROACH_1_FILES.md",
+      "sha256": "4259b433a3179c6cb0d109258e288aebc023a43e153b0d509522c19a087aa574"
+    },
+    {
+      "path": "documentation\\file_reference\\03_APPROACH_2_FILES.md",
+      "sha256": "22c3d13eaef1c68ea110fd5989ec1e6e59f0aa47530d1d4a1e761b13219042c3"
+    },
+    {
+      "path": "documentation\\file_reference\\04_APPROACH_3_FILES.md",
+      "sha256": "a37f1c99a2686adab0dadca192a1d8c4ccbe060e5c7bcf54eace781ff608d521"
+    },
+    {
+      "path": "documentation\\file_reference\\05_BACKEND_FILES.md",
+      "sha256": "d256889e682ee093c0ee1dfe8dbb4ab7285cc2d5dc83409f953864a89d63b1fe"
+    },
+    {
+      "path": "documentation\\file_reference\\06_FRONTEND_FILES.md",
+      "sha256": "bdae96a16e20bd74a84f9a68dbfb1a53650d125727e0b8a7a9837ef39c26e8c5"
+    },
+    {
+      "path": "documentation\\file_reference\\07_ML_SERVICE_FILES.md",
+      "sha256": "a314964a0f1a896e05f3ee838e142c1502c8038bbc04120c507c4fb59e7ac83f"
+    },
+    {
+      "path": "documentation\\file_reference\\08_SUBMISSION_FILES.md",
+      "sha256": "3e8cb80af97d9dadff5649a470c8643cf8e83b373d93a986497ba180fcdb46e9"
+    },
+    {
+      "path": "documentation\\guides\\01_SYSTEM_ARCHITECTURE.md",
+      "sha256": "84de3f78542658d68e7bad00828869d0b1ffe991d4b19d4765fbeb3ab74f0684"
+    },
+    {
+      "path": "documentation\\guides\\02_DATASET_AND_FEATURE_ENGINEERING.md",
+      "sha256": "2b99d4bf65e9b2d8035677413f7704b5cfd664eb47a5c2590a7cbc24f414a485"
+    },
+    {
+      "path": "documentation\\guides\\03_APPROACH_1_CLASSICAL_ML.md",
+      "sha256": "c29cfe20f265cf1dd27672bdfb4e42bd1b6e60ddd3df2fe80bb0516f327fe979"
+    },
+    {
+      "path": "documentation\\guides\\04_APPROACH_2_DEEP_LEARNING.md",
+      "sha256": "2f761fbd30be42cb0880667f243b263f0c43cc1b83d895fe034386fdea7ba55a"
+    },
+    {
+      "path": "documentation\\guides\\05_APPROACH_3_AGENTIC_AI.md",
+      "sha256": "8b63a93180a9736066d2063e461dbd9f076bb5f1c1d765c10cdab7990db36021"
+    },
+    {
+      "path": "documentation\\guides\\06_BACKEND_GATEWAY_NODE_API.md",
+      "sha256": "9f26eb6633ff8826bf0511fea298297f49c293748b3ab504d41d8839e4e5b2da"
+    },
+    {
+      "path": "documentation\\guides\\07_FRONTEND_WEB_DASHBOARD.md",
+      "sha256": "fb480c24e2b55c173f03b4fae17f248528398c09254e82cd7504729af7c764de"
+    },
+    {
+      "path": "documentation\\guides\\08_ML_INFERENCE_MICROSERVICE.md",
+      "sha256": "64b054f7d6ede305e2518ce004ff34c5301935ee58ece8f6b498627666d3cc96"
+    },
+    {
+      "path": "documentation\\guides\\09_SUBMISSION_STANDALONE_LABORATORY.md",
+      "sha256": "7f9ba9840f9e10a32542961163466d2d9b2920895e05cc170ff1f044ae9a28f0"
+    },
+    {
+      "path": "documentation\\guides\\10_FILE_BY_FILE_CATALOG.md",
+      "sha256": "0f811a0689bf8e4933e6b46da569a0d569f4d7f97e3aacc23ad4bc72d49c071c"
+    },
+    {
+      "path": "documentation\\guides\\11_DEPLOYMENT_OPERATIONS_AND_RUNBOOK.md",
+      "sha256": "a83b0fc3e301b242ae76e6936e084737d469b381189e84bfc144862e576dae96"
+    },
+    {
+      "path": "documentation\\readmes\\README.md",
+      "sha256": "310c825dc2081d6ab5b109d7e4a14b02855022159029b3c8ffd545d6be4c8c74"
+    },
+    {
+      "path": "documentation\\readmes\\SUBMISSION_VERIFICATION_REPORT.md",
+      "sha256": "c33765812910d3201bdba40a6e6dda1875011b42930599398704ae51ad9b022d"
+    },
+    {
+      "path": "documentation\\readmes\\Approach-3-Agentic-AI\\README.md",
+      "sha256": "fc9de263a5be3a3ebb4f72d6e8b180c627b12522c799ddc3068a79fc69e7737f"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\README.md",
+      "sha256": "b18d83575bb7f7e652fff4f41b818dfc91558f93d8aa5ed009f3a700f765bf14"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\README.md",
+      "sha256": "8f862eb371be80604405bd751290b369b9c30cad252fcacc957a414314e7b0ab"
+    },
+    {
+      "path": "documentation\\readmes\\backend\\README.md",
+      "sha256": "bdb1f7f1cfdfcba71633a0ec1cad7d852e111cfff4778069bc131c962d46c80d"
+    },
+    {
+      "path": "documentation\\readmes\\docs\\README.md",
+      "sha256": "064e55940cb0125d94a6573b134643ffc12e6c9ec4098b2a753f61a68ea8ca2f"
+    },
+    {
+      "path": "documentation\\readmes\\frontend\\README.md",
+      "sha256": "ab29e5402c750befd733d8c05f5a8d839a316902d5f85e916694f3f73745d7c3"
+    },
+    {
+      "path": "documentation\\readmes\\ml-service\\README.md",
+      "sha256": "cdcb6d9386b6474c9c1ab357aa962d801e4294b8ba56edcf16b084c16f634e12"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\README.md",
+      "sha256": "b283db57ff2eb149699e2038b416973fc239e32666a2c871d2a413b5891714f1"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\data\\README.md",
+      "sha256": "a463f4bd7d4f04a256dc5344ef5fae251c42ef9b46831f0e5fcb0b9254f4d000"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\deliverables\\README.md",
+      "sha256": "02e5621b70445b152827f78bedf5a71c09a7602418113b68b2a579432cc9481f"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\figures\\README.md",
+      "sha256": "2b8ac7f07719d8f1a57934234cbc974d62be6332183105714011b6dfffd099da"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\models\\README.md",
+      "sha256": "cf3865a7aa558bb6f6e93719efead8c3d225a7d06f80a0ea2b56d398953094b6"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\results\\README.md",
+      "sha256": "c4806f81dab5afa413ecdc497253efda741123f801e662250463c883f31e90b0"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\scripts\\README.md",
+      "sha256": "6e4a2d4b905b17c0c0753d199deba2eb410d4503bd4a5f65547273e55a2c1faa"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\website\\README.md",
+      "sha256": "d461bb714f6d6a18bab592a1e5d5e972749d4cc571d850cf3b85bb4ae08a64f9"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\website\\.openai\\README.md",
+      "sha256": "638f54e728ac1cdb979c523c9bb308caffefddfa46f0b2c41a6939f57d13ce1c"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\website\\dist\\README.md",
+      "sha256": "7cf9450bb6315f000f9a108709538e4d5efe49fad17028ea55680ff0ee9bd5da"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\website\\dist\\models\\README.md",
+      "sha256": "e4d793c3434c7ddb18e04b5d0bec0a8d2e76cc048467b38e6c8b9257b124756e"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\models\\baseline\\README.md",
+      "sha256": "f37ec4ebcd03cb54e1ff1cc2e14cea3b0bbde7fcc55f9186db7b42099d2ec9e0"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\models\\intake\\README.md",
+      "sha256": "4d20aaf84d0651ed3c77706574a44a2126e521446f002ce5f86941172594aa7b"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\models\\no_amount\\README.md",
+      "sha256": "f30c8dacd536fb87f83bb56623c913547a19c307e51110ad6e247c52b5c2a76c"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\models\\temporal\\README.md",
+      "sha256": "631618a1c64f302a128445d7ab7e4674afddbb6a4d6f642015cc5ba0a378788f"
+    },
+    {
+      "path": "documentation\\readmes\\submission\\.build\\portable-test\\submission\\README.md",
+      "sha256": "d4fd02710a00aed4346ba0e7c78441ef7bfb46518cdab742acaa4274969215b7"
+    },
+    {
+      "path": "documentation\\readmes\\ml-service\\app\\README.md",
+      "sha256": "0247db9dccfd665bf0409e5b89c66e8c233b454592e6db29fed7efd003ce1a06"
+    },
+    {
+      "path": "documentation\\readmes\\ml-service\\app\\api\\README.md",
+      "sha256": "cbc31747b00b614cb77a197e59e90a72d4b076106e58429b4a5a585b9feb1641"
+    },
+    {
+      "path": "documentation\\readmes\\ml-service\\app\\schemas\\README.md",
+      "sha256": "ac124c60b565f4ae16a936ea9c356d04d9b37271d10aed2266031e96379e9c03"
+    },
+    {
+      "path": "documentation\\readmes\\ml-service\\app\\services\\README.md",
+      "sha256": "5b0da6d4466af15b25a3a6ba8d1026aab91e951f65b79fcd42d8559c30d8a853"
+    },
+    {
+      "path": "documentation\\readmes\\frontend\\src\\README.md",
+      "sha256": "b9023c6a4f77a78c79bd102c6d36c5ed547b645a5774d011dcf6fbf6db7fd204"
+    },
+    {
+      "path": "documentation\\readmes\\frontend\\src\\agentic\\README.md",
+      "sha256": "681fba1b6a191744c7a58c6b5da0a199a540badc7381f18dbd00c8c2dd6d3dd8"
+    },
+    {
+      "path": "documentation\\readmes\\frontend\\src\\components\\README.md",
+      "sha256": "0dd95ce4c0d91e88d7814f366faa92a4ff0706756a02ec429d64dca4b01e83f4"
+    },
+    {
+      "path": "documentation\\readmes\\frontend\\src\\lib\\README.md",
+      "sha256": "8ca312752b64c0eacf06d4a5bfb9e72b675ea9f66c139cf23b011866d7825c0e"
+    },
+    {
+      "path": "documentation\\readmes\\frontend\\src\\pages\\README.md",
+      "sha256": "ced38d231d43f9f2eb2b8f7aea4d74169b2b8170a23c2dfe73ad1a6cdc055561"
+    },
+    {
+      "path": "documentation\\readmes\\frontend\\src\\styles\\README.md",
+      "sha256": "3d2fc390e6466ed2c7563d9e586b7e3d6f0dda0718bb61b0b89d494454561a61"
+    },
+    {
+      "path": "documentation\\readmes\\frontend\\src\\agentic\\components\\README.md",
+      "sha256": "0f5aeb47abb08307a540f9114bdbe299a83890ea10638904a10b1854c04e60de"
+    },
+    {
+      "path": "documentation\\readmes\\frontend\\src\\agentic\\data\\README.md",
+      "sha256": "064bf104abdccec4e133864ea3529e983c1a1cfa1664a49923925dcffd12f68e"
+    },
+    {
+      "path": "documentation\\readmes\\frontend\\src\\agentic\\pages\\README.md",
+      "sha256": "61a17ba1c65d923dd4977d718ad32ddcd0def105942bfc6659f3bd971c413279"
+    },
+    {
+      "path": "documentation\\readmes\\backend\\node-api\\README.md",
+      "sha256": "5e288a6acfb01fe9afe61357e520ff6a0c35c41aeb6eeea841768c74fedd4cba"
+    },
+    {
+      "path": "documentation\\readmes\\backend\\node-api\\shared\\README.md",
+      "sha256": "bd93b34be0ebbfb6a4625d7eec5dea4929427374661bb1b213e65930319cdf8a"
+    },
+    {
+      "path": "documentation\\readmes\\backend\\node-api\\src\\README.md",
+      "sha256": "d9ae3e0f3527d4b51cd1a927ed8cd974a741e3a886d6d349e0bcd70ebb5376a6"
+    },
+    {
+      "path": "documentation\\readmes\\backend\\node-api\\src\\agentic\\README.md",
+      "sha256": "2da4cc6490d0bb14be19a0304ae0edac399cad4f9ad7ce879887905dceeecb27"
+    },
+    {
+      "path": "documentation\\readmes\\backend\\node-api\\src\\controllers\\README.md",
+      "sha256": "81a4af46c88f66bb724f306b6a97a7bf4553e80c586e09a672d523dddf1a2dbe"
+    },
+    {
+      "path": "documentation\\readmes\\backend\\node-api\\src\\middleware\\README.md",
+      "sha256": "58f2601f384d16e2ca3adcccc62d028230fc971cb121a3739f95eda05588e9d0"
+    },
+    {
+      "path": "documentation\\readmes\\backend\\node-api\\src\\routes\\README.md",
+      "sha256": "ffce6c1e8caa0d88e97e63cd09953d1e02872fa3789ba2ea6e7b224eff9352a8"
+    },
+    {
+      "path": "documentation\\readmes\\backend\\node-api\\src\\schemas\\README.md",
+      "sha256": "6ebc8318063bbc842fe54f8c813dcb8f7735313dfc003957e3c472b1d6df7a81"
+    },
+    {
+      "path": "documentation\\readmes\\backend\\node-api\\src\\services\\README.md",
+      "sha256": "85d78cf0f87f70e7897d4359ece36a3fd6631b5ec312a5ce16c5c916dfc10982"
+    },
+    {
+      "path": "documentation\\readmes\\backend\\node-api\\src\\shared\\README.md",
+      "sha256": "fa4f99b590de5a34a25c1ebd53e3976a16cb88f184aedfadba977c109905f939"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\documentation\\README.md",
+      "sha256": "0670cf68fecf6d788122e7bde4d3cc115ff44fd9193ef6da1772cdff3b91d8f7"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\evaluation\\README.md",
+      "sha256": "9a8c4261b230522b5d596edcc6776d725ae918cca08b2b1511439a9d4dc3e3d3"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\logs\\README.md",
+      "sha256": "e5789f5a8e4c40bb73f7833031c26b149d9fb6f2722af61de9e2f5c73076396a"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\models\\README.md",
+      "sha256": "77396d4c2577b61e363131b849aa4d0ca0ae1557b856aaf0cd72ceb094a09f06"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\results\\README.md",
+      "sha256": "220f90a198aeff2105330bf2cced7be4bcadd7cbce3c23e807226b0652e9f17d"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\scripts\\README.md",
+      "sha256": "f4a63b8a90684d7d6ebd1fce3d795d0748e153ee2d24356699df041c1379668b"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\results\\processed\\README.md",
+      "sha256": "898cd7888b935551ceef85503d664f98cd2bf0859fb6bb17dc9f96dc04fdf017"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\models\\autoencoder\\README.md",
+      "sha256": "dfbdf9ef818375e7e11f81e176d7debd1d647b77f5e128e33c8a08047fff9337"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\models\\cnn1d\\README.md",
+      "sha256": "ff990afb8c99eea66d48aba858265fa521ff339fa2a3fdc92441a27575804c00"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\models\\mlp\\README.md",
+      "sha256": "6e90e609a8b2311ac7b3e1dff2bc014f6ea7d6f4ea208d691b7831f95b1d914c"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\models\\residualmlp\\README.md",
+      "sha256": "38bbcbd6c04869e416e02788a09c03cf87477b453381c7a4ea2b46fc71d52b3b"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-2-DL\\models\\tabtransformer\\README.md",
+      "sha256": "5d31b984e469a0955883e3282ecf1c30518e23c90f339d82ba2eb1ae0bb2e900"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\data\\README.md",
+      "sha256": "f877884fa683e87d882dc823384bd158e6d14d5015b4445e2c88a7c718d62ed2"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\database\\README.md",
+      "sha256": "58099f33be9cc028ed33c89614525e371e1aa739f2ec4a6b2cc4f817e0476044"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\docs\\README.md",
+      "sha256": "f91df8dbb6d52724797b2e36143722846eaebc920bcaa6e499f37baca768d484"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\documentation\\README.md",
+      "sha256": "0c240ff0cbf52a6b8354e25147163ee28c67da0d58e870bf162aabaf4ef09b54"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\evaluation\\README.md",
+      "sha256": "700140d11c105a6ae739f0c48fe085f6467577d12ce788e7c00fa40a27ff1c1a"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\logs\\README.md",
+      "sha256": "abac11402bb0056dcf6b47ee29ba5c8e23b5942fb308a9f7bba327e34db3d871"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\models\\README.md",
+      "sha256": "836bea834bc8f92995d877ff379c07fa58f61de60b1621a0e277bbf73e06dc8d"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\notebooks\\README.md",
+      "sha256": "2684616a13bac3b2f3c526ca3d8b7f6e8c5ffd1d7bd9cc59466f1da056899fb1"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\paper\\README.md",
+      "sha256": "5218b57698a737b59525ede43108a716ebb9b30772a5c149fe8170ee9f8efc3a"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\scripts\\README.md",
+      "sha256": "4927c41495900db978658bf462979cbd2665e80b71a037ae1e9c5050ada5dabf"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\src\\README.md",
+      "sha256": "0cbc6db316186318b9920e82047c4987728640aa89b9f6f0d25ddcfe84f23844"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\webapp\\README.md",
+      "sha256": "000d9fdbafdc6edb420363f5c1cfe1767b681f030d15176016c1934b083a94fc"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\webapp\\static\\README.md",
+      "sha256": "06f90a4ff37c61094e18a3644a30a8a17a8db075ec8a8cab571a39ce31572fa0"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\webapp\\templates\\README.md",
+      "sha256": "9d59430e1984bd2742c8ad80dc2c9d9a7ac211cf51561a433b27217384a190c4"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\src\\models\\README.md",
+      "sha256": "af40c8a48fa833c8e1d0a662ffd86eeba2fb8abf71f7606ac58aba4d1732013b"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\paper\\figures\\README.md",
+      "sha256": "b8e1d781460d8bd8f8b67c0f1a74a7f8053e91967e9af4bb3931ce23bdcf0d3d"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\evaluation\\eda_plots\\README.md",
+      "sha256": "e4b27e1919cf4adc9bb243132e4ef0a615decb585e0d2e2dd43399b032d79861"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\docs\\archify\\README.md",
+      "sha256": "e921aa5c1e32c030aa43049001ca0222a583f0ab99815308cdbf60123527db1a"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\docs\\images\\README.md",
+      "sha256": "11e0def4d66f0fc63add8a1440f58a96e048ba3de20068cb8e529f336f5dbfba"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\database\\benchmark_bills\\README.md",
+      "sha256": "ce38692a64b8054f7f993ad0f54983b4a5519199df157fdec88dee1e950389a9"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\database\\dossiers\\README.md",
+      "sha256": "ed6dd1408ba4c19adb5013ddf593d345b512bc6d31b844389859e6c65a96815c"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\data\\processed\\README.md",
+      "sha256": "4b9c6741ccf4ffc8c302b682b5bd39e4bbdbaf78a6315d160461eb42e3387bac"
+    },
+    {
+      "path": "documentation\\readmes\\Approch-1\\data\\raw\\README.md",
+      "sha256": "a31c2df499decbc5dfb1e3a25cc1335a9b9f60aba469d400519000089ae69f3a"
+    },
+    {
+      "path": "documentation\\readmes\\Approach-3-Agentic-AI\\app\\README.md",
+      "sha256": "463ac9ea191e71822e77b54803035b2b5ac613a104b9352178782a2377e8c266"
+    },
+    {
+      "path": "documentation\\readmes\\Approach-3-Agentic-AI\\docs\\README.md",
+      "sha256": "18602ca85cf5741bc7341af3ae0651db0aa9775b12acec4e571e1f05f011ad5d"
+    },
+    {
+      "path": "documentation\\readmes\\Approach-3-Agentic-AI\\documentation\\README.md",
+      "sha256": "bd41935177f61d6155664d2be76b24e1c5311e77601d95049aad09a7e71dcbc1"
+    },
+    {
+      "path": "documentation\\readmes\\Approach-3-Agentic-AI\\evaluation\\README.md",
+      "sha256": "305222a8bbfd5d70dd0c0e0ee174269f8693367cf2670536ec79996a1a4096aa"
+    },
+    {
+      "path": "documentation\\readmes\\Approach-3-Agentic-AI\\app\\api\\README.md",
+      "sha256": "9983918e4f5042f7e1f7bddaa328af5a38142c32ec0dae9190c5fbc07aaa107e"
+    },
+    {
+      "path": "documentation\\readmes\\Approach-3-Agentic-AI\\app\\services\\README.md",
+      "sha256": "5fba48a43d41a8595fdf807cfea10d090c3e98c2b9bae33ef336c2b1dd8fbab3"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\KEY_RESULTS.md",
+      "sha256": "1c412f33280818cbc5a212b061193e1e2a72c6d95acadda4ea7d9467f24df26a"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\results.md",
+      "sha256": "1c412f33280818cbc5a212b061193e1e2a72c6d95acadda4ea7d9467f24df26a"
+    },
+    {
+      "path": "documentation\\modules\\root\\PROJECT_PROGRESS.md",
+      "sha256": "fbe952a3797ddc6684e66fc2d8a387d418aa81f7193f4d747ec421a99d232677"
+    },
+    {
+      "path": "documentation\\modules\\submission\\deliverables\\PROJECT_LOGBOOK.md",
+      "sha256": "601c048ef42e6381fb45a75021957260d7be401300edc8a357404834b786be05"
+    },
+    {
+      "path": "documentation\\modules\\submission\\deliverables\\VIVA_VOCE_PREPARATION_GUIDE.md",
+      "sha256": "30871deec2997ce01c36714397158c3be689bc35a1de5cb485769f7f43b2b2ac"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\docs\\01_project_overview.md",
+      "sha256": "ff18822ec073c70447c58df8297486cc62de86be6b98089e64e046736abb78ad"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\docs\\02_dataset_analysis.md",
+      "sha256": "194e2887f44856c674f946a987dfbdfc1d09ddb4d9455b67e092c63789e3ee88"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\docs\\03_eda.md",
+      "sha256": "95a99a27dec483eb9befbc766fd4952c5a7b391ee15f52aa3b14615221b94d0b"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\docs\\04_methodology.md",
+      "sha256": "6e5022ed0e3b81e317a1b23ee58514810ebabedb25321cb59736e3c365b72f75"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\docs\\05_results.md",
+      "sha256": "6eb19b94a9edf8143736b8dd447736c020e0d236f9d05bcfa5119a309bd99240"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\docs\\06_website_usage.md",
+      "sha256": "8d7587f0dfb8fb4a2eee7fea5d864a7a880598894198782e0acee15212142cdb"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\docs\\07_detailed_learning_notes.md",
+      "sha256": "f9fa6644643411420908ad4ea674ea93e8f445ab2d93bb780f43231bf201c37b"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\documentation\\01_project_overview.md",
+      "sha256": "566bdbd9730ce28fb0f1b85a097555d3c1e9468a72bdf3471dfb2eb72bf50438"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\documentation\\02_dataset_analysis.md",
+      "sha256": "dccb557974cb8e25ede17b17bf29af816ae4fb40953a29f3752aa1b53ea0de40"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\documentation\\03_eda.md",
+      "sha256": "df3bdffec19bf1755c9b99393ad0aab095c827f3c2d47a934b8d2de5cf1cf836"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\documentation\\04_methodology.md",
+      "sha256": "027c3d1eb6b622b7a436d28f3d4d08c01cfde33fcf4d2c8d0fa2f1d7da953481"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\documentation\\05_results.md",
+      "sha256": "7624ba1100f6574a5cc808e68c2a280b86b2614c64b125a9f709d9e71c613f3a"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\documentation\\06_setup_and_usage.md",
+      "sha256": "3f806fbd946e3c482027ee7cdf7b26f1779432da462f2cd1305e11becd01866c"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\documentation\\07_learning_notes.md",
+      "sha256": "3d52e12e41a88de599ce8105db3431f4bf1f977dcafc031e30766488111ac4cc"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\documentation\\08_decision_model_and_xai.md",
+      "sha256": "c3c45775857f552da7eda239c688dd50a1c0567794719706134ae685734b9ca8"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\documentation\\PROJECT_LOGBOOK.md",
+      "sha256": "601c048ef42e6381fb45a75021957260d7be401300edc8a357404834b786be05"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\documentation\\RESEARCH_PROGRESS_AND_SUBMISSION_REPORT.md",
+      "sha256": "687feb84a8616d7b5d9202ce49d844c8965d9dc1a3ee8346f0457a5b5e5d03fd"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\documentation\\VIVA_VOCE_PREPARATION_GUIDE.md",
+      "sha256": "30871deec2997ce01c36714397158c3be689bc35a1de5cb485769f7f43b2b2ac"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\evaluation\\result_analysis.md",
+      "sha256": "a6f3f0c422fb41947513fac87c9c6475271bf2b9de61213123d64b295f4df9e3"
+    },
+    {
+      "path": "documentation\\modules\\Approch-1\\paper\\IEEE_RESEARCH_PAPER.md",
+      "sha256": "6d08ad2e5f1432a60dc3bc89ded4938002d4680d9afe5d0ab3647a4b1282120f"
+    },
+    {
+      "path": "SUBMISSION_VERIFICATION_REPORT.md",
+      "sha256": "c33765812910d3201bdba40a6e6dda1875011b42930599398704ae51ad9b022d"
+    }
+  ],
+  "legacy_checkpoints_match_prior_evidence": 11
+}

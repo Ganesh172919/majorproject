@@ -1,0 +1,65 @@
+{
+  "model": "TabTransformer",
+  "primary_metric": "pr_auc",
+  "checkpoint": "C:\\Users\\RAVIPRAKASH\\mini-project\\Approch-2-DL\\models\\tabtransformer\\tabtransformer_best.pt",
+  "best_epoch": 25,
+  "feature_contract": "Approch-1 frozen 29-feature leakage-excluded baseline",
+  "metrics": {
+    "val": {
+      "accuracy": 0.9881481481481481,
+      "precision": 0.851063829787234,
+      "recall": 0.975609756097561,
+      "f1": 0.9090909090909091,
+      "roc_auc": 0.9988843579287529,
+      "pr_auc": 0.9895076257231289,
+      "threshold": 0.5,
+      "confusion_matrix": [
+        [
+          627,
+          7
+        ],
+        [
+          1,
+          40
+        ]
+      ],
+      "false_positives": 7,
+      "false_negatives": 1,
+      "inference_total_ms": 97.63660001044627,
+      "inference_ms_per_sample": 0.14464681483029077
+    },
+    "test": {
+      "accuracy": 0.9881481481481481,
+      "precision": 0.8333333333333334,
+      "recall": 1.0,
+      "f1": 0.9090909090909091,
+      "roc_auc": 0.9993307086614174,
+      "pr_auc": 0.9903000249802575,
+      "threshold": 0.5,
+      "confusion_matrix": [
+        [
+          627,
+          8
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "false_positives": 8,
+      "false_negatives": 0,
+      "inference_total_ms": 95.65249999286607,
+      "inference_ms_per_sample": 0.14170740739683862
+    }
+  },
+  "inference": {
+    "val": {
+      "samples": 675,
+      "total_ms": 97.63660001044627
+    },
+    "test": {
+      "samples": 675,
+      "total_ms": 95.65249999286607
+    }
+  }
+}

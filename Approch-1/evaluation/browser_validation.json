@@ -1,0 +1,632 @@
+{
+  "tool": "ChatGPT in-app browser",
+  "date": "2026-11-11",
+  "data": "Synthetic local demonstration claims",
+  "combined_portal": {
+    "url": "http://127.0.0.1:8001",
+    "observations": [
+      "Combined inference returned live ML and DL scores, Agent K tools, and a policy decision.",
+      "Free OpenRouter returned HTTP 429 during full evaluation. The request finished using local rules in 2017.8 ms browser time. Reopening the saved run showed all 18 boxes, including seven agent tools, three timed provider attempts and the fallback decision.",
+      "Agent K exposed eight tool outputs, five nearest cases, an 85.3% fused score and a model counterfactual from 93.0% to 2.8% at the peer median.",
+      "The default bill cohort showed 100 entries. Pasting BENCH-1001 returned one match. PDF signatures were verified by the HTTP integration suite.",
+      "An authenticated case assistant request returned HTTP 200.",
+      "The corrected batch demo scored 20 distinct claims, with 10 low-risk recommendations and 10 high-risk referrals, three execution log boxes and 186.4 claims/second in this browser run.",
+      "The decision-only local run returned a SIU referral, used no cloud attempts, and showed a LOCAL status box. The final checks reported zero browser console errors."
+    ]
+  },
+  "react_demo": {
+    "url": "http://127.0.0.1:5173",
+    "observations": [
+      "Random Forest, TabTransformer and Autoencoder returned predictions.",
+      "The six-stage Agentic flow reached its FastAPI service on port 8020.",
+      "The Decision page allowed an OpenRouter to local-rules switch and returned an actual local SIU referral.",
+      "Overview, guide, research, assistant and sign-in views rendered."
+    ]
+  },
+  "screenshots": [
+    "paper/figures/browser_agent_k.png",
+    "paper/figures/browser_execution_logs.png",
+    "paper/figures/browser_batch_triage.png"
+  ],
+  "cloud_failover": {
+    "verified_at": "2026-11-11T11:21:50.670Z",
+    "provider_selection": "OpenRouter first, then Groq or Gemini",
+    "model_selection": "Provider default",
+    "claim": "Synthetic inpatient demonstration",
+    "full_evaluation": {
+      "claim_reference": "CLM-AUDIT-1094",
+      "attempts": [
+        {
+          "provider": "openrouter",
+          "http_status": 429,
+          "latency_ms": 468.03,
+          "cooldown_seconds": 180
+        },
+        {
+          "provider": "groq",
+          "model": "qwen/qwen3.8-27b",
+          "http_status": 200,
+          "latency_ms": 1271.42
+        }
+      ],
+      "decision_source": "live_llm",
+      "decision": "FLAGGED_FOR_INVESTIGATION",
+      "decision_stage_ms": 1743.83
+    },
+    "follow_up": {
+      "endpoint": "/api/decision/custom",
+      "attempted_providers": [
+        "groq"
+      ],
+      "openrouter_cooldown_remaining_seconds": 163,
+      "http_status": 200,
+      "decision_source": "live_llm",
+      "decision_stage_ms": 1044.84
+    },
+    "screenshot": "paper/figures/browser_provider_failover.png"
+  },
+  "account_only": {
+    "tested_at": "2026-11-11T11:34:59.520Z",
+    "ledger": "Isolated SQLite copy",
+    "combined_portal": [
+      "Guests saw Sign In and Create Account before the dashboard.",
+      "Synthetic signup returned to Sign In with an account-created message. A separate password sign-in opened the dashboard.",
+      "Sign Out returned to the entry page."
+    ],
+    "react": [
+      "The gateway accepted signup without signing in.",
+      "A separate password sign-in opened navigation and Decision Model. Sign Out restored the entry page."
+    ],
+    "cloud_test": {
+      "claim_reference": "CLM-AUDIT-1108",
+      "openrouter_status": 429,
+      "openrouter_ms": 532.47,
+      "groq_status": 200,
+      "groq_ms": 1252.68,
+      "decision_source": "live_llm",
+      "model": "qwen/qwen3.8-27b",
+      "verdict": "FLAGGED_FOR_INVESTIGATION",
+      "decision_stage_ms": 1788.8
+    },
+    "agent_k": {
+      "case": "Synthetic billing anomaly",
+      "fused_risk_pct": 85.3,
+      "route": "ESCALATE_TO_SIU",
+      "counterfactual_risk_pct": 2.8,
+      "log_boxes": 13,
+      "review_reason_present": true
+    },
+    "screenshots": [
+      "paper/figures/browser_account_entry.png",
+      "paper/figures/browser_provider_failover.png"
+    ]
+  },
+  "custom_investigation": {
+    "tested_at": "2026-11-11T15:55:08.501Z",
+    "synthetic_claim": "Billing anomaly",
+    "agent_attempts": [
+      {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "status": 403
+      },
+      {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "status": 503
+      },
+      {
+        "provider": "groq",
+        "model": "qwen/qwen3.8-27b",
+        "status": 200
+      }
+    ],
+    "custom_decision": "Investigation scope showed measured ML, DL and Agent K evidence and a local SIU referral",
+    "console_errors": 0,
+    "screenshot": "paper/figures/browser_agent_k_synthesis.png"
+  },
+  "current_run": {
+    "generated_at": "2026-11-11T16:38:16.505Z",
+    "tool": "ChatGPT in-app browser",
+    "mode": "Account-only portal with isolated SQLite copy",
+    "signup_and_signin": true,
+    "lab_scenarios": [
+      {
+        "agent": "ROUTINE REVIEW · 0.8% fused score",
+        "decision": "APPROVED",
+        "name": "Routine pediatric visit",
+        "scoreRows": 11,
+        "scoresShown": true,
+        "source": "Local review rules",
+        "timing": "803"
+      },
+      {
+        "agent": "ESCALATE TO SIU · 87% fused score",
+        "decision": "ESCALATED TO SIU",
+        "name": "High-amount inpatient claim",
+        "scoreRows": 11,
+        "scoresShown": true,
+        "source": "Local review rules",
+        "timing": "450"
+      },
+      {
+        "agent": "MANUAL REVIEW · 15.1% fused score",
+        "decision": "APPROVED",
+        "name": "Adult with pediatric specialty",
+        "scoreRows": 11,
+        "scoresShown": true,
+        "source": "Local review rules",
+        "timing": "487"
+      },
+      {
+        "agent": "ROUTINE REVIEW · 1.5% fused score",
+        "decision": "FLAGGED FOR INVESTIGATION",
+        "name": "Zero amount and income",
+        "scoreRows": 11,
+        "scoresShown": true,
+        "source": "Local review rules",
+        "timing": "457"
+      },
+      {
+        "agent": "ESCALATE TO SIU · 85.3% fused score",
+        "decision": "ESCALATED TO SIU",
+        "name": "Orthopedic billing anomaly",
+        "scoreRows": 11,
+        "scoresShown": true,
+        "source": "Local review rules",
+        "timing": "578"
+      },
+      {
+        "agent": "ROUTINE REVIEW · 0.8% fused score",
+        "decision": "APPROVED",
+        "name": "Emergency neurology claim",
+        "scoreRows": 11,
+        "scoresShown": true,
+        "source": "Local review rules",
+        "timing": "490"
+      }
+    ],
+    "decision_scopes": [
+      "ML, DL and Agent K",
+      "ML and explanation"
+    ],
+    "agent_k_workbench": {
+      "badge": "Legitimate (0.8% Fused Risk) · ROUTINE REVIEW",
+      "tools": 7
+    },
+    "pyTorch_stress_audit": [
+      "Live PyTorch Forward-Pass Audit (Billed $380 • Cluster 0)",
+      "Baseline Mean: 0% | Intake-28 Mean: 0%",
+      "Baseline-29",
+      "MLP",
+      "0.0%",
+      "Legitimate",
+      "Baseline-29",
+      "ResidualMLP",
+      "0.0%",
+      "Legitimate",
+      "Baseline-29",
+      "CNN1D",
+      "0.0%",
+      "Legitimate",
+      "Baseline-29",
+      "TabTransformer",
+      "0.0%",
+      "Legitimate",
+      "Baseline-29"
+    ],
+    "experiment_matrix": {
+      "rows": 32,
+      "temporal_rows": 8
+    },
+    "batch": {
+      "distinctRows": 20,
+      "exportEnabled": true,
+      "rows": 20
+    },
+    "cloud_gemini_lab": {
+      "agent": "qwen/qwen3.8-27b · The review route is fixed as ESCALATE_TO_SIU. Measured data indicates an agent risk percentage of 87.0%, supported by 6 risk votes and 4 rule hits. All 6 measured signals are present, with no missing signals reported. · gemini: cooldown (133 s remaining)",
+      "decision": "Local review rules · gemini: HTTP 503",
+      "logs": [
+        "Agent K · groq attempt 1\nPASS · 652.76 ms\n\nqwen/qwen3.8-27b · HTTP 200",
+        "Agent K synthesis\nPASS · 653.50 ms\n\nqwen/qwen3.8-27b · gemini: cooldown (133 s remaining)",
+        "gemini attempt 1\nFAILED · 3550.34 ms\n\ngemini-3.5-flash-lite · HTTP 503 · HTTP 503",
+        "Decision support\nFALLBACK · 3552.55 ms\n\nClinical Heuristic Decision Engine (Local Fallback) -> ESCALATED_TO_SIU · gemini: HTTP 503"
+      ],
+      "timing": "4662",
+      "verdict": "ESCALATED TO SIU"
+    },
+    "cloud_openrouter_lab": {
+      "agent": "MANUAL REVIEW · 15.1% fused score",
+      "decision": "Groq LLM (qwen/qwen3.8-27b) · openrouter: cooldown (71 s remaining)",
+      "logs": [
+        "groq attempt 1\nPASS · 10819.11 ms\n\nqwen/qwen3.8-27b · HTTP 200",
+        "Decision support\nPASS · 10827.08 ms\n\nGroq LLM (qwen/qwen3.8-27b) -> APPROVED · openrouter: cooldown (71 s remaining)"
+      ],
+      "status": "Adult with pediatric specialty completed in 11791 ms. CLM-AUDIT-1632",
+      "verdict": "APPROVED"
+    },
+    "library": {
+      "pdf_previews": [
+        {
+          "alt": "IEEE research paper · Page 3 of 10",
+          "position": "Page 3 of 10",
+          "title": "IEEE research paper",
+          "width": 1041
+        },
+        {
+          "alt": "IEEE research paper · Page 10 of 10",
+          "position": "Page 10 of 10",
+          "title": "IEEE research paper",
+          "width": 1041
+        },
+        {
+          "alt": "Defense presentation · Slide 1 of 18",
+          "position": "Slide 1 of 18",
+          "title": "Defense presentation",
+          "width": 1280
+        },
+        {
+          "alt": "Defense presentation · Slide 18 of 18",
+          "position": "Slide 18 of 18",
+          "title": "Defense presentation",
+          "width": 1280
+        },
+        {
+          "position": "Page 1 of 12",
+          "title": "Project report PDF",
+          "width": 1012
+        },
+        {
+          "alt": "Technical report · Page 1 of 12",
+          "position": "Page 1 of 12",
+          "title": "Technical report",
+          "width": 1012
+        }
+      ],
+      "document_text": [
+        {
+          "tables": 6,
+          "textLength": 18856,
+          "title": "Project report Word document"
+        },
+        {
+          "tables": 0,
+          "textLength": 27768,
+          "title": "Research draft Word document"
+        },
+        {
+          "tables": 0,
+          "textLength": 10074,
+          "title": "Viva questions"
+        },
+        {
+          "tables": 0,
+          "textLength": 1910,
+          "title": "Project logbook"
+        },
+        {
+          "tables": 0,
+          "textLength": 2038,
+          "title": "Improvements and verification"
+        },
+        {
+          "tables": 0,
+          "textLength": 46985,
+          "title": "IEEE LaTeX source"
+        }
+      ],
+      "statement": {
+        "position": "Page 1 of 2",
+        "title": "Project statement",
+        "width": 1041
+      },
+      "paper_pages_rendered": 10,
+      "slides_rendered": 18
+    },
+    "companion": {
+      "views": [
+        "home",
+        "guide",
+        "classical",
+        "dl",
+        "agentic",
+        "decision",
+        "chat",
+        "auth",
+        "research"
+      ],
+      "demo_requests": [
+        "DECISIONPOST /api/decision/custom200 · 495 msLocal rules · ESCALATED TO SIUApproach 1 · 6 checkpoints: PASS · 217.80 msXAI sensitivity: PASS · 132.19 msDecision mode",
+        "DLPOST /api/dl/predict200 · 354 msTabTransformer → Fraud · score 0.9997 · 29 features · uncalibrated22:04:15 IST",
+        "MLPOST /api/ml/predict200 · 342 msXGBoost → Fraud · score 0.9999 · 29 features · uncalibrated22:04:15 IST",
+        "AGENTPOST /agentic/predict200 · 165 msFraud · score 0.610 · Approach3-RuleAgentChain · approach3-service-8020ingestion: completed · 0.10 msvalidation: completed · 0."
+      ],
+      "slides_link": {
+        "title": "Defense presentation",
+        "width": 1280
+      }
+    },
+    "console_errors": [],
+    "screenshots": [
+      "submission/deliverables/figures/gemini-model-lab-overview.png",
+      "submission/deliverables/figures/gemini-model-lab.png",
+      "submission/deliverables/figures/model-lab-execution-logs.png",
+      "submission/deliverables/figures/submission-library-slides.png"
+    ]
+  },
+  "structured_decisions_run": {
+    "verified_at": "2026-11-12T00:11:29.223Z",
+    "tool": "ChatGPT in-app browser",
+    "database": "isolated SQLite copy",
+    "local_scenarios": [
+      {
+        "case": "Routine pediatric visit",
+        "decision": "APPROVED",
+        "route": "ROUTINE REVIEW · 0.8% fused score",
+        "rows": 11,
+        "timing": "615"
+      },
+      {
+        "case": "High-amount inpatient claim",
+        "decision": "ESCALATED TO SIU",
+        "route": "ESCALATE TO SIU · 87% fused score",
+        "rows": 11,
+        "timing": "483"
+      },
+      {
+        "case": "Orthopedic billing anomaly",
+        "decision": "ESCALATED TO SIU",
+        "route": "ESCALATE TO SIU · 85.3% fused score",
+        "rows": 11,
+        "timing": "478"
+      },
+      {
+        "case": "Emergency neurology claim",
+        "decision": "APPROVED",
+        "route": "ROUTINE REVIEW · 0.8% fused score",
+        "rows": 11,
+        "timing": "384"
+      },
+      {
+        "case": "Adult with pediatric specialty",
+        "decision": "APPROVED",
+        "route": "MANUAL REVIEW · 15.1% fused score",
+        "rows": 11,
+        "timing": "613"
+      },
+      {
+        "case": "Zero amount and income",
+        "decision": "FLAGGED FOR INVESTIGATION",
+        "route": "ROUTINE REVIEW · 1.5% fused score",
+        "rows": 11,
+        "timing": "694"
+      }
+    ],
+    "custom_follow_up": "ML, DL and Agent K",
+    "decision_comparison": [
+      {
+        "boxes": [
+          "openrouter attempt 1\nPASS · 1506.61 ms\n\nrespan/span-01-lite-20260925 · HTTP 200",
+          "Decision model\nPASS · 1509.53 ms\n\nOpenRouter Decisions · Respan Span-01 Lite"
+        ],
+        "row": [
+          "Adult with pediatric specialty",
+          "Respan Span-01 Lite",
+          "investigation",
+          "Do the models disagree?",
+          "respan/span-01-lite-20260925",
+          "48.09%",
+          "2336 ms"
+        ]
+      },
+      {
+        "boxes": [
+          "openrouter attempt 1\nPASS · 1704.74 ms\n\nparallel/decisions-fast-20261106 · HTTP 200",
+          "Decision model\nPASS · 1707.73 ms\n\nOpenRouter Decisions · Parallel Decisions Fast"
+        ],
+        "row": [
+          "Adult with pediatric specialty",
+          "Parallel Decisions Fast",
+          "investigation",
+          "Do the models disagree?",
+          "parallel/decisions-fast-20261106",
+          "28.41%",
+          "2216 ms"
+        ]
+      },
+      {
+        "boxes": [
+          "Decision model\nLOCAL · 0.86 ms\n\nLocal Review Rules"
+        ],
+        "row": [
+          "Adult with pediatric specialty",
+          "Local review rules",
+          "investigation",
+          "Do the models disagree?",
+          "Local rules",
+          "—",
+          "535 ms"
+        ]
+      }
+    ],
+    "automatic_failover": {
+      "answer": "parallel/decisions-fast-20261106 · Typed probability 27.07% · 1224 ms",
+      "attempts": [
+        "openrouter attempt 1\nSKIPPED · 0.00 ms\n\nrespan/span-01-lite:free · HTTP - · cooldown (65 s remaining)",
+        "openrouter attempt 2\nPASS · 834.67 ms\n\nparallel/decisions-fast-20261106 · HTTP 200",
+        "Decision model\nPASS · 839.83 ms\n\nOpenRouter Decisions · Parallel Decisions Fast · Respan Span-01 Lite: cooldown (65 s remaining)"
+      ],
+      "detail": "Study policy output: APPROVED. Mean of 6 available model scores is 0.025; 0 screening indicators were recorded. This does not validate medical necessity, establish fraud, or authorize a payment. APPROVED means no study rule blocked routine human review. The selected model returned 27.1% for the structured review question. The local review route was retained. Respan Span-01 Lite: cooldown (65 s remaining)",
+      "latest": [
+        "Adult with pediatric specialty",
+        "Automatic",
+        "investigation",
+        "parallel/decisions-fast-20261106",
+        "27.07%",
+        "1224 ms"
+      ]
+    },
+    "cloud_overlap": {
+      "boxes": [
+        "Agent K · gemini attempt 1\nFAILED · 737.57 ms\n\ngemini-3.5-flash-lite · HTTP 403 · access rejected",
+        "Agent K · gemini attempt 2\nPASS · 1165.19 ms\n\ngemini-3.5-flash-lite · HTTP 200",
+        "Agent K synthesis\nPASS · 1904.40 ms\n\ngemini-3.5-flash-lite",
+        "Combined cloud review\nPASS · 1905.10 ms\n\nElapsed time for Agent K narration and Decision evidence scheduled together",
+        "openrouter attempt 1\nPASS · 1394.88 ms\n\nparallel/decisions-fast-20261106 · HTTP 200",
+        "Decision support\nPASS · 1401.03 ms\n\nOpenRouter Decisions · Parallel Decisions Fast -> APPROVED"
+      ],
+      "decision": "OpenRouter Decisions · Parallel Decisions Fast · Review signal 28.88%",
+      "modelCount": 11,
+      "total": "Routine pediatric visit completed in 2667 ms. CLM-AUDIT-1631"
+    },
+    "pytorch_checkpoints": 8,
+    "agent_k_tools": 7,
+    "matrix_rows": 32,
+    "batch_rows": 20,
+    "paper_pages": 10,
+    "slides": 18,
+    "report_previews": [
+      {
+        "title": "Project report PDF",
+        "width": 1012
+      },
+      {
+        "title": "Technical report",
+        "width": 1012
+      },
+      {
+        "title": "Project statement",
+        "width": 1041
+      }
+    ],
+    "billing_pdf": {
+      "title": "Hospital statement · BENCH-1001",
+      "width": 1012
+    },
+    "dossier_pdf": {
+      "page": "Page 1 of 1",
+      "width": 1041
+    },
+    "console_errors": [],
+    "screenshots": [
+      "submission/deliverables/figures/decision-defense-in-portal.png"
+    ]
+  },
+  "workbook_backup_run": {
+    "checked_at": "2026-11-12T01:52:40.270Z",
+    "browser": "Codex in-app browser",
+    "workbook": {
+      "summary": "675 held-out claims · 40 fraud labels · Health Insurance Fraud Claims.xlsx",
+      "metric_rows": 13,
+      "routing": "Agent K routes · 557 routine · 88 manual review · 30 SIU. The table uses Agent K’s fused score at the 0.50 cutoff."
+    },
+    "checkpoints": [
+      {
+        "scenario": "legit_routine",
+        "ml": 6,
+        "dl": 5,
+        "feature_counts": [
+          29
+        ],
+        "route": "ROUTINE REVIEW · 0.8% fused score"
+      },
+      {
+        "scenario": "confirmed_fraud",
+        "ml": 6,
+        "dl": 5,
+        "feature_counts": [
+          29
+        ],
+        "route": "ESCALATE TO SIU · 87% fused score"
+      }
+    ],
+    "agent": {
+      "agent": "ESCALATE TO SIU · 87% fused score",
+      "runs": 4,
+      "synthesis": "gemini-3.5-flash-lite · All six measured signals flagged risk with four rules triggered and zero missing signals, leading to an escalation to the Special Investigation Unit."
+    },
+    "decision": [
+      {
+        "answer": "respan/span-01-lite-20260925 · Typed probability 0.32% · 1384 ms",
+        "backupEnabled": true,
+        "verdict": "APPROVED"
+      },
+      {
+        "answer": "parallel/decisions-fast-20261106 · Typed probability 10.40% · 1298 ms",
+        "backupEnabled": true,
+        "verdict": "APPROVED"
+      }
+    ],
+    "screenshot": "submission/deliverables/figures/workbook-holdout-in-portal.jpg"
+  },
+  "agent_handoff_run": {
+    "date": "2026-11-12T02:12:02.020Z",
+    "tool": "Codex in-app browser",
+    "demo_cases": [
+      {
+        "scenario": "legit_routine",
+        "checkpoints": 11,
+        "handoff": "Review handoff · ROUTINE REVIEW"
+      },
+      {
+        "scenario": "specialty_mismatch",
+        "checkpoints": 11,
+        "handoff": "Review handoff · MANUAL REVIEW\n\nAgent K recommended a higher level of review. The handoff retains that referral.\n\nAgent K: MANUAL REVIEW · Decision: ROUTINE REVIEW\n\nVerify the patient age and the provider specialty against the encounter record. (RULE AGE SPECIALTY CONCORDANCE)\nVerify the submitted amount and income against their source records. (RULE INCOME BAND BILLING SKEW, RULE INCOME RATIO ELEVATED)",
+        "agent": "gemini-3.5-flash-lite · Manual review was triggered based on one flagged risk signal out of six measured, with three rules activated and no missing signals."
+      },
+      {
+        "scenario": "confirmed_fraud",
+        "checkpoints": 11,
+        "handoff": "Review handoff · ESCALATE TO SIU"
+      }
+    ],
+    "decisions": [
+      {
+        "answer": "respan/span-01-lite-20260925 · Typed probability 48.09% · 1561 ms",
+        "backup": true,
+        "handoff": "Review handoff · MANUAL REVIEW\n\nAgent K recommended a higher level of review. The handoff retains that referral.\n\nAgent K: MANUAL REVIEW · Decision: ROUTINE REVIEW\n\nVerify the patient age and the provider specialty against the encounter record. (RULE AGE SPECIALTY CONCORDANCE)\nVerify the submitted amount and income against their source records. (RULE INCOME BAND BILLING SKEW, RULE INCOME RATIO ELEVATED)"
+      },
+      {
+        "answer": "parallel/decisions-fast-20261106 · Typed probability 29.10% · 1109 ms",
+        "backup": true,
+        "handoff": "Review handoff · MANUAL REVIEW\n\nAgent K recommended a higher level of review. The handoff retains that referral.\n\nAgent K: MANUAL REVIEW · Decision: ROUTINE REVIEW\n\nVerify the patient age and the provider specialty against the encounter record. (RULE AGE SPECIALTY CONCORDANCE)\nVerify the submitted amount and income against their source records. (RULE INCOME BAND BILLING SKEW, RULE INCOME RATIO ELEVATED)",
+        "runs": 2
+      }
+    ],
+    "workbench": {
+      "checks": "Checks for the reviewer\n\nMeasured signals supported routine review without triggering a closer look.\n\nVerify the submitted details during routine review. (Claim intake)",
+      "route": "Legitimate (0.8% Fused Risk) · ROUTINE REVIEW",
+      "toolBoxes": 7
+    },
+    "unified": {
+      "reason": "Agent K and Decision support recommended the same review route.",
+      "route": "ROUTINE REVIEW"
+    },
+    "library": {
+      "paper_pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "presentation_slides": [
+        1,
+        18
+      ],
+      "pdfs": [
+        "Project report PDF · Page 1 of 12",
+        "Technical report · Page 1 of 12",
+        "Project statement · Page 1 of 2"
+      ],
+      "improvements_rendered": true
+    },
+    "screenshot": "submission/deliverables/figures/agent-k-review-handoff.jpg"
+  }
+}

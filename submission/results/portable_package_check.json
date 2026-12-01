@@ -1,0 +1,14 @@
+{
+  "verified_at_utc": "2026-12-01T10:55:29.221385+00:00",
+  "status": "passed",
+  "archive_sha256": "9f0567133ca43b8b4a112f5be2f9811711991cf6a77c93a3b0c3c968095d552c",
+  "manifest_payload_files": 968,
+  "protected_documents_identical": 148,
+  "private_inputs_absent_before_smoke": true,
+  "data_free_api_predictions": 32,
+  "static_routes": 2,
+  "authorized_workbook_reproduction": true,
+  "modern_checkpoints_reproduced": true,
+  "supplementary_cv_reproduced": true,
+  "checkpoints_modified": false
+}

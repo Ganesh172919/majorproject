@@ -1,0 +1,131 @@
+{
+  "ruleset": "study-fraud-screening",
+  "version": "1.0.0",
+  "effective_date": "2026-12-01",
+  "owner": "Approach 1 (J. Ganesh)",
+  "scoring": {
+    "formula": "min(base + high_weight * HIGH + medium_weight * MEDIUM, cap)",
+    "base": 0.05,
+    "high_weight": 0.28,
+    "medium_weight": 0.14,
+    "cap": 0.96,
+    "note": "Identical to Agent K run_deterministic_fraud_rules; LOW and document rules are reported but not scored."
+  },
+  "derived_fields": {
+    "amount_income_ratio": "ClaimAmount / max(PatientIncome, 1)",
+    "is_weekend": "ClaimDate falls on Saturday or Sunday"
+  },
+  "rules": [
+    {
+      "id": "R01", "code": "RULE_INCOME_RATIO_EXTREME", "typology": "Income-disproportionate billing",
+      "severity": "HIGH", "scope": "claim", "reason_code": "RC-01",
+      "when": {"field": "amount_income_ratio", "op": "gte", "value": 0.20},
+      "message": "Claim amount is {amount_income_ratio_pct} of declared income (study high threshold 20%).",
+      "action": "Verify the submitted amount and income against their source records.",
+      "policy_refs": ["FRD-2.1", "POL-2.2"]
+    },
+    {
+      "id": "R02", "code": "RULE_INCOME_RATIO_ELEVATED", "typology": "Income-disproportionate billing",
+      "severity": "MEDIUM", "scope": "claim", "reason_code": "RC-01",
+      "when": {"field": "amount_income_ratio", "op": "between", "value": [0.125, 0.20]},
+      "message": "Claim amount is {amount_income_ratio_pct} of declared income (study medium band 12.5%-20%).",
+      "action": "Verify the submitted amount and income against their source records.",
+      "policy_refs": ["FRD-2.1", "POL-2.2"]
+    },
+    {
+      "id": "R03", "code": "RULE_AGE_SPECIALTY_CONCORDANCE", "typology": "Eligibility and identity mismatch",
+      "severity": "HIGH", "scope": "claim", "reason_code": "RC-02",
+      "when": {"all": [{"field": "ProviderSpecialty", "op": "eq", "value": "Pediatrics"},
+                        {"field": "PatientAge", "op": "gte", "value": 19}]},
+      "message": "Member aged {PatientAge} billed under the Pediatrics specialty.",
+      "action": "Verify the patient age and the provider specialty against the encounter record.",
+      "policy_refs": ["POL-3.4", "FRD-4.1"]
+    },
+    {
+      "id": "R04", "code": "RULE_ROUTINE_UPCODING", "typology": "Upcoding",
+      "severity": "HIGH", "scope": "claim", "reason_code": "RC-03",
+      "when": {"all": [{"field": "ClaimType", "op": "eq", "value": "Routine"},
+                        {"field": "ClaimAmount", "op": "gte", "value": 6500}]},
+      "message": "Routine encounter billed at {ClaimAmount_fmt}, above the 6,500 routine sub-limit.",
+      "action": "Compare the billed procedure codes with the itemized statement and encounter documentation.",
+      "policy_refs": ["POL-5.1", "FRD-3.1"]
+    },
+    {
+      "id": "R05", "code": "RULE_HIGH_COST_INPATIENT", "typology": "Medical necessity",
+      "severity": "MEDIUM", "scope": "claim", "reason_code": "RC-04", "unless": ["R04"],
+      "when": {"field": "ClaimAmount", "op": "gte", "value": 15000},
+      "message": "Claim of {ClaimAmount_fmt} is at or above the 15,000 pre-authorisation threshold.",
+      "action": "Reconcile the itemized charges with the procedure and authorization records.",
+      "policy_refs": ["POL-4.2", "POL-4.1"]
+    },
+    {
+      "id": "R06", "code": "RULE_EMERGENCY_SPLIT_BILLING", "typology": "Unbundling and split billing",
+      "severity": "MEDIUM", "scope": "claim", "reason_code": "RC-05",
+      "when": {"all": [{"field": "ClaimType", "op": "eq", "value": "Emergency"},
+                        {"field": "ClaimAmount", "op": "gt", "value": 0},
+                        {"field": "ClaimAmount", "op": "lt", "value": 200}]},
+      "message": "Emergency charge of {ClaimAmount_fmt} is below 200.",
+      "action": "Check for related claims from the same emergency encounter.",
+      "policy_refs": ["FRD-5.1", "POL-5.2"]
+    },
+    {
+      "id": "R07", "code": "RULE_INCOME_BAND_BILLING_SKEW", "typology": "Low-income high-value pattern",
+      "severity": "HIGH", "scope": "claim", "reason_code": "RC-01",
+      "when": {"all": [{"field": "PatientIncome", "op": "lte", "value": 53000},
+                        {"field": "ClaimAmount", "op": "gte", "value": 6000}]},
+      "message": "Declared income {PatientIncome_fmt} with a claim of {ClaimAmount_fmt}.",
+      "action": "Verify the submitted amount and income against their source records.",
+      "policy_refs": ["FRD-2.2", "POL-2.2"]
+    },
+    {
+      "id": "R08", "code": "RULE_PAPER_CHANNEL_HIGH_VALUE", "typology": "Unverified high-value paper claims",
+      "severity": "MEDIUM", "scope": "claim", "reason_code": "RC-06",
+      "when": {"all": [{"field": "ClaimSubmissionMethod", "op": "eq", "value": "Paper"},
+                        {"field": "ClaimAmount", "op": "gte", "value": 8000}]},
+      "message": "Paper claim of {ClaimAmount_fmt} (study threshold 8,000).",
+      "action": "Match the paper bill to the provider submission record.",
+      "policy_refs": ["POL-7.2", "FRD-6.1"]
+    },
+    {
+      "id": "R09", "code": "RULE_WEEKEND_ROUTINE_AUDIT", "typology": "Phantom billing",
+      "severity": "LOW", "scope": "claim", "reason_code": "RC-07",
+      "when": {"all": [{"field": "ClaimType", "op": "eq", "value": "Routine"},
+                        {"field": "is_weekend", "op": "eq", "value": true}]},
+      "message": "Routine service dated on a weekend ({ClaimDate}).",
+      "action": "Verify the encounter date against the appointment or service record.",
+      "policy_refs": ["FRD-7.1"]
+    },
+    {
+      "id": "D01", "code": "DOC_AMOUNT_MISMATCH", "typology": "Claim and document disagree",
+      "severity": "HIGH", "scope": "document", "reason_code": "RC-08",
+      "when": {"field": "doc_amount_difference_ratio", "op": "gt", "value": 0.05},
+      "message": "Bill total differs from the claimed amount by {doc_amount_difference_pct}.",
+      "action": "Ask the provider for the original itemized bill and reconcile the totals.",
+      "policy_refs": ["POL-6.3", "FRD-8.1"]
+    },
+    {
+      "id": "D02", "code": "DOC_DUPLICATE_FINGERPRINT", "typology": "Duplicate billing",
+      "severity": "HIGH", "scope": "document", "reason_code": "RC-09",
+      "when": {"field": "doc_duplicate", "op": "eq", "value": true},
+      "message": "The uploaded document matches a document already submitted on another claim.",
+      "action": "Compare both claims and request the provider ledger for the date of service.",
+      "policy_refs": ["FRD-1.1", "POL-6.2"]
+    },
+    {
+      "id": "D03", "code": "DOC_ARITHMETIC_MISMATCH", "typology": "Arithmetic and itemization errors",
+      "severity": "MEDIUM", "scope": "document", "reason_code": "RC-08",
+      "when": {"field": "doc_line_items_mismatch", "op": "eq", "value": true},
+      "message": "Line items on the bill do not add up to the stated total.",
+      "action": "Request a corrected itemized bill.",
+      "policy_refs": ["FRD-3.2", "POL-6.1"]
+    },
+    {
+      "id": "D04", "code": "DOC_EDIT_SIGNALS", "typology": "Document tampering",
+      "severity": "MEDIUM", "scope": "document", "reason_code": "RC-10",
+      "when": {"field": "doc_tamper_signal_count", "op": "gte", "value": 2},
+      "message": "The document shows {doc_tamper_signal_count} independent signs of editing.",
+      "action": "Request an original or certified copy from the provider.",
+      "policy_refs": ["FRD-8.1", "POL-6.2"]
+    }
+  ]
+}

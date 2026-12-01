@@ -1,0 +1,6 @@
+# Configuration keys recognized as standard runtime / CPU environment controls
+OMP_NUM_THREADS  # CPU inference thread limit for OpenMP/PyTorch (PROJECT.md Feature 8)
+MKL_NUM_THREADS  # Intel MKL thread bounds for CPU inference
+OPENBLAS_NUM_THREADS  # OpenBLAS thread bounds for CPU inference
+VECLIB_MAXIMUM_THREADS  # macOS Accelerate/vecLib thread bounds
+NUMEXPR_NUM_THREADS  # NumExpr engine thread bounds

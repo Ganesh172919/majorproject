@@ -1,0 +1,143 @@
+<section id="ws-panel-gemini" class="ws-panel study-workspace hidden" aria-labelledby="gemini-heading">
+    <div class="study-intro">
+        <div>
+            <h2 id="gemini-heading">Gemini Model Lab</h2>
+            <p>Run the fitted models, Agent K and the Decision Model on the same demo claim.</p>
+        </div>
+        <a href="#runLogPanel" class="study-button study-secondary">Execution logs</a>
+    </div>
+    <form id="lab-form" class="study-card">
+        <fieldset id="lab-options" class="study-fields">
+            <label>Demo scenario<select id="lab-scenario" required></select></label>
+            <label>Agent K summary<select id="lab-agent">
+                <option value="gemini">Gemini 3.5 Flash-Lite</option><option value="local">Local evidence summary</option>
+            </select></label>
+            <label>Decision provider<select id="lab-provider">
+                <option value="heuristic">Local review rules</option>
+                <option value="openrouter">OpenRouter Decisions</option>
+            </select></label>
+            <label>Decision model<select id="lab-model-id">
+                <option value="">Automatic</option>
+                {% for model, label in decision_models.items() %}<option value="{{ model }}">{{ label }}</option>{% endfor %}
+            </select></label>
+        </fieldset>
+        <label class="study-backup"><input type="checkbox" id="lab-backup" disabled> Try the other cloud model if the selected model fails</label>
+        <p id="lab-scenario-description" class="study-muted"></p>
+        <button id="lab-run" type="submit" class="study-button" disabled>Run all approaches</button>
+        <p id="lab-status" class="study-status" role="status"></p>
+    </form>
+    <details class="study-card study-scroll" id="workbook-replay">
+        <summary class="study-summary">Workbook holdout results</summary>
+        <p id="workbook-summary" class="study-muted" role="status"></p>
+        <table id="workbook-table" class="study-table" hidden>
+            <thead><tr><th scope="col">Model or policy</th><th scope="col">Checkpoint</th><th scope="col">F1</th><th scope="col">False positives</th><th scope="col">Missed fraud labels</th></tr></thead>
+            <tbody id="workbook-metrics"></tbody>
+        </table>
+        <p id="workbook-routing" class="study-muted"></p>
+    </details>
+    <div id="lab-results" hidden>
+        <div class="study-cards">
+            <article class="study-card"><h3>Classical ML</h3><p id="lab-ml-summary"></p></article>
+            <article class="study-card"><h3>PyTorch</h3><p id="lab-dl-summary"></p></article>
+            <article class="study-card"><h3>Agent K</h3><p id="lab-agent-summary"></p><p id="lab-agent-narration" class="study-muted"></p></article>
+            <article class="study-card"><h3>Decision Model</h3><p id="lab-decision-summary"></p><p id="lab-decision-source" class="study-muted"></p></article>
+        </div>
+        <section class="study-card" id="lab-handoff" aria-live="polite"></section>
+        <div class="study-card study-scroll">
+            <h3>Checkpoint scores</h3>
+            <table class="study-table"><thead><tr><th scope="col">Family</th><th scope="col">Model</th><th scope="col">Checkpoint</th><th scope="col">Features</th><th scope="col">Score</th><th scope="col">Time</th></tr></thead><tbody id="lab-model-table"></tbody></table>
+        </div>
+        <form id="lab-decision-form" class="study-card">
+            <h3>Ask a follow-up about this claim</h3>
+            <fieldset id="lab-decision-options" class="study-fields">
+                <label>Evidence<select id="lab-scope"><option value="investigation">ML, DL and Agent K</option><option value="quick">ML and explanation</option></select></label>
+                <label>Review question<select id="lab-question">
+                    <option value="screening">Does this warrant review?</option>
+                    <option value="disagreement">Do the models disagree?</option>
+                    <option value="missing_evidence">Are the signals incomplete?</option>
+                </select></label>
+            </fieldset>
+            <button type="submit" id="lab-follow-up" class="study-button">Run custom decision</button>
+            <p id="lab-followup-status" class="study-status" role="status"></p>
+            <p id="lab-decision-explanation" class="study-muted"></p>
+        </form>
+        <div class="study-card study-scroll">
+            <h3>Recent lab runs</h3>
+            <table class="study-table"><thead><tr><th scope="col">Scenario</th><th scope="col">Agent K route</th><th scope="col">Summary engine</th><th scope="col">Decision</th><th scope="col">Time</th></tr></thead><tbody id="lab-comparison"></tbody></table>
+        </div>
+    </div>
+</section>
+
+<section id="ws-panel-decision" class="ws-panel study-workspace hidden" aria-labelledby="decision-studio-heading">
+    <div class="study-intro">
+        <div><h2 id="decision-studio-heading">Decision Studio</h2>
+        <p>Compare typed review signals from Respan and Parallel on the same demo claim.</p></div>
+        <a href="#runLogPanel" class="study-button study-secondary">Execution logs</a>
+    </div>
+    <form id="studio-form" class="study-card">
+        <fieldset id="studio-fields" class="study-fields">
+            <label>Demo scenario<select id="studio-scenario" required></select></label>
+            <label>Decision model<select id="studio-model">
+                <option value="">Automatic</option>
+                {% for model, label in decision_models.items() %}<option value="{{ model }}">{{ label }}</option>{% endfor %}
+                <option value="heuristic">Local review rules</option>
+            </select></label>
+            <label>Evidence<select id="studio-scope">
+                <option value="quick">ML scores and explanation</option><option value="investigation">ML, DL and Agent K</option>
+            </select></label>
+            <label>Review question<select id="studio-focus">
+                <option value="screening">Does this warrant review?</option>
+                <option value="disagreement">Do the models disagree?</option>
+                <option value="missing_evidence">Are the signals incomplete?</option>
+            </select></label>
+        </fieldset>
+        <label class="study-backup"><input type="checkbox" id="studio-backup" disabled> Try the other cloud model if the selected model fails</label>
+        <p class="study-muted">Automatic tries Respan, then Parallel. Local review rules are available if a cloud answer fails. The providers receive aggregate signals.</p>
+        <button id="studio-run" type="submit" class="study-button" disabled>Run decision</button>
+        <p id="studio-status" class="study-status" role="status"></p>
+    </form>
+    <div id="studio-results" hidden>
+        <section class="study-card" id="studio-handoff" aria-live="polite"></section>
+        <div class="study-card">
+            <h3 id="studio-verdict"></h3>
+            <p id="studio-answer"></p><p id="studio-detail" class="study-muted"></p>
+        </div>
+        <div class="study-card study-scroll">
+            <h3>Recent decisions</h3>
+            <table class="study-table"><thead><tr><th scope="col">Scenario</th><th scope="col">Requested</th><th scope="col">Evidence</th><th scope="col">Review question</th><th scope="col">Answer source</th><th scope="col">Typed probability</th><th scope="col">Time</th></tr></thead><tbody id="studio-comparison"></tbody></table>
+        </div>
+    </div>
+</section>
+
+<section id="ws-panel-library" class="ws-panel study-workspace hidden" aria-labelledby="library-heading">
+    <div class="study-intro"><div><h2 id="library-heading">Submission Library</h2><p>Read the paper, presentation and project files here.</p></div></div>
+    <div class="study-library">
+        <nav class="study-card study-library-list" aria-label="Submission files">
+            <a data-library="paper" href="/?workspace=library&amp;doc=paper">IEEE research paper</a>
+            <a data-library="mini-project-report" href="/?workspace=library&amp;doc=mini-project-report">Mini Project Report</a>
+            <a data-library="presentation" href="/?workspace=library&amp;doc=presentation">Defense presentation</a>
+            <a data-library="report" href="/?workspace=library&amp;doc=report">Project report PDF</a>
+            <a data-library="technical" href="/?workspace=library&amp;doc=technical">Technical report</a>
+            <a data-library="report-word" href="/?workspace=library&amp;doc=report-word">Project report Word document</a>
+            <a data-library="paper-word" href="/?workspace=library&amp;doc=paper-word">Research draft Word document</a>
+            <a data-library="viva" href="/?workspace=library&amp;doc=viva">Viva questions</a>
+            <a data-library="logbook" href="/?workspace=library&amp;doc=logbook">Project logbook</a>
+            <a data-library="improvements" href="/?workspace=library&amp;doc=improvements">Improvements and verification</a>
+            <a data-library="latex" href="/?workspace=library&amp;doc=latex">LaTeX source</a>
+            <a data-library="statement" href="/?workspace=library&amp;doc=statement">Project statement</a>
+        </nav>
+        <article class="study-card study-library-view" aria-labelledby="library-title">
+            <div class="study-intro">
+                <h3 id="library-title">IEEE research paper</h3>
+                <div id="library-controls" class="study-controls" hidden>
+                    <button type="button" id="library-prev" class="study-button study-secondary">Previous</button>
+                    <select id="library-page" aria-label="Preview page"></select>
+                    <button type="button" id="library-next" class="study-button study-secondary">Next</button>
+                </div>
+            </div>
+            <p id="library-status" class="study-status" role="status"></p>
+            <img id="library-image" alt="" hidden>
+            <div id="library-text" class="study-preview-text" hidden></div>
+        </article>
+    </div>
+</section>

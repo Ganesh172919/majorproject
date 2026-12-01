@@ -1,0 +1,3120 @@
+{
+  "generated_utc": "2026-12-01T10:39:19+00:00",
+  "script": "submission/scripts/research_audit.py",
+  "quick_mode": false,
+  "source": "Health Insurance Fraud Claims.xlsx",
+  "source_sha256": "952b6e23c9845b9086994c08bc81323575968c318f845ea69e3b9609614b6a45",
+  "rows": 4500,
+  "fraud": 270,
+  "prevalence": 0.06,
+  "excluded_columns": [
+    "ClaimID",
+    "ClaimStatus",
+    "Cluster",
+    "DiagnosisCode",
+    "PatientID",
+    "ProcedureCode",
+    "ProviderID",
+    "ProviderLocation"
+  ],
+  "shortcut_audit": {
+    "finding": "All observed workbook labels agree with a post-hoc two-field rule: PatientIncome <= 52776.375 and ClaimAmount > 7462.89990234375. The depth-2 tree was fitted and evaluated on all 4,500 rows. This is an in-sample shortcut diagnostic, not held-out performance or proof of how the labels were generated.",
+    "tree": "|--- PatientIncome <= 52776.38\n|   |--- ClaimAmount <= 7462.90\n|   |   |--- class: 0\n|   |--- ClaimAmount >  7462.90\n|   |   |--- class: 1\n|--- PatientIncome >  52776.38\n|   |--- class: 0\n",
+    "thresholds": {
+      "PatientIncome": 52776.375,
+      "ClaimAmount": 7462.89990234375
+    },
+    "full_workbook_errors": 0,
+    "rows": 4500,
+    "fraud_amount_min": 7465.07,
+    "fraud_income_max": 52769.09,
+    "legit_rows_inside_rule_box": 0,
+    "implication": "Near-perfect internal scores are consistent with recovery of this simple observed separation. They do not establish clinical fraud detection or synthetic-data origin. Feature-removal results probe dependence on these inputs."
+  },
+  "cross_validation": {
+    "design": {
+      "scheme": "RepeatedStratifiedKFold(n_splits=5, n_repeats=5, random_state=2026)",
+      "folds": 25,
+      "inner_split": "each training fold is split 80/20; models fit on 80 %, the F1 threshold and isotonic calibration are fitted on the 20 % calibration part, never on the test fold",
+      "confidence_interval": "t interval with the Nadeau-Bengio corrected variance (1/k + n_test/n_train)",
+      "investigation_cost": 150.0,
+      "feature_sets": {
+        "intake": [
+          "ClaimAmount",
+          "PatientAge",
+          "PatientIncome",
+          "ClaimYear",
+          "ClaimMonth",
+          "ClaimDayOfWeek",
+          "PatientGender",
+          "ProviderSpecialty",
+          "PatientMaritalStatus",
+          "PatientEmploymentStatus",
+          "ClaimType",
+          "ClaimSubmissionMethod"
+        ],
+        "no_amount": [
+          "PatientAge",
+          "PatientIncome",
+          "ClaimYear",
+          "ClaimMonth",
+          "ClaimDayOfWeek",
+          "PatientGender",
+          "ProviderSpecialty",
+          "PatientMaritalStatus",
+          "PatientEmploymentStatus",
+          "ClaimType",
+          "ClaimSubmissionMethod"
+        ],
+        "no_income": [
+          "ClaimAmount",
+          "PatientAge",
+          "ClaimYear",
+          "ClaimMonth",
+          "ClaimDayOfWeek",
+          "PatientGender",
+          "ProviderSpecialty",
+          "PatientMaritalStatus",
+          "PatientEmploymentStatus",
+          "ClaimType",
+          "ClaimSubmissionMethod"
+        ],
+        "no_amount_no_income": [
+          "PatientAge",
+          "ClaimYear",
+          "ClaimMonth",
+          "ClaimDayOfWeek",
+          "PatientGender",
+          "ProviderSpecialty",
+          "PatientMaritalStatus",
+          "PatientEmploymentStatus",
+          "ClaimType",
+          "ClaimSubmissionMethod"
+        ],
+        "shortcut_rule": [
+          "ClaimAmount",
+          "PatientIncome"
+        ]
+      },
+      "seconds": 200.8
+    },
+    "summary": [
+      {
+        "feature_set": "shortcut_rule",
+        "model": "DepthTwoTree",
+        "folds": 25,
+        "ap": {
+          "mean": 0.99011,
+          "std": 0.0134,
+          "ci95": [
+            0.97522,
+            1.0
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.9955,
+          "std": 0.00663,
+          "ci95": [
+            0.98814,
+            1.0
+          ]
+        },
+        "f1": {
+          "mean": 0.99401,
+          "std": 0.0071,
+          "ci95": [
+            0.98612,
+            1.0
+          ]
+        },
+        "precision": {
+          "mean": 0.99853,
+          "std": 0.00508,
+          "ci95": [
+            0.99288,
+            1.0
+          ]
+        },
+        "recall": {
+          "mean": 0.98963,
+          "std": 0.01318,
+          "ci95": [
+            0.97498,
+            1.0
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.0007,
+          "std": 0.00084,
+          "ci95": [
+            0.0,
+            0.00164
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.00074,
+          "std": 0.00087,
+          "ci95": [
+            0.0,
+            0.00171
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.00071,
+          "std": 0.00091,
+          "ci95": [
+            0.0,
+            0.00172
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.00172,
+          "std": 0.00123,
+          "ci95": [
+            0.00035,
+            0.00309
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.00896,
+          "std": 0.01001,
+          "ci95": [
+            -0.00217,
+            0.02009
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.97306,
+          "std": 0.01248,
+          "ci95": [
+            0.95919,
+            0.98693
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.97297,
+          "std": 0.01264,
+          "ci95": [
+            0.95892,
+            0.98701
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "intake",
+        "model": "LogisticRegression",
+        "folds": 25,
+        "ap": {
+          "mean": 0.89471,
+          "std": 0.03668,
+          "ci95": [
+            0.85394,
+            0.93548
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.99207,
+          "std": 0.00286,
+          "ci95": [
+            0.98888,
+            0.99525
+          ]
+        },
+        "f1": {
+          "mean": 0.77139,
+          "std": 0.06011,
+          "ci95": [
+            0.70458,
+            0.8382
+          ]
+        },
+        "precision": {
+          "mean": 0.77897,
+          "std": 0.09404,
+          "ci95": [
+            0.67446,
+            0.88349
+          ]
+        },
+        "recall": {
+          "mean": 0.78593,
+          "std": 0.11859,
+          "ci95": [
+            0.65412,
+            0.91773
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.03317,
+          "std": 0.00541,
+          "ci95": [
+            0.02716,
+            0.03918
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.01813,
+          "std": 0.00362,
+          "ci95": [
+            0.0141,
+            0.02216
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.04491,
+          "std": 0.00734,
+          "ci95": [
+            0.03675,
+            0.05307
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.00655,
+          "std": 0.00311,
+          "ci95": [
+            0.0031,
+            0.01
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.07732,
+          "std": 0.03284,
+          "ci95": [
+            0.04083,
+            0.11382
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.78085,
+          "std": 0.11068,
+          "ci95": [
+            0.65783,
+            0.90386
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.95448,
+          "std": 0.02007,
+          "ci95": [
+            0.93217,
+            0.97678
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "intake",
+        "model": "RandomForest",
+        "folds": 25,
+        "ap": {
+          "mean": 0.99944,
+          "std": 0.00178,
+          "ci95": [
+            0.99746,
+            1.0
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.99995,
+          "std": 0.00015,
+          "ci95": [
+            0.99979,
+            1.0
+          ]
+        },
+        "f1": {
+          "mean": 0.98904,
+          "std": 0.01358,
+          "ci95": [
+            0.97395,
+            1.0
+          ]
+        },
+        "precision": {
+          "mean": 0.99569,
+          "std": 0.0107,
+          "ci95": [
+            0.9838,
+            1.0
+          ]
+        },
+        "recall": {
+          "mean": 0.98296,
+          "std": 0.02669,
+          "ci95": [
+            0.9533,
+            1.0
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.006,
+          "std": 0.00059,
+          "ci95": [
+            0.00535,
+            0.00666
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.00071,
+          "std": 0.00066,
+          "ci95": [
+            0.0,
+            0.00144
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.03572,
+          "std": 0.00192,
+          "ci95": [
+            0.03358,
+            0.03785
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.00081,
+          "std": 0.00069,
+          "ci95": [
+            5e-05,
+            0.00158
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.00615,
+          "std": 0.00819,
+          "ci95": [
+            -0.00295,
+            0.01525
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.96691,
+          "std": 0.02554,
+          "ci95": [
+            0.93852,
+            0.99529
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.97658,
+          "std": 0.01039,
+          "ci95": [
+            0.96504,
+            0.98812
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "intake",
+        "model": "XGBoost",
+        "folds": 25,
+        "ap": {
+          "mean": 0.99585,
+          "std": 0.00754,
+          "ci95": [
+            0.98748,
+            1.0
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.99885,
+          "std": 0.00225,
+          "ci95": [
+            0.99635,
+            1.0
+          ]
+        },
+        "f1": {
+          "mean": 0.98988,
+          "std": 0.00768,
+          "ci95": [
+            0.98134,
+            0.99842
+          ]
+        },
+        "precision": {
+          "mean": 0.99708,
+          "std": 0.00683,
+          "ci95": [
+            0.98948,
+            1.0
+          ]
+        },
+        "recall": {
+          "mean": 0.98296,
+          "std": 0.01597,
+          "ci95": [
+            0.96522,
+            1.0
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.00057,
+          "std": 0.0007,
+          "ci95": [
+            0.0,
+            0.00135
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.00071,
+          "std": 0.00079,
+          "ci95": [
+            0.0,
+            0.00159
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.00093,
+          "std": 0.00063,
+          "ci95": [
+            0.00023,
+            0.00163
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.00101,
+          "std": 0.00104,
+          "ci95": [
+            0.0,
+            0.00216
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.00828,
+          "std": 0.01001,
+          "ci95": [
+            -0.00285,
+            0.01941
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.96681,
+          "std": 0.01524,
+          "ci95": [
+            0.94987,
+            0.98376
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.97476,
+          "std": 0.01363,
+          "ci95": [
+            0.95961,
+            0.98991
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "intake",
+        "model": "HistGradientBoosting",
+        "folds": 25,
+        "ap": {
+          "mean": 0.99242,
+          "std": 0.01169,
+          "ci95": [
+            0.97943,
+            1.0
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.998,
+          "std": 0.00485,
+          "ci95": [
+            0.99262,
+            1.0
+          ]
+        },
+        "f1": {
+          "mean": 0.98386,
+          "std": 0.02027,
+          "ci95": [
+            0.96133,
+            1.0
+          ]
+        },
+        "precision": {
+          "mean": 0.99784,
+          "std": 0.00788,
+          "ci95": [
+            0.98909,
+            1.0
+          ]
+        },
+        "recall": {
+          "mean": 0.97111,
+          "std": 0.03858,
+          "ci95": [
+            0.92823,
+            1.0
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.00059,
+          "std": 0.00079,
+          "ci95": [
+            0.0,
+            0.00147
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.00054,
+          "std": 0.00079,
+          "ci95": [
+            0.0,
+            0.00141
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.00066,
+          "std": 0.00079,
+          "ci95": [
+            0.0,
+            0.00154
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.00082,
+          "std": 0.00111,
+          "ci95": [
+            0.0,
+            0.00205
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.00525,
+          "std": 0.00823,
+          "ci95": [
+            -0.0039,
+            0.0144
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.95591,
+          "std": 0.03552,
+          "ci95": [
+            0.91643,
+            0.99539
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.97598,
+          "std": 0.01156,
+          "ci95": [
+            0.96313,
+            0.98882
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "LogisticRegression",
+        "folds": 25,
+        "ap": {
+          "mean": 0.25077,
+          "std": 0.0355,
+          "ci95": [
+            0.21132,
+            0.29022
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.89379,
+          "std": 0.01515,
+          "ci95": [
+            0.87695,
+            0.91062
+          ]
+        },
+        "f1": {
+          "mean": 0.34311,
+          "std": 0.03832,
+          "ci95": [
+            0.30052,
+            0.3857
+          ]
+        },
+        "precision": {
+          "mean": 0.23305,
+          "std": 0.03488,
+          "ci95": [
+            0.19428,
+            0.27181
+          ]
+        },
+        "recall": {
+          "mean": 0.73778,
+          "std": 0.2116,
+          "ci95": [
+            0.5026,
+            0.97295
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.13757,
+          "std": 0.01039,
+          "ci95": [
+            0.12602,
+            0.14911
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.04848,
+          "std": 0.0016,
+          "ci95": [
+            0.04671,
+            0.05026
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.18423,
+          "std": 0.01168,
+          "ci95": [
+            0.17125,
+            0.1972
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.01353,
+          "std": 0.00613,
+          "ci95": [
+            0.00671,
+            0.02035
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.16996,
+          "std": 0.02253,
+          "ci95": [
+            0.14491,
+            0.195
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.67897,
+          "std": 0.19555,
+          "ci95": [
+            0.46162,
+            0.89631
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.9,
+          "std": 0.03051,
+          "ci95": [
+            0.86609,
+            0.93391
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "RandomForest",
+        "folds": 25,
+        "ap": {
+          "mean": 0.2642,
+          "std": 0.0415,
+          "ci95": [
+            0.21808,
+            0.31032
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.89804,
+          "std": 0.01307,
+          "ci95": [
+            0.88352,
+            0.91257
+          ]
+        },
+        "f1": {
+          "mean": 0.3641,
+          "std": 0.04866,
+          "ci95": [
+            0.31001,
+            0.41819
+          ]
+        },
+        "precision": {
+          "mean": 0.23698,
+          "std": 0.02366,
+          "ci95": [
+            0.21068,
+            0.26328
+          ]
+        },
+        "recall": {
+          "mean": 0.81704,
+          "std": 0.19976,
+          "ci95": [
+            0.59502,
+            1.0
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.06402,
+          "std": 0.00461,
+          "ci95": [
+            0.0589,
+            0.06914
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.0478,
+          "std": 0.00211,
+          "ci95": [
+            0.04545,
+            0.05014
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.08354,
+          "std": 0.00792,
+          "ci95": [
+            0.07474,
+            0.09234
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.01544,
+          "std": 0.00804,
+          "ci95": [
+            0.00651,
+            0.02437
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.16093,
+          "std": 0.02097,
+          "ci95": [
+            0.13763,
+            0.18423
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.75882,
+          "std": 0.18801,
+          "ci95": [
+            0.54986,
+            0.96778
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.91653,
+          "std": 0.02033,
+          "ci95": [
+            0.89393,
+            0.93913
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "XGBoost",
+        "folds": 25,
+        "ap": {
+          "mean": 0.27274,
+          "std": 0.03794,
+          "ci95": [
+            0.23058,
+            0.31491
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8997,
+          "std": 0.01101,
+          "ci95": [
+            0.88746,
+            0.91193
+          ]
+        },
+        "f1": {
+          "mean": 0.36649,
+          "std": 0.04843,
+          "ci95": [
+            0.31266,
+            0.42032
+          ]
+        },
+        "precision": {
+          "mean": 0.24118,
+          "std": 0.01581,
+          "ci95": [
+            0.22361,
+            0.25876
+          ]
+        },
+        "recall": {
+          "mean": 0.83778,
+          "std": 0.21618,
+          "ci95": [
+            0.59751,
+            1.0
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.08069,
+          "std": 0.00636,
+          "ci95": [
+            0.07362,
+            0.08776
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.04724,
+          "std": 0.00202,
+          "ci95": [
+            0.045,
+            0.04949
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.07884,
+          "std": 0.00837,
+          "ci95": [
+            0.06953,
+            0.08814
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.01346,
+          "std": 0.00696,
+          "ci95": [
+            0.00573,
+            0.0212
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.15932,
+          "std": 0.02461,
+          "ci95": [
+            0.13197,
+            0.18667
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.77844,
+          "std": 0.20034,
+          "ci95": [
+            0.55577,
+            1.0011
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.91459,
+          "std": 0.03129,
+          "ci95": [
+            0.87981,
+            0.94936
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "HistGradientBoosting",
+        "folds": 25,
+        "ap": {
+          "mean": 0.2752,
+          "std": 0.03047,
+          "ci95": [
+            0.24133,
+            0.30907
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8994,
+          "std": 0.01195,
+          "ci95": [
+            0.88611,
+            0.91268
+          ]
+        },
+        "f1": {
+          "mean": 0.36713,
+          "std": 0.03385,
+          "ci95": [
+            0.3295,
+            0.40475
+          ]
+        },
+        "precision": {
+          "mean": 0.24214,
+          "std": 0.0194,
+          "ci95": [
+            0.22058,
+            0.2637
+          ]
+        },
+        "recall": {
+          "mean": 0.7963,
+          "std": 0.17006,
+          "ci95": [
+            0.60728,
+            0.98531
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.07065,
+          "std": 0.00539,
+          "ci95": [
+            0.06466,
+            0.07664
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.04714,
+          "std": 0.00238,
+          "ci95": [
+            0.04449,
+            0.04979
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.05875,
+          "std": 0.0083,
+          "ci95": [
+            0.04952,
+            0.06798
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.01472,
+          "std": 0.00572,
+          "ci95": [
+            0.00837,
+            0.02108
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.16023,
+          "std": 0.03219,
+          "ci95": [
+            0.12446,
+            0.196
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.73872,
+          "std": 0.15868,
+          "ci95": [
+            0.56236,
+            0.91509
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.91353,
+          "std": 0.02673,
+          "ci95": [
+            0.88382,
+            0.94324
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_income",
+        "model": "LogisticRegression",
+        "folds": 25,
+        "ap": {
+          "mean": 0.24293,
+          "std": 0.03086,
+          "ci95": [
+            0.20862,
+            0.27723
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.89378,
+          "std": 0.0105,
+          "ci95": [
+            0.88212,
+            0.90545
+          ]
+        },
+        "f1": {
+          "mean": 0.35782,
+          "std": 0.02047,
+          "ci95": [
+            0.33506,
+            0.38057
+          ]
+        },
+        "precision": {
+          "mean": 0.23223,
+          "std": 0.01467,
+          "ci95": [
+            0.21592,
+            0.24854
+          ]
+        },
+        "recall": {
+          "mean": 0.8,
+          "std": 0.12819,
+          "ci95": [
+            0.65753,
+            0.94247
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.13747,
+          "std": 0.0089,
+          "ci95": [
+            0.12758,
+            0.14736
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.04799,
+          "std": 0.00159,
+          "ci95": [
+            0.04622,
+            0.04976
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.18403,
+          "std": 0.0105,
+          "ci95": [
+            0.17235,
+            0.1957
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.01412,
+          "std": 0.00539,
+          "ci95": [
+            0.00813,
+            0.02011
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.16274,
+          "std": 0.0159,
+          "ci95": [
+            0.14507,
+            0.18041
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.7598,
+          "std": 0.10814,
+          "ci95": [
+            0.6396,
+            0.87999
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.90171,
+          "std": 0.018,
+          "ci95": [
+            0.8817,
+            0.92171
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_income",
+        "model": "RandomForest",
+        "folds": 25,
+        "ap": {
+          "mean": 0.24702,
+          "std": 0.02074,
+          "ci95": [
+            0.22397,
+            0.27006
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.8945,
+          "std": 0.01095,
+          "ci95": [
+            0.88233,
+            0.90666
+          ]
+        },
+        "f1": {
+          "mean": 0.36553,
+          "std": 0.03402,
+          "ci95": [
+            0.32772,
+            0.40335
+          ]
+        },
+        "precision": {
+          "mean": 0.23398,
+          "std": 0.01472,
+          "ci95": [
+            0.21763,
+            0.25034
+          ]
+        },
+        "recall": {
+          "mean": 0.85704,
+          "std": 0.15764,
+          "ci95": [
+            0.68183,
+            1.0
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.06509,
+          "std": 0.00373,
+          "ci95": [
+            0.06095,
+            0.06923
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.04732,
+          "std": 0.00138,
+          "ci95": [
+            0.04579,
+            0.04885
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.08428,
+          "std": 0.00709,
+          "ci95": [
+            0.0764,
+            0.09216
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.013,
+          "std": 0.00569,
+          "ci95": [
+            0.00668,
+            0.01933
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.15898,
+          "std": 0.02341,
+          "ci95": [
+            0.13296,
+            0.185
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.79805,
+          "std": 0.14766,
+          "ci95": [
+            0.63394,
+            0.96217
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.91286,
+          "std": 0.02621,
+          "ci95": [
+            0.88373,
+            0.94199
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_income",
+        "model": "XGBoost",
+        "folds": 25,
+        "ap": {
+          "mean": 0.26358,
+          "std": 0.03261,
+          "ci95": [
+            0.22733,
+            0.29983
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.89731,
+          "std": 0.00994,
+          "ci95": [
+            0.88626,
+            0.90836
+          ]
+        },
+        "f1": {
+          "mean": 0.37013,
+          "std": 0.02518,
+          "ci95": [
+            0.34214,
+            0.39811
+          ]
+        },
+        "precision": {
+          "mean": 0.23754,
+          "std": 0.01283,
+          "ci95": [
+            0.22329,
+            0.2518
+          ]
+        },
+        "recall": {
+          "mean": 0.86222,
+          "std": 0.14641,
+          "ci95": [
+            0.6995,
+            1.0
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.08175,
+          "std": 0.00601,
+          "ci95": [
+            0.07506,
+            0.08843
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.04742,
+          "std": 0.00132,
+          "ci95": [
+            0.04595,
+            0.04888
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.07919,
+          "std": 0.00835,
+          "ci95": [
+            0.06991,
+            0.08846
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.01528,
+          "std": 0.00465,
+          "ci95": [
+            0.01011,
+            0.02045
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.16521,
+          "std": 0.02889,
+          "ci95": [
+            0.1331,
+            0.19732
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.80067,
+          "std": 0.13635,
+          "ci95": [
+            0.64913,
+            0.95221
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.89908,
+          "std": 0.03738,
+          "ci95": [
+            0.85754,
+            0.94062
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_income",
+        "model": "HistGradientBoosting",
+        "folds": 25,
+        "ap": {
+          "mean": 0.26155,
+          "std": 0.03122,
+          "ci95": [
+            0.22685,
+            0.29625
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.89593,
+          "std": 0.00981,
+          "ci95": [
+            0.88503,
+            0.90683
+          ]
+        },
+        "f1": {
+          "mean": 0.36908,
+          "std": 0.02216,
+          "ci95": [
+            0.34445,
+            0.39371
+          ]
+        },
+        "precision": {
+          "mean": 0.23553,
+          "std": 0.01382,
+          "ci95": [
+            0.22017,
+            0.25088
+          ]
+        },
+        "recall": {
+          "mean": 0.86593,
+          "std": 0.11703,
+          "ci95": [
+            0.73585,
+            0.996
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.07418,
+          "std": 0.00557,
+          "ci95": [
+            0.068,
+            0.08037
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.04778,
+          "std": 0.00161,
+          "ci95": [
+            0.04599,
+            0.04958
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.06338,
+          "std": 0.0069,
+          "ci95": [
+            0.05572,
+            0.07105
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.0146,
+          "std": 0.00614,
+          "ci95": [
+            0.00777,
+            0.02142
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.1681,
+          "std": 0.02498,
+          "ci95": [
+            0.14033,
+            0.19587
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.80461,
+          "std": 0.10826,
+          "ci95": [
+            0.68429,
+            0.92493
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.906,
+          "std": 0.0282,
+          "ci95": [
+            0.87465,
+            0.93734
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "LogisticRegression",
+        "folds": 25,
+        "ap": {
+          "mean": 0.06177,
+          "std": 0.00964,
+          "ci95": [
+            0.05106,
+            0.07249
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.48047,
+          "std": 0.0323,
+          "ci95": [
+            0.44457,
+            0.51637
+          ]
+        },
+        "f1": {
+          "mean": 0.10181,
+          "std": 0.01806,
+          "ci95": [
+            0.08174,
+            0.12188
+          ]
+        },
+        "precision": {
+          "mean": 0.05693,
+          "std": 0.00831,
+          "ci95": [
+            0.04769,
+            0.06616
+          ]
+        },
+        "recall": {
+          "mean": 0.63333,
+          "std": 0.30231,
+          "ci95": [
+            0.29733,
+            0.96934
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.24711,
+          "std": 0.00286,
+          "ci95": [
+            0.24393,
+            0.25029
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.0568,
+          "std": 0.0005,
+          "ci95": [
+            0.05625,
+            0.05735
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.42787,
+          "std": 0.00472,
+          "ci95": [
+            0.42262,
+            0.43312
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.02377,
+          "std": 0.00487,
+          "ci95": [
+            0.01836,
+            0.02919
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.23742,
+          "std": 0.01616,
+          "ci95": [
+            0.21947,
+            0.25538
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.44728,
+          "std": 0.22028,
+          "ci95": [
+            0.20245,
+            0.6921
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.77679,
+          "std": 0.0219,
+          "ci95": [
+            0.75245,
+            0.80113
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "RandomForest",
+        "folds": 25,
+        "ap": {
+          "mean": 0.07039,
+          "std": 0.01104,
+          "ci95": [
+            0.05812,
+            0.08267
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.49681,
+          "std": 0.03827,
+          "ci95": [
+            0.45427,
+            0.53935
+          ]
+        },
+        "f1": {
+          "mean": 0.09323,
+          "std": 0.03086,
+          "ci95": [
+            0.05893,
+            0.12753
+          ]
+        },
+        "precision": {
+          "mean": 0.06041,
+          "std": 0.02017,
+          "ci95": [
+            0.03799,
+            0.08283
+          ]
+        },
+        "recall": {
+          "mean": 0.41481,
+          "std": 0.33097,
+          "ci95": [
+            0.04696,
+            0.78267
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.08911,
+          "std": 0.00198,
+          "ci95": [
+            0.08691,
+            0.09131
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.05706,
+          "std": 0.00062,
+          "ci95": [
+            0.05636,
+            0.05775
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.15539,
+          "std": 0.00364,
+          "ci95": [
+            0.15134,
+            0.15943
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.02229,
+          "std": 0.00614,
+          "ci95": [
+            0.01546,
+            0.02911
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.24317,
+          "std": 0.02027,
+          "ci95": [
+            0.22064,
+            0.26571
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.29515,
+          "std": 0.23937,
+          "ci95": [
+            0.0291,
+            0.5612
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.76873,
+          "std": 0.03172,
+          "ci95": [
+            0.73348,
+            0.80398
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "XGBoost",
+        "folds": 25,
+        "ap": {
+          "mean": 0.07287,
+          "std": 0.0128,
+          "ci95": [
+            0.05863,
+            0.0871
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.51254,
+          "std": 0.03768,
+          "ci95": [
+            0.47066,
+            0.55442
+          ]
+        },
+        "f1": {
+          "mean": 0.09957,
+          "std": 0.02189,
+          "ci95": [
+            0.07523,
+            0.1239
+          ]
+        },
+        "precision": {
+          "mean": 0.06408,
+          "std": 0.01697,
+          "ci95": [
+            0.04522,
+            0.08294
+          ]
+        },
+        "recall": {
+          "mean": 0.37704,
+          "std": 0.28508,
+          "ci95": [
+            0.06018,
+            0.69389
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.12422,
+          "std": 0.00507,
+          "ci95": [
+            0.11859,
+            0.12985
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.057,
+          "std": 0.0006,
+          "ci95": [
+            0.05634,
+            0.05766
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.19636,
+          "std": 0.00746,
+          "ci95": [
+            0.18806,
+            0.20465
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.0255,
+          "std": 0.00479,
+          "ci95": [
+            0.02017,
+            0.03083
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.24565,
+          "std": 0.01827,
+          "ci95": [
+            0.22535,
+            0.26596
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.27131,
+          "std": 0.20254,
+          "ci95": [
+            0.0462,
+            0.49643
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.76751,
+          "std": 0.02983,
+          "ci95": [
+            0.73435,
+            0.80066
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "HistGradientBoosting",
+        "folds": 25,
+        "ap": {
+          "mean": 0.07198,
+          "std": 0.01459,
+          "ci95": [
+            0.05576,
+            0.0882
+          ]
+        },
+        "roc_auc": {
+          "mean": 0.51413,
+          "std": 0.0377,
+          "ci95": [
+            0.47223,
+            0.55604
+          ]
+        },
+        "f1": {
+          "mean": 0.11049,
+          "std": 0.02422,
+          "ci95": [
+            0.08357,
+            0.13742
+          ]
+        },
+        "precision": {
+          "mean": 0.06761,
+          "std": 0.01733,
+          "ci95": [
+            0.04835,
+            0.08687
+          ]
+        },
+        "recall": {
+          "mean": 0.42889,
+          "std": 0.25451,
+          "ci95": [
+            0.14601,
+            0.71177
+          ]
+        },
+        "brier_raw": {
+          "mean": 0.09264,
+          "std": 0.00464,
+          "ci95": [
+            0.08749,
+            0.0978
+          ]
+        },
+        "brier_calibrated": {
+          "mean": 0.05682,
+          "std": 0.0008,
+          "ci95": [
+            0.05593,
+            0.05771
+          ]
+        },
+        "ece_raw": {
+          "mean": 0.12348,
+          "std": 0.00766,
+          "ci95": [
+            0.11496,
+            0.132
+          ]
+        },
+        "ece_calibrated": {
+          "mean": 0.02149,
+          "std": 0.00863,
+          "ci95": [
+            0.0119,
+            0.03108
+          ]
+        },
+        "log_loss_calibrated": {
+          "mean": 0.24165,
+          "std": 0.01707,
+          "ci95": [
+            0.22268,
+            0.26063
+          ]
+        },
+        "savings_f1_threshold": {
+          "mean": 0.31408,
+          "std": 0.18144,
+          "ci95": [
+            0.11242,
+            0.51574
+          ]
+        },
+        "savings_bayes": {
+          "mean": 0.77299,
+          "std": 0.02194,
+          "ci95": [
+            0.74861,
+            0.79738
+          ]
+        },
+        "savings_amount_only": {
+          "mean": 0.78511,
+          "std": 0.00445,
+          "ci95": [
+            0.78016,
+            0.79005
+          ]
+        }
+      }
+    ],
+    "comparisons": [
+      {
+        "feature_set": "intake",
+        "model": "LogisticRegression",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.095403,
+        "t": -4.539583,
+        "p_value": 0.000134
+      },
+      {
+        "feature_set": "intake",
+        "model": "LogisticRegression",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.222621,
+        "t": -6.855803,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "intake",
+        "model": "RandomForest",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": 0.009324,
+        "t": 1.365362,
+        "p_value": 0.184801
+      },
+      {
+        "feature_set": "intake",
+        "model": "RandomForest",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.004972,
+        "t": -0.664818,
+        "p_value": 0.512505
+      },
+      {
+        "feature_set": "intake",
+        "model": "XGBoost",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": 0.005739,
+        "t": 0.828744,
+        "p_value": 0.415416
+      },
+      {
+        "feature_set": "intake",
+        "model": "XGBoost",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.004134,
+        "t": -0.814263,
+        "p_value": 0.4235
+      },
+      {
+        "feature_set": "intake",
+        "model": "HistGradientBoosting",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": 0.002303,
+        "t": 0.302527,
+        "p_value": 0.764857
+      },
+      {
+        "feature_set": "intake",
+        "model": "HistGradientBoosting",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.010151,
+        "t": -0.841991,
+        "p_value": 0.408105
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "LogisticRegression",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.739344,
+        "t": -35.105896,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "LogisticRegression",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.650901,
+        "t": -30.411442,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "RandomForest",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.725916,
+        "t": -32.227772,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "RandomForest",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.629911,
+        "t": -23.43076,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "XGBoost",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.717372,
+        "t": -32.158128,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "XGBoost",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.627524,
+        "t": -23.742759,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "HistGradientBoosting",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.714917,
+        "t": -37.174514,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount",
+        "model": "HistGradientBoosting",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.626885,
+        "t": -32.308679,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_income",
+        "model": "LogisticRegression",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.747186,
+        "t": -42.443724,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_income",
+        "model": "LogisticRegression",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.636196,
+        "t": -58.240008,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_income",
+        "model": "RandomForest",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.743099,
+        "t": -68.759296,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_income",
+        "model": "RandomForest",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.628477,
+        "t": -35.794509,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_income",
+        "model": "XGBoost",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.726533,
+        "t": -40.601454,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_income",
+        "model": "XGBoost",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.623885,
+        "t": -44.109652,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_income",
+        "model": "HistGradientBoosting",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.728563,
+        "t": -46.484046,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_income",
+        "model": "HistGradientBoosting",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.624928,
+        "t": -49.216188,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "LogisticRegression",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.92834,
+        "t": -104.944412,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "LogisticRegression",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.892199,
+        "t": -83.941137,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "RandomForest",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.91972,
+        "t": -114.301972,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "RandomForest",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.900783,
+        "t": -54.125285,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "XGBoost",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.917248,
+        "t": -102.818118,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "XGBoost",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.894446,
+        "t": -72.578,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "HistGradientBoosting",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "ap",
+        "mean_difference": -0.918134,
+        "t": -102.451196,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "no_amount_no_income",
+        "model": "HistGradientBoosting",
+        "versus": "shortcut_rule DepthTwoTree",
+        "metric": "f1",
+        "mean_difference": -0.883517,
+        "t": -67.676395,
+        "p_value": 0.0
+      },
+      {
+        "feature_set": "intake",
+        "model": "RandomForest",
+        "versus": "LogisticRegression",
+        "metric": "ap",
+        "mean_difference": 0.104727,
+        "t": 5.355191,
+        "p_value": 1.7e-05
+      },
+      {
+        "feature_set": "intake",
+        "model": "RandomForest",
+        "versus": "XGBoost",
+        "metric": "ap",
+        "mean_difference": 0.003585,
+        "t": 1.046997,
+        "p_value": 0.305531
+      },
+      {
+        "feature_set": "intake",
+        "model": "RandomForest",
+        "versus": "HistGradientBoosting",
+        "metric": "ap",
+        "mean_difference": 0.007021,
+        "t": 1.195495,
+        "p_value": 0.243573
+      }
+    ]
+  },
+  "holdout": {
+    "serving_model": "submission/models/intake/XGBoost.joblib (28 intake features, no Cluster)",
+    "split": {
+      "train": {
+        "claims": 3150,
+        "fraud_labels": 189
+      },
+      "val": {
+        "claims": 675,
+        "fraud_labels": 41
+      },
+      "test": {
+        "claims": 675,
+        "fraud_labels": 40
+      }
+    },
+    "f1_threshold_from_validation": 0.21210132539272308,
+    "test_metrics_at_validation_threshold": {
+      "accuracy": 0.9985185185185185,
+      "precision": 0.975609756097561,
+      "recall": 1.0,
+      "f1": 0.9876543209876543,
+      "roc_auc": 1.0,
+      "ap": 1.0,
+      "tn": 634,
+      "fp": 1,
+      "fn": 0,
+      "tp": 40,
+      "threshold": 0.21210132539272308
+    },
+    "shortcut_rule_fitted_on_train": {
+      "metrics_on_test": {
+        "accuracy": 0.997037037037037,
+        "precision": 1.0,
+        "recall": 0.95,
+        "f1": 0.9743589743589743,
+        "roc_auc": 0.9873425196850395,
+        "ap": 0.9741559000861326,
+        "tn": 635,
+        "fp": 0,
+        "fn": 2,
+        "tp": 38,
+        "threshold": 0.5
+      },
+      "tree": "|--- PatientIncome <= 51909.21\n|   |--- ClaimAmount <= 7477.11\n|   |   |--- class: 0\n|   |--- ClaimAmount >  7477.11\n|   |   |--- class: 1\n|--- PatientIncome >  51909.21\n|   |--- PatientIncome <= 52776.38\n|   |   |--- class: 0\n|   |--- PatientIncome >  52776.38\n|   |   |--- class: 0\n"
+    },
+    "calibration": {
+      "method": "isotonic regression fitted on the validation split (675 claims, 41 fraud labels)",
+      "selection": {
+        "cross_fitted_validation_brier_raw": 0.0009199622256218732,
+        "cross_fitted_validation_brier_isotonic": 0.0009381949776698726,
+        "served": "raw",
+        "rule": "serve isotonic only if 5-fold cross-fitted validation Brier improves"
+      },
+      "raw": {
+        "brier": 0.0009420588030479848,
+        "log_loss": 0.00268026115372777,
+        "ece_equal_mass": 0.00126427066511059,
+        "bins": [
+          {
+            "mean_predicted": 6.249171292438405e-06,
+            "observed_rate": 0.0,
+            "count": 68
+          },
+          {
+            "mean_predicted": 8.284547220682725e-06,
+            "observed_rate": 0.0,
+            "count": 68
+          },
+          {
+            "mean_predicted": 1.1720217116817366e-05,
+            "observed_rate": 0.0,
+            "count": 68
+          },
+          {
+            "mean_predicted": 1.512069684395101e-05,
+            "observed_rate": 0.0,
+            "count": 68
+          },
+          {
+            "mean_predicted": 2.1678868506569415e-05,
+            "observed_rate": 0.0,
+            "count": 68
+          },
+          {
+            "mean_predicted": 5.473277997225523e-05,
+            "observed_rate": 0.0,
+            "count": 67
+          },
+          {
+            "mean_predicted": 0.00018691208970267326,
+            "observed_rate": 0.0,
+            "count": 67
+          },
+          {
+            "mean_predicted": 0.0003200126229785383,
+            "observed_rate": 0.0,
+            "count": 67
+          },
+          {
+            "mean_predicted": 0.0005555739626288414,
+            "observed_rate": 0.0,
+            "count": 67
+          },
+          {
+            "mean_predicted": 0.6085707545280457,
+            "observed_rate": 0.5970149253731343,
+            "count": 67
+          }
+        ]
+      },
+      "isotonic": {
+        "brier": 0.0014814784517511725,
+        "log_loss": 0.020448893308639526,
+        "ece_equal_mass": 0.0014823670340734327,
+        "bins": [
+          {
+            "mean_predicted": 9.999999974752427e-07,
+            "observed_rate": 0.0,
+            "count": 68
+          },
+          {
+            "mean_predicted": 9.999999974752427e-07,
+            "observed_rate": 0.0,
+            "count": 68
+          },
+          {
+            "mean_predicted": 9.999999974752427e-07,
+            "observed_rate": 0.0,
+            "count": 68
+          },
+          {
+            "mean_predicted": 9.999999974752427e-07,
+            "observed_rate": 0.0,
+            "count": 68
+          },
+          {
+            "mean_predicted": 9.999999974752427e-07,
+            "observed_rate": 0.0,
+            "count": 68
+          },
+          {
+            "mean_predicted": 9.999999974752427e-07,
+            "observed_rate": 0.0,
+            "count": 67
+          },
+          {
+            "mean_predicted": 9.999999974752427e-07,
+            "observed_rate": 0.0,
+            "count": 67
+          },
+          {
+            "mean_predicted": 9.999999974752427e-07,
+            "observed_rate": 0.0,
+            "count": 67
+          },
+          {
+            "mean_predicted": 9.999999974752427e-07,
+            "observed_rate": 0.0,
+            "count": 67
+          },
+          {
+            "mean_predicted": 0.6119401454925537,
+            "observed_rate": 0.5970149253731343,
+            "count": 67
+          }
+        ]
+      }
+    },
+    "conformal": {
+      "method": "class-conditional conformal-style sets; calibration = reused validation split",
+      "coverage_guarantee": false,
+      "limitation": "Validation also selects calibration and model settings. Coverage is empirical; no independent-calibration or external coverage guarantee is established.",
+      "levels": [
+        {
+          "alpha": 0.05,
+          "quantiles": {
+            "0": 0.0006936569698154926,
+            "1": 0.0008077025413513184
+          },
+          "coverage_fraud": 1.0,
+          "coverage_legitimate": 0.9984251968503937,
+          "singleton_rate": 1.0,
+          "ambiguous_rate": 0.0,
+          "empty_before_fill_rate": 0.057777777777777775,
+          "fraud_singletons": 41,
+          "test_claims": 675
+        },
+        {
+          "alpha": 0.1,
+          "quantiles": {
+            "0": 0.0005401649978011847,
+            "1": 0.0002948641777038574
+          },
+          "coverage_fraud": 1.0,
+          "coverage_legitimate": 0.9984251968503937,
+          "singleton_rate": 1.0,
+          "ambiguous_rate": 0.0,
+          "empty_before_fill_rate": 0.09481481481481481,
+          "fraud_singletons": 41,
+          "test_claims": 675
+        },
+        {
+          "alpha": 0.2,
+          "quantiles": {
+            "0": 0.0002649901725817472,
+            "1": 0.00018960237503051758
+          },
+          "coverage_fraud": 1.0,
+          "coverage_legitimate": 0.9984251968503937,
+          "singleton_rate": 1.0,
+          "ambiguous_rate": 0.0,
+          "empty_before_fill_rate": 0.24296296296296296,
+          "fraud_singletons": 41,
+          "test_claims": 675
+        }
+      ],
+      "weak_signal_no_amount": {
+        "model": "submission/models/no_amount/XGBoost.joblib (27 features, no ClaimAmount, no Cluster)",
+        "levels": [
+          {
+            "alpha": 0.05,
+            "quantiles": {
+              "0": 0.48399755358695984,
+              "1": 0.9994915723800659
+            },
+            "coverage_fraud": 1.0,
+            "coverage_legitimate": 0.9354330708661417,
+            "singleton_rate": 0.7511111111111111,
+            "ambiguous_rate": 0.24888888888888888,
+            "empty_before_fill_rate": 0.0,
+            "fraud_singletons": 49,
+            "test_claims": 675
+          },
+          {
+            "alpha": 0.1,
+            "quantiles": {
+              "0": 0.09303135424852371,
+              "1": 0.9979868531227112
+            },
+            "coverage_fraud": 0.925,
+            "coverage_legitimate": 0.878740157480315,
+            "singleton_rate": 0.8948148148148148,
+            "ambiguous_rate": 0.10518518518518519,
+            "empty_before_fill_rate": 0.0,
+            "fraud_singletons": 98,
+            "test_claims": 675
+          },
+          {
+            "alpha": 0.2,
+            "quantiles": {
+              "0": 0.0014759416226297617,
+              "1": 0.9913520216941833
+            },
+            "coverage_fraud": 0.75,
+            "coverage_legitimate": 0.8173228346456692,
+            "singleton_rate": 1.0,
+            "ambiguous_rate": 0.0,
+            "empty_before_fill_rate": 0.04148148148148148,
+            "fraud_singletons": 146,
+            "test_claims": 675
+          }
+        ]
+      }
+    },
+    "cost": {
+      "assumption": "missed fraud costs its ClaimAmount; every review costs the investigation cost; a review is assumed to stop the payment of a fraudulent claim",
+      "grid": [
+        {
+          "investigation_cost": 25.0,
+          "savings_f1_threshold": 0.9970711032965289,
+          "savings_bayes_calibrated": 0.9964996112568273,
+          "savings_amount_only": 0.9534948352692769,
+          "savings_flag_all": 0.9517803591501719,
+          "reviews_bayes": 49,
+          "reviews_amount_only": 651
+        },
+        {
+          "investigation_cost": 50.0,
+          "savings_f1_threshold": 0.994142206593058,
+          "savings_bayes_calibrated": 0.9935707145533562,
+          "savings_amount_only": 0.9109901148164655,
+          "savings_flag_all": 0.9035607183003438,
+          "reviews_bayes": 45,
+          "reviews_amount_only": 623
+        },
+        {
+          "investigation_cost": 100.0,
+          "savings_f1_threshold": 0.9882844131861158,
+          "savings_bayes_calibrated": 0.9882844131861158,
+          "savings_amount_only": 0.8402679749033843,
+          "savings_flag_all": 0.8071214366006876,
+          "reviews_bayes": 41,
+          "reviews_amount_only": 559
+        },
+        {
+          "investigation_cost": 150.0,
+          "savings_f1_threshold": 0.9824266197791738,
+          "savings_bayes_calibrated": 0.9824266197791738,
+          "savings_amount_only": 0.7826901519034414,
+          "savings_flag_all": 0.7106821549010314,
+          "reviews_bayes": 41,
+          "reviews_amount_only": 507
+        },
+        {
+          "investigation_cost": 300.0,
+          "savings_f1_threshold": 0.9648532395583476,
+          "savings_bayes_calibrated": 0.9648532395583476,
+          "savings_amount_only": 0.6965377269184152,
+          "savings_flag_all": 0.42136430980206285,
+          "reviews_bayes": 41,
+          "reviews_amount_only": 354
+        },
+        {
+          "investigation_cost": 500.0,
+          "savings_f1_threshold": 0.9414220659305792,
+          "savings_bayes_calibrated": 0.9414220659305792,
+          "savings_amount_only": 0.5217950919292094,
+          "savings_flag_all": 0.035607183003438125,
+          "reviews_bayes": 41,
+          "reviews_amount_only": 113
+        },
+        {
+          "investigation_cost": 1000.0,
+          "savings_f1_threshold": 0.8828441318611584,
+          "savings_bayes_calibrated": 0.8828441318611584,
+          "savings_amount_only": 0.0,
+          "savings_flag_all": -0.9287856339931237,
+          "reviews_bayes": 41,
+          "reviews_amount_only": 0
+        }
+      ],
+      "threshold_sweep_at_150": [
+        {
+          "threshold": 0.05,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.1,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.15,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.2,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.25,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.3,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.35,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.4,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.45,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.5,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.55,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.6,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.65,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.7,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.75,
+          "savings": 0.9824266197791738,
+          "reviews": 41
+        },
+        {
+          "threshold": 0.8,
+          "savings": 0.98285523880895,
+          "reviews": 40
+        },
+        {
+          "threshold": 0.85,
+          "savings": 0.98285523880895,
+          "reviews": 40
+        },
+        {
+          "threshold": 0.9,
+          "savings": 0.98285523880895,
+          "reviews": 40
+        },
+        {
+          "threshold": 0.95,
+          "savings": 0.9619527174346477,
+          "reviews": 39
+        }
+      ]
+    },
+    "fairness": {
+      "PatientGender": {
+        "groups": [
+          {
+            "group": "F",
+            "claims": 356,
+            "fraud_labels": 25,
+            "flag_rate": 0.0702247191011236,
+            "tpr": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0
+          },
+          {
+            "group": "M",
+            "claims": 319,
+            "fraud_labels": 15,
+            "flag_rate": 0.050156739811912224,
+            "tpr": 1.0,
+            "fpr": 0.003289473684210526,
+            "precision": 0.9375
+          }
+        ],
+        "demographic_parity_difference": 0.020067979289211377,
+        "equal_opportunity_difference": 0.0,
+        "equalized_odds_difference": 0.003289473684210526
+      },
+      "AgeBand": {
+        "groups": [
+          {
+            "group": "0-17",
+            "claims": 103,
+            "fraud_labels": 5,
+            "flag_rate": 0.05825242718446602,
+            "tpr": 1.0,
+            "fpr": 0.01020408163265306,
+            "precision": 0.8333333333333334
+          },
+          {
+            "group": "18-39",
+            "claims": 148,
+            "fraud_labels": 12,
+            "flag_rate": 0.08108108108108109,
+            "tpr": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0
+          },
+          {
+            "group": "40-64",
+            "claims": 186,
+            "fraud_labels": 8,
+            "flag_rate": 0.043010752688172046,
+            "tpr": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0
+          },
+          {
+            "group": "65+",
+            "claims": 238,
+            "fraud_labels": 15,
+            "flag_rate": 0.06302521008403361,
+            "tpr": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0
+          }
+        ],
+        "demographic_parity_difference": 0.03807032839290904,
+        "equal_opportunity_difference": 0.0,
+        "equalized_odds_difference": 0.01020408163265306
+      },
+      "PatientEmploymentStatus": {
+        "groups": [
+          {
+            "group": "Employed",
+            "claims": 177,
+            "fraud_labels": 11,
+            "flag_rate": 0.062146892655367235,
+            "tpr": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0
+          },
+          {
+            "group": "Retired",
+            "claims": 157,
+            "fraud_labels": 15,
+            "flag_rate": 0.09554140127388536,
+            "tpr": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0
+          },
+          {
+            "group": "Student",
+            "claims": 160,
+            "fraud_labels": 10,
+            "flag_rate": 0.0625,
+            "tpr": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0
+          },
+          {
+            "group": "Unemployed",
+            "claims": 181,
+            "fraud_labels": 4,
+            "flag_rate": 0.027624309392265192,
+            "tpr": 1.0,
+            "fpr": 0.005649717514124294,
+            "precision": 0.8
+          }
+        ],
+        "demographic_parity_difference": 0.06791709188162016,
+        "equal_opportunity_difference": 0.0,
+        "equalized_odds_difference": 0.005649717514124294
+      },
+      "PatientMaritalStatus": {
+        "groups": [
+          {
+            "group": "Divorced",
+            "claims": 190,
+            "fraud_labels": 8,
+            "flag_rate": 0.042105263157894736,
+            "tpr": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0
+          },
+          {
+            "group": "Married",
+            "claims": 174,
+            "fraud_labels": 9,
+            "flag_rate": 0.05747126436781609,
+            "tpr": 1.0,
+            "fpr": 0.006060606060606061,
+            "precision": 0.9
+          },
+          {
+            "group": "Single",
+            "claims": 161,
+            "fraud_labels": 13,
+            "flag_rate": 0.08074534161490683,
+            "tpr": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0
+          },
+          {
+            "group": "Widowed",
+            "claims": 150,
+            "fraud_labels": 10,
+            "flag_rate": 0.06666666666666667,
+            "tpr": 1.0,
+            "fpr": 0.0,
+            "precision": 1.0
+          }
+        ],
+        "demographic_parity_difference": 0.038640078457012096,
+        "equal_opportunity_difference": 0.0,
+        "equalized_odds_difference": 0.006060606060606061
+      }
+    },
+    "treeshap": {
+      "method": "XGBoost pred_contribs (exact TreeSHAP, log-odds units); one-hot columns summed per field",
+      "additivity_max_error": 5.552545189857483e-06,
+      "global_intake": [
+        {
+          "field": "ClaimAmount",
+          "mean_abs_shap": 5.974932708563628
+        },
+        {
+          "field": "PatientIncome",
+          "mean_abs_shap": 5.71574186095485
+        },
+        {
+          "field": "PatientEmploymentStatus",
+          "mean_abs_shap": 0.3761339017196938
+        },
+        {
+          "field": "PatientAge",
+          "mean_abs_shap": 0.2829515016410086
+        },
+        {
+          "field": "ClaimType",
+          "mean_abs_shap": 0.11382951822545793
+        },
+        {
+          "field": "ClaimMonth",
+          "mean_abs_shap": 0.08657048567025749
+        },
+        {
+          "field": "PatientMaritalStatus",
+          "mean_abs_shap": 0.07778041171392909
+        },
+        {
+          "field": "ClaimYear",
+          "mean_abs_shap": 0.05988244914346271
+        },
+        {
+          "field": "ProviderSpecialty",
+          "mean_abs_shap": 0.045614655310357057
+        },
+        {
+          "field": "ClaimDayOfWeek",
+          "mean_abs_shap": 0.02147106235915864
+        },
+        {
+          "field": "PatientGender",
+          "mean_abs_shap": 0.0
+        },
+        {
+          "field": "ClaimSubmissionMethod",
+          "mean_abs_shap": 0.0
+        }
+      ],
+      "global_no_amount": [
+        {
+          "field": "PatientIncome",
+          "mean_abs_shap": 5.970035135798432
+        },
+        {
+          "field": "PatientAge",
+          "mean_abs_shap": 0.7588599788852863
+        },
+        {
+          "field": "PatientEmploymentStatus",
+          "mean_abs_shap": 0.5761978169016678
+        },
+        {
+          "field": "ClaimMonth",
+          "mean_abs_shap": 0.4900660520247011
+        },
+        {
+          "field": "PatientMaritalStatus",
+          "mean_abs_shap": 0.4126663519272201
+        },
+        {
+          "field": "ProviderSpecialty",
+          "mean_abs_shap": 0.286858699223613
+        },
+        {
+          "field": "ClaimType",
+          "mean_abs_shap": 0.23525612164564708
+        },
+        {
+          "field": "ClaimYear",
+          "mean_abs_shap": 0.22869944202403228
+        },
+        {
+          "field": "ClaimSubmissionMethod",
+          "mean_abs_shap": 0.2266160444158164
+        },
+        {
+          "field": "ClaimDayOfWeek",
+          "mean_abs_shap": 0.21601658669541832
+        },
+        {
+          "field": "PatientGender",
+          "mean_abs_shap": 0.1850700579414627
+        }
+      ],
+      "expected_value_log_odds": -0.0591285340487957
+    }
+  },
+  "temporal": {
+    "method": "expanding-window rolling origin by calendar quarter; XGBoost on the 28 intake features; PSI compares each test quarter with the first three quarters (10 quantile bins)",
+    "psi_reading": "PSI < 0.10 stable, 0.10-0.25 moderate shift, > 0.25 major shift",
+    "quarters": [
+      {
+        "test_quarter": "2023Q2",
+        "train_quarters": [
+          "2022Q3",
+          "2022Q4",
+          "2023Q1"
+        ],
+        "train_claims": 1645,
+        "test_claims": 594,
+        "test_fraud": 36,
+        "ap": 0.9910901467505241,
+        "roc_auc": 0.9991786140979689,
+        "f1_at_0_5": 0.9859154929577465,
+        "recall_at_0_5": 0.9722222222222222,
+        "psi": {
+          "ClaimAmount": 0.0107,
+          "PatientIncome": 0.0172,
+          "PatientAge": 0.0203
+        },
+        "fraud_rate": 0.06060606060606061
+      },
+      {
+        "test_quarter": "2023Q3",
+        "train_quarters": [
+          "2022Q3",
+          "2022Q4",
+          "2023Q1",
+          "2023Q2"
+        ],
+        "train_claims": 2239,
+        "test_claims": 577,
+        "test_fraud": 42,
+        "ap": 1.0,
+        "roc_auc": 0.9999999999999999,
+        "f1_at_0_5": 1.0,
+        "recall_at_0_5": 1.0,
+        "psi": {
+          "ClaimAmount": 0.0239,
+          "PatientIncome": 0.0109,
+          "PatientAge": 0.0064
+        },
+        "fraud_rate": 0.07279029462738301
+      },
+      {
+        "test_quarter": "2023Q4",
+        "train_quarters": [
+          "2022Q3",
+          "2022Q4",
+          "2023Q1",
+          "2023Q2",
+          "2023Q3"
+        ],
+        "train_claims": 2816,
+        "test_claims": 573,
+        "test_fraud": 36,
+        "ap": 1.0,
+        "roc_auc": 1.0,
+        "f1_at_0_5": 0.9859154929577465,
+        "recall_at_0_5": 0.9722222222222222,
+        "psi": {
+          "ClaimAmount": 0.0423,
+          "PatientIncome": 0.0272,
+          "PatientAge": 0.025
+        },
+        "fraud_rate": 0.06282722513089005
+      },
+      {
+        "test_quarter": "2024Q1",
+        "train_quarters": [
+          "2022Q3",
+          "2022Q4",
+          "2023Q1",
+          "2023Q2",
+          "2023Q3",
+          "2023Q4"
+        ],
+        "train_claims": 3389,
+        "test_claims": 555,
+        "test_fraud": 27,
+        "ap": 1.0,
+        "roc_auc": 0.9999999999999999,
+        "f1_at_0_5": 1.0,
+        "recall_at_0_5": 1.0,
+        "psi": {
+          "ClaimAmount": 0.0127,
+          "PatientIncome": 0.0212,
+          "PatientAge": 0.0298
+        },
+        "fraud_rate": 0.04864864864864865
+      },
+      {
+        "test_quarter": "2024Q2",
+        "train_quarters": [
+          "2022Q3",
+          "2022Q4",
+          "2023Q1",
+          "2023Q2",
+          "2023Q3",
+          "2023Q4",
+          "2024Q1"
+        ],
+        "train_claims": 3944,
+        "test_claims": 514,
+        "test_fraud": 26,
+        "ap": 1.0,
+        "roc_auc": 1.0,
+        "f1_at_0_5": 1.0,
+        "recall_at_0_5": 1.0,
+        "psi": {
+          "ClaimAmount": 0.0478,
+          "PatientIncome": 0.0245,
+          "PatientAge": 0.0245
+        },
+        "fraud_rate": 0.05058365758754864
+      }
+    ]
+  },
+  "serving": {
+    "model": "submission/models/intake/XGBoost.joblib",
+    "investigation_cost": 150.0,
+    "calibration_served": "raw",
+    "train_prevalence": 0.06,
+    "isotonic": {
+      "x": [
+        5.917830549151404e-06,
+        0.009429913945496082,
+        0.21210132539272308,
+        0.9999798536300659
+      ],
+      "y": [
+        0.0,
+        0.0,
+        1.0,
+        1.0
+      ]
+    },
+    "conformal": {
+      "alpha": 0.1,
+      "quantiles": {
+        "0": 0.0005401649978011847,
+        "1": 0.0002948641777038574
+      }
+    },
+    "f1_threshold": 0.21210132539272308,
+    "note": "experimental module parameters fitted on the validation split; the operations router is not mounted in the current webapp and does not replace deployed model selection"
+  },
+  "figures": [
+    "submission/figures/research/cv_ap_ablation.png",
+    "submission/figures/research/reliability_serving_xgboost.png",
+    "submission/figures/research/cost_savings.png",
+    "submission/figures/research/treeshap_global.png",
+    "submission/figures/research/temporal_backtest.png"
+  ],
+  "seconds": 218.5
+}

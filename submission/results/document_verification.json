@@ -1,0 +1,33 @@
+{
+  "verified_at_utc": "2026-12-01T10:45:55.011336+00:00",
+  "status": "passed",
+  "pdf_pages": 5,
+  "word_rendered_pages": 9,
+  "word_tables": 5,
+  "word_figures": 2,
+  "canonical_blocks_matched": 84,
+  "all_pages_visually_reviewed": true,
+  "renderers": [
+    "ReportLab",
+    "native Microsoft Word",
+    "bundled Poppler"
+  ],
+  "files": {
+    "Approch-1/paper/IEEE_RESEARCH_PAPER.pdf": {
+      "sha256": "c5c82bda5b76411eab5ddb73683d27864d551a86298852ca14a268711902a94a",
+      "bytes": 466151
+    },
+    "submission/deliverables/IEEE_RESEARCH_PAPER.pdf": {
+      "sha256": "c5c82bda5b76411eab5ddb73683d27864d551a86298852ca14a268711902a94a",
+      "bytes": 466151
+    },
+    "submission/deliverables/Research_Paper.docx": {
+      "sha256": "f4039361cd8d04446bde3a9edfc3560ae7ed3853280f6d50e6f03b97daf02845",
+      "bytes": 217495
+    },
+    "Approch-1/paper/ieee_paper.tex": {
+      "sha256": "84678371e191353e2e0a55a352bb9eb7226b8adbe21d25ebd0f61f91d2f2515e",
+      "bytes": 26795
+    }
+  }
+}

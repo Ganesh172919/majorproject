@@ -1,0 +1,287 @@
+{
+  "generated_at": "2026-12-01T11:47:40.416705+00:00",
+  "mode": "in_process_TestClient",
+  "database": "temporary SQLite backup; original records preserved",
+  "cloud_requests": 0,
+  "passed": 54,
+  "failed": 1,
+  "duration_seconds": 21.014,
+  "checks": [
+    {
+      "name": "Six checkpoint models, 29 features and SQLite health",
+      "passed": true,
+      "latency_ms": 18.95
+    },
+    {
+      "name": "Unified HTML with logs and submission evidence",
+      "passed": true,
+      "latency_ms": 108.93
+    },
+    {
+      "name": "GET /static/app.css",
+      "passed": true,
+      "latency_ms": 18.63
+    },
+    {
+      "name": "GET /static/vendor/chart.umd.js",
+      "passed": true,
+      "latency_ms": 9.3
+    },
+    {
+      "name": "GET /static/vendor/fontawesome.css",
+      "passed": true,
+      "latency_ms": 7.98
+    },
+    {
+      "name": "GET /static/research.js",
+      "passed": true,
+      "latency_ms": 7.42
+    },
+    {
+      "name": "GET /api/claims/samples",
+      "passed": true,
+      "latency_ms": 5.16
+    },
+    {
+      "name": "GET /api/benchmarks",
+      "passed": true,
+      "latency_ms": 10.62
+    },
+    {
+      "name": "GET /api/experiments/matrix",
+      "passed": true,
+      "latency_ms": 5.54
+    },
+    {
+      "name": "GET /api/deep-learning/summary",
+      "passed": true,
+      "latency_ms": 5.39
+    },
+    {
+      "name": "GET /api/dataset/summary",
+      "passed": true,
+      "latency_ms": 1059.43
+    },
+    {
+      "name": "GET /api/validation/latest",
+      "passed": true,
+      "latency_ms": 143.57
+    },
+    {
+      "name": "In-site submission library renders all eleven documents and bounds page access",
+      "passed": false,
+      "error": "AssertionError: paper page count: 5",
+      "latency_ms": 24.97
+    },
+    {
+      "name": "Guest boundaries: model routes and private data need sign-in",
+      "passed": true,
+      "latency_ms": 70.07
+    },
+    {
+      "name": "Unauthenticated saved history protected",
+      "passed": true,
+      "latency_ms": 2.69
+    },
+    {
+      "name": "Localhost demo reviewer sign-in and e-mail-free directory",
+      "passed": true,
+      "latency_ms": 33.94
+    },
+    {
+      "name": "Decision catalogue, custom-call validation and honest local status",
+      "passed": true,
+      "latency_ms": 198.61
+    },
+    {
+      "name": "Exactly 100 core cases with balanced labels and unique references",
+      "passed": true,
+      "latency_ms": 37.63
+    },
+    {
+      "name": "All 100 benchmark billing download signatures",
+      "passed": true,
+      "latency_ms": 871.5
+    },
+    {
+      "name": "Parse a generated billing PDF",
+      "passed": true,
+      "latency_ms": 286.95
+    },
+    {
+      "name": "Paired PDF field verification",
+      "passed": true,
+      "latency_ms": 12.78
+    },
+    {
+      "name": "Reject content disguised as a PDF",
+      "passed": true,
+      "latency_ms": 4.06
+    },
+    {
+      "name": "Diverse claim 1: ML, DL, Agent K, decision, XAI, persistence and timings",
+      "passed": true,
+      "latency_ms": 610.85
+    },
+    {
+      "name": "Diverse claim 2: ML, DL, Agent K, decision, XAI, persistence and timings",
+      "passed": true,
+      "latency_ms": 485.54
+    },
+    {
+      "name": "Diverse claim 3: ML, DL, Agent K, decision, XAI, persistence and timings",
+      "passed": true,
+      "latency_ms": 412.02
+    },
+    {
+      "name": "Diverse claim 4: ML, DL, Agent K, decision, XAI, persistence and timings",
+      "passed": true,
+      "latency_ms": 397.67
+    },
+    {
+      "name": "Reject malformed input PatientAge=-1",
+      "passed": true,
+      "latency_ms": 2.7
+    },
+    {
+      "name": "Reject malformed input PatientAge=121",
+      "passed": true,
+      "latency_ms": 2.2
+    },
+    {
+      "name": "Reject malformed input ClaimAmount=-1",
+      "passed": true,
+      "latency_ms": 2.16
+    },
+    {
+      "name": "Reject malformed input PatientGender=invalid",
+      "passed": true,
+      "latency_ms": 2.32
+    },
+    {
+      "name": "Reject malformed input ProviderSpecialty=Unknown",
+      "passed": true,
+      "latency_ms": 2.9
+    },
+    {
+      "name": "Reject malformed input ClaimDate=2024-02-30",
+      "passed": true,
+      "latency_ms": 4.32
+    },
+    {
+      "name": "Reject malformed input ClaimDate=yesterday",
+      "passed": true,
+      "latency_ms": 5.89
+    },
+    {
+      "name": "Reject malformed input Cluster=4",
+      "passed": true,
+      "latency_ms": 2.66
+    },
+    {
+      "name": "Reject malformed input decision_provider=typo",
+      "passed": true,
+      "latency_ms": 2.23
+    },
+    {
+      "name": "Reject malformed input feature_track=typo",
+      "passed": true,
+      "latency_ms": 3.33
+    },
+    {
+      "name": "Reject malformed input ClaimStatus=Denied",
+      "passed": true,
+      "latency_ms": 2.92
+    },
+    {
+      "name": "Reject malformed input ClaimLegitimacy=Fraud",
+      "passed": true,
+      "latency_ms": 2.29
+    },
+    {
+      "name": "Reject nonfinite amount",
+      "passed": true,
+      "latency_ms": 2.3
+    },
+    {
+      "name": "What-if slider runs real read-only model inference",
+      "passed": true,
+      "latency_ms": 68.01
+    },
+    {
+      "name": "Empty batch rejected",
+      "passed": true,
+      "latency_ms": 6.45
+    },
+    {
+      "name": "Invalid batch row rejected",
+      "passed": true,
+      "latency_ms": 6.56
+    },
+    {
+      "name": "Batch preserves sample fields and matches four individual model evaluations",
+      "passed": true,
+      "latency_ms": 408.93
+    },
+    {
+      "name": "Every local XAI contribution matches actual model response",
+      "passed": true,
+      "latency_ms": 1486.35
+    },
+    {
+      "name": "Agent K tools, reflection plan and per-tool log boxes",
+      "passed": true,
+      "latency_ms": 238.48
+    },
+    {
+      "name": "Agent K keeps model evidence after an unavailable training retrieval",
+      "passed": true,
+      "latency_ms": 286.21
+    },
+    {
+      "name": "Agent K fusion: published weights unchanged, missing signals renormalised",
+      "passed": true,
+      "latency_ms": 0.06
+    },
+    {
+      "name": "Decision-only run stays local and audit attaches only to matching saved inputs",
+      "passed": true,
+      "latency_ms": 545.86
+    },
+    {
+      "name": "Agent K routes insufficient supervised evidence to manual review",
+      "passed": true,
+      "latency_ms": 1.97
+    },
+    {
+      "name": "Missing neural checkpoint preserves healthy scores and degrades Agent K evidence",
+      "passed": true,
+      "latency_ms": 394.4
+    },
+    {
+      "name": "Private claims and dossiers are owner-only; benchmark claims stay public",
+      "passed": true,
+      "latency_ms": 1259.27
+    },
+    {
+      "name": "Registration, duplicate guard, HTTPOnly cookie, login, logout, history, hashing and throttling",
+      "passed": true,
+      "latency_ms": 1512.95
+    },
+    {
+      "name": "Account creation precedes login and service mode blocks seeded access",
+      "passed": true,
+      "latency_ms": 810.35
+    },
+    {
+      "name": "All four model-chat answers from synthetic claim context",
+      "passed": true,
+      "latency_ms": 235.08
+    },
+    {
+      "name": "Bounded request logs contain only approved metadata",
+      "passed": true,
+      "latency_ms": 5.28
+    }
+  ]
+}

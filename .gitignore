@@ -1,0 +1,123 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment/secrets
+.env
+.env.*
+!.env.example
+
+# Keys, certificates and credential files
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+.npmrc
+.pypirc
+
+# Kiro workspace settings (MCP config can hold tokens)
+.kiro/settings/
+
+# Local databases (user accounts, password hashes, audit history)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Generated claim dossiers
+/Approch-1/database/dossiers/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# Python build artifacts
+build/
+dist/
+*.egg-info/
+
+# Node
+node_modules/
+
+# Frontend build artifacts
+.next/
+coverage/
+
+# Submission runtime and private artifact build files
+.submission-venv/
+submission/.build/
+.chart-data-*/
+/Approch-1/database/backups/
+
+# Local agent history and browser/session state
+/.build/
+/.agents/
+/.kiro/
+auth-state*.json
+storage-state*.json
+storage_state*.json
+cookies*.json
+*.har
+
+# Claims provenance/redistribution has not been established. Keep source and
+# row-level derivatives local; aggregate metrics and feature contracts are public.
+/Health Insurance Fraud Claims.xlsx
+/Approch-1/data/raw/*.xlsx
+/Approch-1/data/processed/X_*
+/Approch-1/data/processed/y_*
+/Approch-2-DL/results/processed/X_*
+/Approch-2-DL/results/processed/y_*
+/submission/data/
+/submission/results/predictions.csv
+/submission/results/analysis.json
+/Approch-1/evaluation/cross_paradigm_validation.json
+
+# Uploads, local records, exports and archives can contain claims or credentials
+uploads/
+exports/
+private/
+*.db-journal
+*.sqlite-journal
+*.sqlite3-journal
+/submission/deliverables/Submission_Package*.zip
+/MiniProjectTemplate.zip
+/Approch-1/logs/
+/Approch-2-DL/logs/
+
+# Local-only root scripts and policy/test notes
+/scripts/
+/SUPPORT.md
+/TEST_INFRA.md
+/TEST_READY.md
+/SECURITY.md

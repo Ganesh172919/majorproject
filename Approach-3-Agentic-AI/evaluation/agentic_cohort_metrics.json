@@ -1,0 +1,54 @@
+{
+  "approach": "Approach 3: Autonomous Agentic AI Investigation & Decision Triage",
+  "lead_author": "B. Varshith (23BDS011)",
+  "dataset_source": "Approch-1/database/claims_decision.db",
+  "cohorts": {
+    "indian_synthetic_benchmark": {
+      "n_claims": 50,
+      "ground_truth_split": {"legitimate": 25, "fraud": 25},
+      "billing_pdfs_linked": 50,
+      "stored_agentic_audit": {
+        "verdicts": {"APPROVED": 25, "ESCALATED_TO_SIU": 25},
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": [[25, 0], [0, 25]],
+        "avg_latency_ms": 0.107
+      },
+      "tier2_decision_adjudication": {
+        "APPROVED": 21,
+        "FLAGGED_FOR_INVESTIGATION": 6,
+        "ESCALATED_TO_SIU": 23
+      }
+    },
+    "mock_validation_cohort": {
+      "n_claims": 100,
+      "ground_truth_split": {"legitimate": 50, "fraud": 50},
+      "billing_pdfs_linked": 100,
+      "live_7tool_orchestrator": {
+        "verdicts": {"Legitimate": 50, "Fraud": 50},
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": [[50, 0], [0, 50]]
+      },
+      "tier2_decision_adjudication": {
+        "APPROVED": 37,
+        "FLAGGED_FOR_INVESTIGATION": 14,
+        "ESCALATED_TO_SIU": 49
+      }
+    }
+  },
+  "standalone_api": {
+    "service": "Approach-3-Agentic-AI/app/main.py",
+    "endpoint": "POST /agentic/predict",
+    "supported_schemas": ["snake_case (frontend/node-api)", "PascalCase (Excel/ml-service)"],
+    "verified_examples": {
+      "snake_legit": {"prediction": "Legitimate", "fraud_score": 0.05},
+      "pascal_fraud": {"prediction": "Fraud", "fraud_score": 0.96}
+    }
+  },
+  "visualization": "approach3_cohort_summary.png"
+}

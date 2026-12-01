@@ -1,0 +1,1780 @@
+{
+  "timestamp_utc": "2026-12-01T11:50:36.382216+00:00",
+  "suite_duration_s": 89.373,
+  "total_executed": 173,
+  "total_passed": 173,
+  "total_failed": 0,
+  "total_skipped": 0,
+  "threshold_met": true,
+  "overall_status": "PASS",
+  "tiers": {
+    "1": {
+      "name": "Tier 1: Feature Coverage",
+      "target": 75,
+      "executed": 75,
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 76.748
+    },
+    "2": {
+      "name": "Tier 2: Boundary & Corner Cases",
+      "target": 75,
+      "executed": 75,
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 6.386
+    },
+    "3": {
+      "name": "Tier 3: Cross-Feature Interactions",
+      "target": 15,
+      "executed": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 3.274
+    },
+    "4": {
+      "name": "Tier 4: Clinical Billing Scenarios",
+      "target": 8,
+      "executed": 8,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 0.577
+    }
+  },
+  "tests": [
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f01_01_inventory_file_exists",
+      "method": "test_t1_f01_01_inventory_file_exists",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F01-01: Verify FILE_INVENTORY.md existence, size, and encoding.",
+      "status": "PASS",
+      "duration_ms": 2.39,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f01_02_inventory_mandatory_columns",
+      "method": "test_t1_f01_02_inventory_mandatory_columns",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F01-02: Verify mandatory table columns in FILE_INVENTORY.md.",
+      "status": "PASS",
+      "duration_ms": 0.64,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f01_03_inventory_categories_coverage",
+      "method": "test_t1_f01_03_inventory_categories_coverage",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F01-03: Verify all 10 required classification categories are represented.",
+      "status": "PASS",
+      "duration_ms": 0.52,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f01_04_inventory_sha256_verification_sample",
+      "method": "test_t1_f01_04_inventory_sha256_verification_sample",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F01-04: Cryptographic SHA-256 verification of 10 sampled files against FILE_INVENTORY.md.",
+      "status": "PASS",
+      "duration_ms": 10.52,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f01_05_inventory_owner_attribution",
+      "method": "test_t1_f01_05_inventory_owner_attribution",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F01-05: Verify student and infrastructure owner attributions.",
+      "status": "PASS",
+      "duration_ms": 0.6,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f02_01_engineering_log_exists",
+      "method": "test_t1_f02_01_engineering_log_exists",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F02-01: Verify CONTINUOUS_ENGINEERING_LOG.md exists and is structured.",
+      "status": "PASS",
+      "duration_ms": 1.09,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f02_02_iso8601_utc_timestamps",
+      "method": "test_t1_f02_02_iso8601_utc_timestamps",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F02-02: Ensure engineering log contains valid UTC timestamp headers.",
+      "status": "PASS",
+      "duration_ms": 0.52,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f02_03_git_commit_or_baseline_sha",
+      "method": "test_t1_f02_03_git_commit_or_baseline_sha",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F02-03: Verify commit SHA or baseline snapshot reference in log.",
+      "status": "PASS",
+      "duration_ms": 0.13,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f02_04_invariant_rules_declaration",
+      "method": "test_t1_f02_04_invariant_rules_declaration",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F02-04: Confirm log declares invariant anti-leakage and preservation rules.",
+      "status": "PASS",
+      "duration_ms": 0.19,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f02_05_command_trail_and_continuation",
+      "method": "test_t1_f02_05_command_trail_and_continuation",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F02-05: Verify command execution trails and continuation sections.",
+      "status": "PASS",
+      "duration_ms": 0.12,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f03_01_guard_script_passes",
+      "method": "test_t1_f03_01_guard_script_passes",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F03-01: Execute check-no-deletions.py and verify exit code 0.",
+      "status": "PASS",
+      "duration_ms": 713.9,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f03_02_baseline_manifest_145_files",
+      "method": "test_t1_f03_02_baseline_manifest_145_files",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F03-02: Verify baseline manifest exists and tracks exactly 145 files.",
+      "status": "PASS",
+      "duration_ms": 0.36,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f03_03_all_manifest_files_exist",
+      "method": "test_t1_f03_03_all_manifest_files_exist",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F03-03: Verify all 145 tracked files physically exist on disk.",
+      "status": "PASS",
+      "duration_ms": 2.08,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f03_04_no_deleted_files",
+      "method": "test_t1_f03_04_no_deleted_files",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F03-04: Confirm guard reports 0 missing or deleted files.",
+      "status": "PASS",
+      "duration_ms": 407.6,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f03_05_guard_output_schema",
+      "method": "test_t1_f03_05_guard_output_schema",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F03-05: Ensure check-no-deletions.py outputs structured count summaries.",
+      "status": "PASS",
+      "duration_ms": 399.5,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f04_01_doc_freshness_passes",
+      "method": "test_t1_f04_01_doc_freshness_passes",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F04-01: Execute doc-freshness.py and assert exit code 0.",
+      "status": "PASS",
+      "duration_ms": 464.54,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f04_02_diataxis_frontmatter_keys",
+      "method": "test_t1_f04_02_diataxis_frontmatter_keys",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F04-02: Verify mandatory Di\u00e1taxis front matter keys on production docs.",
+      "status": "PASS",
+      "duration_ms": 0.28,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f04_03_diataxis_valid_quadrants",
+      "method": "test_t1_f04_03_diataxis_valid_quadrants",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F04-03: Verify quadrant classification adheres to Di\u00e1taxis schema.",
+      "status": "PASS",
+      "duration_ms": 0.28,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f04_04_config_coverage_passes",
+      "method": "test_t1_f04_04_config_coverage_passes",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F04-04: Execute check-config-coverage.py and assert exit code 0.",
+      "status": "PASS",
+      "duration_ms": 50884.03,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f04_05_config_reference_table",
+      "method": "test_t1_f04_05_config_reference_table",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F04-05: Verify docs/reference/configuration.md contains variable table.",
+      "status": "PASS",
+      "duration_ms": 4.58,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f05_01_preprocessor_strips_identifiers",
+      "method": "test_t1_f05_01_preprocessor_strips_identifiers",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F05-01: Verify preprocessor drops ClaimID, PatientID, ProviderID.",
+      "status": "PASS",
+      "duration_ms": 2686.98,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f05_02_claim_status_rejection_schema",
+      "method": "test_t1_f05_02_claim_status_rejection_schema",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F05-02: Verify Pydantic Claim schema rejects post-adjudication ClaimStatus.",
+      "status": "PASS",
+      "duration_ms": 1478.54,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f05_03_claim_legitimacy_rejection_schema",
+      "method": "test_t1_f05_03_claim_legitimacy_rejection_schema",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F05-03: Verify Pydantic Claim schema rejects ground-truth ClaimLegitimacy.",
+      "status": "PASS",
+      "duration_ms": 0.15,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f05_04_high_cardinality_codes_excluded",
+      "method": "test_t1_f05_04_high_cardinality_codes_excluded",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F05-04: Verify high-cardinality codes are excluded from feature vectors.",
+      "status": "PASS",
+      "duration_ms": 0.38,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f05_05_prohibited_fields_constant",
+      "method": "test_t1_f05_05_prohibited_fields_constant",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F05-05: Verify config defines LEAKY_COLUMNS explicitly containing ClaimStatus.",
+      "status": "PASS",
+      "duration_ms": 0.03,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f06_01_dimension_shape_1_29",
+      "method": "test_t1_f06_01_dimension_shape_1_29",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F06-01: Verify preprocessed output tensor has exact shape (1, 29).",
+      "status": "PASS",
+      "duration_ms": 31.35,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f06_02_continuous_numeric_standardization",
+      "method": "test_t1_f06_02_continuous_numeric_standardization",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F06-02: Verify continuous numeric features are normalized to z-scores.",
+      "status": "PASS",
+      "duration_ms": 20.01,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f06_03_categorical_one_hot_orthogonality",
+      "method": "test_t1_f06_03_categorical_one_hot_orthogonality",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F06-03: Verify 22 one-hot indicators at indices 7..28 sum to exactly 6.0.",
+      "status": "PASS",
+      "duration_ms": 17.87,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f06_04_temporal_date_decomposition",
+      "method": "test_t1_f06_04_temporal_date_decomposition",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F06-04: Verify ClaimDate decomposition into Year, Month, DayOfWeek.",
+      "status": "PASS",
+      "duration_ms": 5.5,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f06_05_cluster_feature_at_index_25",
+      "method": "test_t1_f06_05_cluster_feature_at_index_25",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F06-05: Verify Cluster cohort is placed at feature index 25.",
+      "status": "PASS",
+      "duration_ms": 0.04,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f07_01_dimension_shape_1_28",
+      "method": "test_t1_f07_01_dimension_shape_1_28",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F07-01: Verify intake ablation contract defines exactly 28 features.",
+      "status": "PASS",
+      "duration_ms": 0.06,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f07_02_absence_of_cluster_in_intake",
+      "method": "test_t1_f07_02_absence_of_cluster_in_intake",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F07-02: Verify Cluster is absent from INTAKE_NUMERIC_FEATURES.",
+      "status": "PASS",
+      "duration_ms": 0.03,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f07_03_submission_intake_excludes_cluster",
+      "method": "test_t1_f07_03_submission_intake_excludes_cluster",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F07-03: Verify submission API rejects Cluster under intake scenario.",
+      "status": "PASS",
+      "duration_ms": 340.18,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f07_04_submission_intake_feature_count",
+      "method": "test_t1_f07_04_submission_intake_feature_count",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F07-04: Verify submission predict returns feature_count == 28 for intake.",
+      "status": "PASS",
+      "duration_ms": 1003.11,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f07_05_feature_index_alignment",
+      "method": "test_t1_f07_05_feature_index_alignment",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F07-05: Verify 28-feature intake aligns with first 25 features of 29-feature baseline.",
+      "status": "PASS",
+      "duration_ms": 0.05,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f08_01_torch_cpu_independence",
+      "method": "test_t1_f08_01_torch_cpu_independence",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F08-01: Verify PyTorch tensor operations execute on CPU without CUDA.",
+      "status": "PASS",
+      "duration_ms": 26.77,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f08_02_thread_limit_bounded",
+      "method": "test_t1_f08_02_thread_limit_bounded",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F08-02: Verify torch thread limits can be bounded to 2 threads.",
+      "status": "PASS",
+      "duration_ms": 0.19,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f08_03_omp_threads_environment",
+      "method": "test_t1_f08_03_omp_threads_environment",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F08-03: Verify OMP threads setting logic and bounded threading.",
+      "status": "PASS",
+      "duration_ms": 0.03,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f08_04_dl_checkpoints_load_cpu",
+      "method": "test_t1_f08_04_dl_checkpoints_load_cpu",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F08-04: Verify PyTorch model checkpoint loads with map_location='cpu'.",
+      "status": "PASS",
+      "duration_ms": 29.25,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f08_05_classical_models_cpu",
+      "method": "test_t1_f08_05_classical_models_cpu",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F08-05: Verify scikit-learn models execute CPU inference.",
+      "status": "PASS",
+      "duration_ms": 158.88,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f09_01_heuristic_engine_execution",
+      "method": "test_t1_f09_01_heuristic_engine_execution",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F09-01: Verify ClaimDecisionModel._clinical_heuristic_adjudication runs heuristic.",
+      "status": "PASS",
+      "duration_ms": 194.45,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f09_02_confidence_kind_uncalibrated",
+      "method": "test_t1_f09_02_confidence_kind_uncalibrated",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F09-02: Verify confidence kind is policy_support_not_calibrated.",
+      "status": "PASS",
+      "duration_ms": 0.04,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f09_03_clinical_reasoning_rationale",
+      "method": "test_t1_f09_03_clinical_reasoning_rationale",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F09-03: Verify clinical reasoning contains explanatory rationale.",
+      "status": "PASS",
+      "duration_ms": 0.02,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f09_04_sub_millisecond_latency",
+      "method": "test_t1_f09_04_sub_millisecond_latency",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F09-04: Verify heuristic adjudication latency is < 5ms.",
+      "status": "PASS",
+      "duration_ms": 0.05,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f09_05_verdict_enum_values",
+      "method": "test_t1_f09_05_verdict_enum_values",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F09-05: Verify verdict belongs to standard triage actions.",
+      "status": "PASS",
+      "duration_ms": 0.02,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f10_01_examples_dataset_schema",
+      "method": "test_t1_f10_01_examples_dataset_schema",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F10-01: Verify examples.json dataset schema containing fraud and legitimate examples.",
+      "status": "PASS",
+      "duration_ms": 0.95,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f10_02_metric_recomputation_auc",
+      "method": "test_t1_f10_02_metric_recomputation_auc",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F10-02: Recompute AUC from predictions.csv and assert match with metrics.csv.",
+      "status": "PASS",
+      "duration_ms": 54.36,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f10_03_metric_recomputation_ap",
+      "method": "test_t1_f10_03_metric_recomputation_ap",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F10-03: Recompute average precision from predictions.csv vs metrics.csv.",
+      "status": "PASS",
+      "duration_ms": 42.78,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f10_04_deliverable_documents_present",
+      "method": "test_t1_f10_04_deliverable_documents_present",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F10-04: Verify final deliverable documents exist and are non-empty.",
+      "status": "PASS",
+      "duration_ms": 0.29,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f10_05_submission_zip_archive_intact",
+      "method": "test_t1_f10_05_submission_zip_archive_intact",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F10-05: Verify Submission_Package.zip integrity and file count.",
+      "status": "PASS",
+      "duration_ms": 18.47,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f11_01_frontend_dist_html_exists",
+      "method": "test_t1_f11_01_frontend_dist_html_exists",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F11-01: Verify frontend/dist/index.html exists and contains root div.",
+      "status": "PASS",
+      "duration_ms": 1.08,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f11_02_frontend_assets_generated",
+      "method": "test_t1_f11_02_frontend_assets_generated",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F11-02: Verify compiled assets in frontend/dist/assets/.",
+      "status": "PASS",
+      "duration_ms": 0.67,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f11_03_backend_gateway_dist_or_build",
+      "method": "test_t1_f11_03_backend_gateway_dist_or_build",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F11-03: Verify backend gateway package.json build script and dist output.",
+      "status": "PASS",
+      "duration_ms": 0.64,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f11_04_frontend_module_script",
+      "method": "test_t1_f11_04_frontend_module_script",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F11-04: Verify index.html loads bundled module script.",
+      "status": "PASS",
+      "duration_ms": 0.44,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f11_05_gateway_routes_registered",
+      "method": "test_t1_f11_05_gateway_routes_registered",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F11-05: Verify server.ts mounts core gateway routes.",
+      "status": "PASS",
+      "duration_ms": 1.5,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f12_01_auth_chat_test_file_exists",
+      "method": "test_t1_f12_01_auth_chat_test_file_exists",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F12-01: Verify Approch-1/scripts/test_auth_and_chat.py exists.",
+      "status": "PASS",
+      "duration_ms": 0.2,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f12_02_webapp_comprehensive_test_file",
+      "method": "test_t1_f12_02_webapp_comprehensive_test_file",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F12-02: Verify Approch-1/scripts/test_webapp_comprehensive.py exists.",
+      "status": "PASS",
+      "duration_ms": 0.1,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f12_03_auth_chat_execution",
+      "method": "test_t1_f12_03_auth_chat_execution",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F12-03: Execute test_auth_and_chat.py and assert 18 tests pass.",
+      "status": "PASS",
+      "duration_ms": 16700.6,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f12_04_password_masking_contract",
+      "method": "test_t1_f12_04_password_masking_contract",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F12-04: Verify auth_and_chat.py masks session token and passwords via _public_user.",
+      "status": "PASS",
+      "duration_ms": 1.1,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f12_05_six_model_consensus_formula",
+      "method": "test_t1_f12_05_six_model_consensus_formula",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F12-05: Verify 6-model consensus simulation arithmetic mean logic in ClaimDecisionModel.",
+      "status": "PASS",
+      "duration_ms": 0.37,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f13_01_browser_script_syntax",
+      "method": "test_t1_f13_01_browser_script_syntax",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F13-01: Compile browser_verify_complete_suite.py without syntax errors.",
+      "status": "PASS",
+      "duration_ms": 10.47,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f13_02_chrome_binary_installed",
+      "method": "test_t1_f13_02_chrome_binary_installed",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F13-02: Verify Google Chrome executable is installed on Windows host.",
+      "status": "PASS",
+      "duration_ms": 0.15,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f13_03_browser_9_tabs_covered",
+      "method": "test_t1_f13_03_browser_9_tabs_covered",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F13-03: Verify browser test suite script defines all 9 tabs.",
+      "status": "PASS",
+      "duration_ms": 0.52,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f13_04_console_error_listener",
+      "method": "test_t1_f13_04_console_error_listener",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F13-04: Confirm script attaches page.on('console') error listener.",
+      "status": "PASS",
+      "duration_ms": 0.35,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f13_05_photographic_evidence_targets",
+      "method": "test_t1_f13_05_photographic_evidence_targets",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F13-05: Verify browser suite script targets 12 PNG screenshots.",
+      "status": "PASS",
+      "duration_ms": 2.65,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f14_01_runner_file_exists",
+      "method": "test_t1_f14_01_runner_file_exists",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F14-01: Confirm tests/e2e/run_all_e2e.py entrypoint exists.",
+      "status": "PASS",
+      "duration_ms": 0.21,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f14_02_tier1_module_importable",
+      "method": "test_t1_f14_02_tier1_module_importable",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F14-02: Confirm Tier 1 module is importable.",
+      "status": "PASS",
+      "duration_ms": 0.05,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f14_03_tier2_module_importable",
+      "method": "test_t1_f14_03_tier2_module_importable",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F14-03: Confirm Tier 2 module is importable and defines TestTier2Contracts.",
+      "status": "PASS",
+      "duration_ms": 5.59,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f14_04_tier3_module_importable",
+      "method": "test_t1_f14_04_tier3_module_importable",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F14-04: Confirm Tier 3 module is importable and defines TestTier3Services.",
+      "status": "PASS",
+      "duration_ms": 3.74,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f14_05_tier4_module_importable",
+      "method": "test_t1_f14_05_tier4_module_importable",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F14-05: Confirm Tier 4 module is importable and defines TestTier4Fullstack.",
+      "status": "PASS",
+      "duration_ms": 5.37,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f15_01_no_claim_status_in_training_features",
+      "method": "test_t1_f15_01_no_claim_status_in_training_features",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F15-01: Verify feature_names.txt strictly excludes ClaimStatus.",
+      "status": "PASS",
+      "duration_ms": 1.63,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f15_02_model_checkpoints_exist_and_nonempty",
+      "method": "test_t1_f15_02_model_checkpoints_exist_and_nonempty",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F15-02: Verify 6 classical joblib model checkpoints exist (>500B).",
+      "status": "PASS",
+      "duration_ms": 0.71,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f15_03_xai_attribution_exactness",
+      "method": "test_t1_f15_03_xai_attribution_exactness",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F15-03: Verify grouped mean replacement formula f(x) - f(x_replaced).",
+      "status": "PASS",
+      "duration_ms": 961.66,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f15_04_agentic_fusion_weights_sum_to_one",
+      "method": "test_t1_f15_04_agentic_fusion_weights_sum_to_one",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F15-04: Verify Agent K fusion weights sum to exactly 1.0.",
+      "status": "PASS",
+      "duration_ms": 2.51,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f15_05_benchmark_ground_truth_split",
+      "method": "test_t1_f15_05_benchmark_ground_truth_split",
+      "class": "TestTier1Baseline",
+      "description": "TC-T1-F15-05: Query SQLite benchmark claims: exactly 50 fraud and 50 legitimate.",
+      "status": "PASS",
+      "duration_ms": 35.92,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f01_01_zero_byte_files",
+      "method": "test_t2_f01_01_zero_byte_files",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F01-01: Verify zero-byte files have exact SHA-256 and line count 0.",
+      "status": "PASS",
+      "duration_ms": 0.08,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f01_02_path_separators_posix",
+      "method": "test_t2_f01_02_path_separators_posix",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F01-02: Ensure inventory documentation references paths with POSIX slashes.",
+      "status": "PASS",
+      "duration_ms": 1.55,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f01_03_no_ghost_paths_in_inventory",
+      "method": "test_t2_f01_03_no_ghost_paths_in_inventory",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F01-03: Verify sampled inventory paths physically exist relative to root.",
+      "status": "PASS",
+      "duration_ms": 0.13,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f01_04_special_characters_escaped",
+      "method": "test_t2_f01_04_special_characters_escaped",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F01-04: Verify paths with spaces or hyphens are handled.",
+      "status": "PASS",
+      "duration_ms": 0.61,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f01_05_large_binary_sizes",
+      "method": "test_t2_f01_05_large_binary_sizes",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F01-05: Verify large files (>10MB) record positive integer byte size without overflow.",
+      "status": "PASS",
+      "duration_ms": 0.07,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f02_01_monotonic_chronological_order",
+      "method": "test_t2_f02_01_monotonic_chronological_order",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F02-01: Verify timestamps in engineering log are chronological.",
+      "status": "PASS",
+      "duration_ms": 0.96,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f02_02_git_sha_format_valid",
+      "method": "test_t2_f02_02_git_sha_format_valid",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F02-02: Verify git commit SHA or baseline reference tag format.",
+      "status": "PASS",
+      "duration_ms": 0.23,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f02_03_append_only_structure",
+      "method": "test_t2_f02_03_append_only_structure",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F02-03: Verify log contains initial baseline historical section intact.",
+      "status": "PASS",
+      "duration_ms": 0.23,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f02_04_code_blocks_properly_closed",
+      "method": "test_t2_f02_04_code_blocks_properly_closed",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F02-04: Verify backtick code fences in log are properly paired.",
+      "status": "PASS",
+      "duration_ms": 0.21,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f02_05_no_empty_required_sections",
+      "method": "test_t2_f02_05_no_empty_required_sections",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F02-05: Verify log sections contain substantial body content.",
+      "status": "PASS",
+      "duration_ms": 0.2,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f03_01_missing_file_detection",
+      "method": "test_t2_f03_01_missing_file_detection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F03-01: Verify missing file in simulated manifest triggers non-zero status in check-no-deletions.",
+      "status": "PASS",
+      "duration_ms": 7.72,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f03_02_missing_manifest_handling",
+      "method": "test_t2_f03_02_missing_manifest_handling",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F03-02: Verify check-no-deletions returns code 2 if manifest absent.",
+      "status": "PASS",
+      "duration_ms": 1.6,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f03_03_zero_byte_truncation_detection",
+      "method": "test_t2_f03_03_zero_byte_truncation_detection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F03-03: Verify empty content produces hash mismatch against non-empty original.",
+      "status": "PASS",
+      "duration_ms": 0.03,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f03_04_trailing_whitespace_in_manifest",
+      "method": "test_t2_f03_04_trailing_whitespace_in_manifest",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F03-04: Verify parser safely strips trailing lines and spaces.",
+      "status": "PASS",
+      "duration_ms": 0.01,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f03_05_multiple_deletions_reporting",
+      "method": "test_t2_f03_05_multiple_deletions_reporting",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F03-05: Verify manifest check aggregates all missing entries.",
+      "status": "PASS",
+      "duration_ms": 3.89,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f04_01_overdue_review_date_detection",
+      "method": "test_t2_f04_01_overdue_review_date_detection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F04-01: Detect overdue date when last_reviewed is beyond 90-day window via doc-freshness.",
+      "status": "PASS",
+      "duration_ms": 6.19,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f04_02_disallowed_quadrant_rejection",
+      "method": "test_t2_f04_02_disallowed_quadrant_rejection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F04-02: Reject invalid Di\u00e1taxis quadrant like 'marketing' via doc-freshness.",
+      "status": "PASS",
+      "duration_ms": 15.47,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f04_03_undocumented_env_var_detection",
+      "method": "test_t2_f04_03_undocumented_env_var_detection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F04-03: Detect unknown variable not present in reference documentation.",
+      "status": "PASS",
+      "duration_ms": 0.27,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f04_04_config_ignore_comments_parsing",
+      "method": "test_t2_f04_04_config_ignore_comments_parsing",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F04-04: Verify comment stripping logic for config ignore entries.",
+      "status": "PASS",
+      "duration_ms": 0.02,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f04_05_malformed_frontmatter_detection",
+      "method": "test_t2_f04_05_malformed_frontmatter_detection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F04-05: Detect unclosed front matter missing closing delimiter.",
+      "status": "PASS",
+      "duration_ms": 0.02,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f05_01_case_variants_of_claim_status",
+      "method": "test_t2_f05_01_case_variants_of_claim_status",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F05-01: Reject case variants like claimstatus, CLAIM_STATUS in strict schema.",
+      "status": "PASS",
+      "duration_ms": 0.21,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f05_02_nested_claim_status_rejection",
+      "method": "test_t2_f05_02_nested_claim_status_rejection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F05-02: Reject nested extra dictionary objects in strict schema.",
+      "status": "PASS",
+      "duration_ms": 0.02,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f05_03_extreme_length_identifier_stripping",
+      "method": "test_t2_f05_03_extreme_length_identifier_stripping",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F05-03: Preprocessor cleanly drops 5000-character identifiers without error.",
+      "status": "PASS",
+      "duration_ms": 10.38,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f05_04_none_claim_status_rejection",
+      "method": "test_t2_f05_04_none_claim_status_rejection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F05-04: Explicit None value for ClaimStatus is forbidden by extra='forbid'.",
+      "status": "PASS",
+      "duration_ms": 0.06,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f05_05_batch_intake_leakage_rejection",
+      "method": "test_t2_f05_05_batch_intake_leakage_rejection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F05-05: Preprocessor batch transform strips leaky columns across all rows.",
+      "status": "PASS",
+      "duration_ms": 10.04,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f06_01_unseen_categorical_level_handling",
+      "method": "test_t2_f06_01_unseen_categorical_level_handling",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F06-01: Unseen categorical level encodes cleanly without exception.",
+      "status": "PASS",
+      "duration_ms": 8.6,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f06_02_nan_numeric_imputation",
+      "method": "test_t2_f06_02_nan_numeric_imputation",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F06-02: Missing numeric values in transform_single_claim are imputed to default.",
+      "status": "PASS",
+      "duration_ms": 7.16,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f06_03_leap_year_date_decomposition",
+      "method": "test_t2_f06_03_leap_year_date_decomposition",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F06-03: Verify leap day 2024-02-29 decomposition into Year=2024, Month=2, DayOfWeek=3.",
+      "status": "PASS",
+      "duration_ms": 1.97,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f06_04_out_of_range_cluster_rejection",
+      "method": "test_t2_f06_04_out_of_range_cluster_rejection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F06-04: Out-of-bounds Cluster (e.g. 5) is rejected by schema.",
+      "status": "PASS",
+      "duration_ms": 0.12,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f06_05_single_vs_batch_vector_invariance",
+      "method": "test_t2_f06_05_single_vs_batch_vector_invariance",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F06-05: Row 0 of batch transformation is identical to single transformation.",
+      "status": "PASS",
+      "duration_ms": 22.7,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f07_01_baseline_fails_without_cluster",
+      "method": "test_t2_f07_01_baseline_fails_without_cluster",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F07-01: Baseline scenario raises 422 if Cluster is None.",
+      "status": "PASS",
+      "duration_ms": 9.76,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f07_02_intake_fails_with_cluster",
+      "method": "test_t2_f07_02_intake_fails_with_cluster",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F07-02: Intake scenario raises 422 if Cluster is supplied.",
+      "status": "PASS",
+      "duration_ms": 6.1,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f07_03_extreme_zero_numerics_intake",
+      "method": "test_t2_f07_03_extreme_zero_numerics_intake",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F07-03: Zero amount and income adjudicate cleanly without divide-by-zero.",
+      "status": "PASS",
+      "duration_ms": 70.94,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f07_04_minimum_mandatory_intake_fields",
+      "method": "test_t2_f07_04_minimum_mandatory_intake_fields",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F07-04: Schema succeeds with exact prospective 10 intake fields.",
+      "status": "PASS",
+      "duration_ms": 0.05,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f07_05_prospective_vs_baseline_score_range",
+      "method": "test_t2_f07_05_prospective_vs_baseline_score_range",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F07-05: Both prospective and baseline scores lie within [0.0, 1.0].",
+      "status": "PASS",
+      "duration_ms": 189.02,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f08_01_cuda_visible_devices_empty",
+      "method": "test_t2_f08_01_cuda_visible_devices_empty",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F08-01: Verify operations execute with CUDA_VISIBLE_DEVICES=''.",
+      "status": "PASS",
+      "duration_ms": 37.74,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f08_02_inference_latency_ceiling",
+      "method": "test_t2_f08_02_inference_latency_ceiling",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F08-02: Benchmark 20 classical CPU inferences (mean < 50ms).",
+      "status": "PASS",
+      "duration_ms": 7.62,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f08_03_memory_footprint_reasonable",
+      "method": "test_t2_f08_03_memory_footprint_reasonable",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F08-03: Verify model files are compact in storage (< 5MB total).",
+      "status": "PASS",
+      "duration_ms": 0.52,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f08_04_thread_contention_safety",
+      "method": "test_t2_f08_04_thread_contention_safety",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F08-04: Verify bounded threading does not raise runtime error.",
+      "status": "PASS",
+      "duration_ms": 0.09,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f08_05_no_gpu_dll_required",
+      "method": "test_t2_f08_05_no_gpu_dll_required",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F08-05: Ensure CPU mode is active in torch without CUDA hardware dependency.",
+      "status": "PASS",
+      "duration_ms": 0.14,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f09_01_connection_timeout_fallback",
+      "method": "test_t2_f09_01_connection_timeout_fallback",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F09-01: Fallback executes on network cutoff.",
+      "status": "PASS",
+      "duration_ms": 0.04,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f09_02_empty_api_key_graceful_fallback",
+      "method": "test_t2_f09_02_empty_api_key_graceful_fallback",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F09-02: Heuristic executes when API keys are empty strings.",
+      "status": "PASS",
+      "duration_ms": 1.36,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f09_03_disallowed_paid_model_rejection",
+      "method": "test_t2_f09_03_disallowed_paid_model_rejection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F09-03: Paid models (e.g. gpt-4) are rejected in free model list.",
+      "status": "PASS",
+      "duration_ms": 0.02,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f09_04_malformed_model_id_handling",
+      "method": "test_t2_f09_04_malformed_model_id_handling",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F09-04: Malformed model string falls back cleanly to heuristic.",
+      "status": "PASS",
+      "duration_ms": 0.02,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f09_05_heuristic_determinism_100_runs",
+      "method": "test_t2_f09_05_heuristic_determinism_100_runs",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F09-05: 100 evaluations of identical claim produce 100% identical verdicts.",
+      "status": "PASS",
+      "duration_ms": 0.17,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f10_01_corrupted_json_detection",
+      "method": "test_t2_f10_01_corrupted_json_detection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F10-01: Detect syntax error in malformed JSON.",
+      "status": "PASS",
+      "duration_ms": 0.04,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f10_02_metric_tolerance_strictness",
+      "method": "test_t2_f10_02_metric_tolerance_strictness",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F10-02: Tolerance atol=1e-10 with rtol=0 rejects deviation of 1e-9.",
+      "status": "PASS",
+      "duration_ms": 0.51,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f10_03_negative_age_rejected",
+      "method": "test_t2_f10_03_negative_age_rejected",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F10-03: PatientAge=-1 raises ValidationError.",
+      "status": "PASS",
+      "duration_ms": 0.06,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f10_04_invalid_leap_date_rejected",
+      "method": "test_t2_f10_04_invalid_leap_date_rejected",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F10-04: Non-existent date 2026-02-30 raises ValidationError.",
+      "status": "PASS",
+      "duration_ms": 0.03,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f10_05_negative_amount_rejected",
+      "method": "test_t2_f10_05_negative_amount_rejected",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F10-05: ClaimAmount=-50.0 raises ValidationError.",
+      "status": "PASS",
+      "duration_ms": 0.02,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f11_01_typescript_strict_configuration",
+      "method": "test_t2_f11_01_typescript_strict_configuration",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F11-01: Verify tsconfig.json has strict compiler options.",
+      "status": "PASS",
+      "duration_ms": 0.07,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f11_02_bundle_chunk_size_ceiling",
+      "method": "test_t2_f11_02_bundle_chunk_size_ceiling",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F11-02: Ensure no single production JS chunk exceeds 2.5MB.",
+      "status": "PASS",
+      "duration_ms": 0.33,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f11_03_package_lock_synced",
+      "method": "test_t2_f11_03_package_lock_synced",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F11-03: Verify package-lock.json exists for frontend and backend.",
+      "status": "PASS",
+      "duration_ms": 0.06,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f11_04_no_backend_secrets_in_frontend",
+      "method": "test_t2_f11_04_no_backend_secrets_in_frontend",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F11-04: Scan frontend dist assets for leaked backend secret keywords.",
+      "status": "PASS",
+      "duration_ms": 5.23,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f11_05_content_hashed_assets",
+      "method": "test_t2_f11_05_content_hashed_assets",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F11-05: Verify asset filenames contain hash suffixes for cache busting.",
+      "status": "PASS",
+      "duration_ms": 0.38,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f12_01_temp_db_isolation",
+      "method": "test_t2_f12_01_temp_db_isolation",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F12-01: Verify temp database isolation pattern creates temporary snapshot.",
+      "status": "PASS",
+      "duration_ms": 16.96,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f12_02_unauthenticated_history_rejected",
+      "method": "test_t2_f12_02_unauthenticated_history_rejected",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F12-02: Unauthenticated history endpoint request returns 401.",
+      "status": "PASS",
+      "duration_ms": 407.22,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f12_03_non_finite_float_rejection",
+      "method": "test_t2_f12_03_non_finite_float_rejection",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F12-03: Reject NaN and Infinity in Claim schema.",
+      "status": "PASS",
+      "duration_ms": 0.14,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f12_04_pdf_magic_bytes_check",
+      "method": "test_t2_f12_04_pdf_magic_bytes_check",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F12-04: Verify benchmark bill PDF begins with %PDF- header.",
+      "status": "PASS",
+      "duration_ms": 3.12,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f12_05_rate_limit_throttling",
+      "method": "test_t2_f12_05_rate_limit_throttling",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F12-05: Verify login failures map tracks failed attempts.",
+      "status": "PASS",
+      "duration_ms": 0.04,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f13_01_viewport_dimensions_configuration",
+      "method": "test_t2_f13_01_viewport_dimensions_configuration",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F13-01: Verify browser script configures standard desktop viewport.",
+      "status": "PASS",
+      "duration_ms": 0.42,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f13_02_bounded_wait_timeouts",
+      "method": "test_t2_f13_02_bounded_wait_timeouts",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F13-02: Verify browser script enforces bounded wait timeouts.",
+      "status": "PASS",
+      "duration_ms": 0.25,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f13_03_favicon_filter_logic",
+      "method": "test_t2_f13_03_favicon_filter_logic",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F13-03: Verify console error listener filters favicon 404s.",
+      "status": "PASS",
+      "duration_ms": 0.29,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f13_04_evidence_directory_config",
+      "method": "test_t2_f13_04_evidence_directory_config",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F13-04: Verify evidence output directory resolution.",
+      "status": "PASS",
+      "duration_ms": 0.53,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f13_05_headless_chrome_launch_args",
+      "method": "test_t2_f13_05_headless_chrome_launch_args",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F13-05: Verify headless Chromium launch args (--disable-gpu).",
+      "status": "PASS",
+      "duration_ms": 2.28,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f14_01_runner_argparse_options",
+      "method": "test_t2_f14_01_runner_argparse_options",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F14-01: Verify runner defines --tier, --verbose, --fail-fast, --json.",
+      "status": "PASS",
+      "duration_ms": 1.06,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f14_02_runner_invalid_tier_handling",
+      "method": "test_t2_f14_02_runner_invalid_tier_handling",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F14-02: Reject invalid tier specification like --tier 99.",
+      "status": "PASS",
+      "duration_ms": 5369.43,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f14_03_json_report_export_structure",
+      "method": "test_t2_f14_03_json_report_export_structure",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F14-03: Verify JSON report contains summary, tiers, and tests keys.",
+      "status": "PASS",
+      "duration_ms": 4.17,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f14_04_count_threshold_assertion",
+      "method": "test_t2_f14_04_count_threshold_assertion",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F14-04: Confirm runner defines minimum test count target 173.",
+      "status": "PASS",
+      "duration_ms": 0.62,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f14_05_exit_code_contract",
+      "method": "test_t2_f14_05_exit_code_contract",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F14-05: Verify exit code convention (0 on pass, 1 on fail).",
+      "status": "PASS",
+      "duration_ms": 0.44,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f15_01_no_hardcoded_prediction_shortcuts",
+      "method": "test_t2_f15_01_no_hardcoded_prediction_shortcuts",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F15-01: Scan inference code for hardcoded prediction bypasses.",
+      "status": "PASS",
+      "duration_ms": 0.4,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f15_02_zero_train_test_split_overlap",
+      "method": "test_t2_f15_02_zero_train_test_split_overlap",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F15-02: Ensure disjoint train/test indices if split files present.",
+      "status": "PASS",
+      "duration_ms": 8.07,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f15_03_no_live_cloud_keys_committed",
+      "method": "test_t2_f15_03_no_live_cloud_keys_committed",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F15-03: Ensure tracked files do not leak live cloud API keys.",
+      "status": "PASS",
+      "duration_ms": 1.07,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f15_04_autoencoder_honest_low_metrics",
+      "method": "test_t2_f15_04_autoencoder_honest_low_metrics",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F15-04: Autoencoder honestly reports low metrics in metrics.csv.",
+      "status": "PASS",
+      "duration_ms": 8.71,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier2_contracts.TestTier2Contracts.test_t2_f15_05_seeded_split_reproducibility",
+      "method": "test_t2_f15_05_seeded_split_reproducibility",
+      "class": "TestTier2Contracts",
+      "description": "TC-T2-F15-05: train_test_split with random_state=42 is 100% deterministic.",
+      "status": "PASS",
+      "duration_ms": 127.17,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_01_preprocessor_ml_xai_waterfall",
+      "method": "test_t3_01_preprocessor_ml_xai_waterfall",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-01: Preprocessor -> Classical ML -> Local XAI Waterfall Flow.",
+      "status": "PASS",
+      "duration_ms": 636.07,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_02_gateway_leakage_firewall_rejection",
+      "method": "test_t3_02_gateway_leakage_firewall_rejection",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-02: Target Leakage Firewall with 28-Feature Intake Schema Rejection.",
+      "status": "PASS",
+      "duration_ms": 0.22,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_03_authenticated_session_claim_persistence",
+      "method": "test_t3_03_authenticated_session_claim_persistence",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-03: User Session to Prospective Claim Persistence in SQLite.",
+      "status": "PASS",
+      "duration_ms": 3.68,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_04_multi_model_consensus_voting",
+      "method": "test_t3_04_multi_model_consensus_voting",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-04: Multi-Model Consensus Evaluation across Classical ML Classifiers.",
+      "status": "PASS",
+      "duration_ms": 503.25,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_05_submission_intake_vs_baseline_dual_evaluation",
+      "method": "test_t3_05_submission_intake_vs_baseline_dual_evaluation",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-05: Submission Server Evaluates both Intake (28) and Baseline (29) Scenarios.",
+      "status": "PASS",
+      "duration_ms": 216.15,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_06_browser_suite_route_coverage",
+      "method": "test_t3_06_browser_suite_route_coverage",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-06: Browser Suite Tab Route Coverage Maps to Registered Webapp Handlers.",
+      "status": "PASS",
+      "duration_ms": 0.56,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_07_heuristic_circuit_breaker_offline_activation",
+      "method": "test_t3_07_heuristic_circuit_breaker_offline_activation",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-07: Heuristic Circuit Breaker Activation during Offline LLM Cutoff.",
+      "status": "PASS",
+      "duration_ms": 0.07,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_08_doc_preservation_and_freshness_co_verification",
+      "method": "test_t3_08_doc_preservation_and_freshness_co_verification",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-08: Sequential Co-Verification of Documentation Guard & Freshness Checker.",
+      "status": "PASS",
+      "duration_ms": 1562.97,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_09_batch_vs_single_evaluation_equivalence",
+      "method": "test_t3_09_batch_vs_single_evaluation_equivalence",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-09: Batch Portfolio Triage Equivalence with Single Model Evaluations.",
+      "status": "PASS",
+      "duration_ms": 314.37,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_10_pdf_benchmark_billing_parser_contract",
+      "method": "test_t3_10_pdf_benchmark_billing_parser_contract",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-10: Hospital Billing PDF Benchmark Directory Structure and Metadata Contract.",
+      "status": "PASS",
+      "duration_ms": 1.49,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_11_cpu_thread_bounding_concurrent_dl",
+      "method": "test_t3_11_cpu_thread_bounding_concurrent_dl",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-11: Bounded CPU Threading under Concurrent PyTorch Tensor Execution.",
+      "status": "PASS",
+      "duration_ms": 24.43,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_12_decision_audit_state_conflict_guard",
+      "method": "test_t3_12_decision_audit_state_conflict_guard",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-12: Decision Audit State Mutation Conflict Guard Logic in claims_decision.db.",
+      "status": "PASS",
+      "duration_ms": 8.07,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_13_agent_k_missing_dl_signal_renormalization",
+      "method": "test_t3_13_agent_k_missing_dl_signal_renormalization",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-13: Agent K Signal Fusion Renormalization when PyTorch DL is Missing.",
+      "status": "PASS",
+      "duration_ms": 0.13,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_14_production_build_asset_referencing",
+      "method": "test_t3_14_production_build_asset_referencing",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-14: Production Frontend HTML References Bundled Assets on Disk.",
+      "status": "PASS",
+      "duration_ms": 0.99,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier3_services.TestTier3Services.test_t3_15_forensic_git_and_baseline_manifest_consistency",
+      "method": "test_t3_15_forensic_git_and_baseline_manifest_consistency",
+      "class": "TestTier3Services",
+      "description": "TC-T3-INT-15: Baseline Manifest and Engineering Log Snapshot Consistency.",
+      "status": "PASS",
+      "duration_ms": 1.19,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier4_fullstack.TestTier4Fullstack.test_t4_01_pediatric_adult_mismatch_phantom",
+      "method": "test_t4_01_pediatric_adult_mismatch_phantom",
+      "class": "TestTier4Fullstack",
+      "description": "TC-T4-CLIN-01: Pediatric Adult Demographic Specialty Mismatch (Phantom Invoicing).",
+      "status": "PASS",
+      "duration_ms": 11.71,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier4_fullstack.TestTier4Fullstack.test_t4_02_high_value_inpatient_surgery_phantom",
+      "method": "test_t4_02_high_value_inpatient_surgery_phantom",
+      "class": "TestTier4Fullstack",
+      "description": "TC-T4-CLIN-02: High-Value Inpatient Surgery Phantom Billing ($24,500 on $28,000 income).",
+      "status": "PASS",
+      "duration_ms": 191.38,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier4_fullstack.TestTier4Fullstack.test_t4_03_routine_wellness_checkup_true_negative",
+      "method": "test_t4_03_routine_wellness_checkup_true_negative",
+      "class": "TestTier4Fullstack",
+      "description": "TC-T4-CLIN-03: Routine Outpatient Wellness Checkup (True Negative Control).",
+      "status": "PASS",
+      "duration_ms": 141.61,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier4_fullstack.TestTier4Fullstack.test_t4_04_routine_claim_frequency_churning",
+      "method": "test_t4_04_routine_claim_frequency_churning",
+      "class": "TestTier4Fullstack",
+      "description": "TC-T4-CLIN-04: Repetitive Routine Claim Excessive Cost Ratio.",
+      "status": "PASS",
+      "duration_ms": 0.04,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier4_fullstack.TestTier4Fullstack.test_t4_05_catastrophic_outlier_billing_typo",
+      "method": "test_t4_05_catastrophic_outlier_billing_typo",
+      "class": "TestTier4Fullstack",
+      "description": "TC-T4-CLIN-05: Catastrophic Out-of-Envelope Outlier ($950,000 claim).",
+      "status": "PASS",
+      "duration_ms": 9.48,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier4_fullstack.TestTier4Fullstack.test_t4_06_low_income_disproportionate_inpatient",
+      "method": "test_t4_06_low_income_disproportionate_inpatient",
+      "class": "TestTier4Fullstack",
+      "description": "TC-T4-CLIN-06: Low-Income Disproportionate Inpatient Diagnostics (74% of income).",
+      "status": "PASS",
+      "duration_ms": 0.03,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier4_fullstack.TestTier4Fullstack.test_t4_07_upcoded_routine_orthopedics",
+      "method": "test_t4_07_upcoded_routine_orthopedics",
+      "class": "TestTier4Fullstack",
+      "description": "TC-T4-CLIN-07: Upcoded Routine Orthopedics Claim ($7,800 billed for routine visit).",
+      "status": "PASS",
+      "duration_ms": 122.32,
+      "error": "",
+      "reason": ""
+    },
+    {
+      "id": "tests.e2e.test_tier4_fullstack.TestTier4Fullstack.test_t4_08_elderly_urgent_cardiac_emergency_control",
+      "method": "test_t4_08_elderly_urgent_cardiac_emergency_control",
+      "class": "TestTier4Fullstack",
+      "description": "TC-T4-CLIN-08: Elderly Urgent Cardiac Emergency (True Negative / Legitimate Care).",
+      "status": "PASS",
+      "duration_ms": 100.11,
+      "error": "",
+      "reason": ""
+    }
+  ]
+}

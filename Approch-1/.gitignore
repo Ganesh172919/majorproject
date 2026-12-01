@@ -1,0 +1,20 @@
+# Environment and Secrets
+.env
+.env.*
+!.env.example
+
+# Python cache & virtual environment
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# SQLite databases (local test databases)
+*.db
+*.db-journal
+*.db-wal
+
+# Build and temporary files
+*.tmp
+.pytest_cache/
+.ipynb_checkpoints/

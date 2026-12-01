@@ -1,0 +1,168 @@
+{
+  "metric_rows_recomputed": 128,
+  "api_prediction_requests": 32,
+  "negative_input_tests": 4,
+  "static_routes_checked": 5,
+  "api_results": [
+    {
+      "scenario": "intake",
+      "model": "LogisticRegression",
+      "score": 1.0229238966985577e-07
+    },
+    {
+      "scenario": "intake",
+      "model": "LogisticRegression",
+      "score": 0.9998937845230103
+    },
+    {
+      "scenario": "intake",
+      "model": "RandomForest",
+      "score": 0.0033333333333333335
+    },
+    {
+      "scenario": "intake",
+      "model": "RandomForest",
+      "score": 0.8466666666666667
+    },
+    {
+      "scenario": "intake",
+      "model": "XGBoost",
+      "score": 1.3596965800388716e-05
+    },
+    {
+      "scenario": "intake",
+      "model": "XGBoost",
+      "score": 0.9999712705612183
+    },
+    {
+      "scenario": "intake",
+      "model": "SVM",
+      "score": 0.04493239100684007
+    },
+    {
+      "scenario": "intake",
+      "model": "SVM",
+      "score": 0.8838157678929821
+    },
+    {
+      "scenario": "intake",
+      "model": "GradientBoosting",
+      "score": 2.1901730450857267e-05
+    },
+    {
+      "scenario": "intake",
+      "model": "GradientBoosting",
+      "score": 0.9999780982688176
+    },
+    {
+      "scenario": "intake",
+      "model": "MLP",
+      "score": 7.539562574265801e-08
+    },
+    {
+      "scenario": "intake",
+      "model": "MLP",
+      "score": 0.9992426633834839
+    },
+    {
+      "scenario": "intake",
+      "model": "ResidualMLP",
+      "score": 1.2085383082195526e-14
+    },
+    {
+      "scenario": "intake",
+      "model": "ResidualMLP",
+      "score": 0.9998354911804199
+    },
+    {
+      "scenario": "intake",
+      "model": "CNN1D",
+      "score": 7.364859277991798e-10
+    },
+    {
+      "scenario": "intake",
+      "model": "CNN1D",
+      "score": 0.9997594952583313
+    },
+    {
+      "scenario": "baseline",
+      "model": "LogisticRegression",
+      "score": 1.0670152761349527e-07
+    },
+    {
+      "scenario": "baseline",
+      "model": "LogisticRegression",
+      "score": 0.9999524354934692
+    },
+    {
+      "scenario": "baseline",
+      "model": "RandomForest",
+      "score": 0.006666666666666667
+    },
+    {
+      "scenario": "baseline",
+      "model": "RandomForest",
+      "score": 0.9
+    },
+    {
+      "scenario": "baseline",
+      "model": "XGBoost",
+      "score": 1.4443325198953971e-05
+    },
+    {
+      "scenario": "baseline",
+      "model": "XGBoost",
+      "score": 0.9999735355377197
+    },
+    {
+      "scenario": "baseline",
+      "model": "SVM",
+      "score": 0.04487317741591447
+    },
+    {
+      "scenario": "baseline",
+      "model": "SVM",
+      "score": 0.8820252611638323
+    },
+    {
+      "scenario": "baseline",
+      "model": "GradientBoosting",
+      "score": 2.1901730450857267e-05
+    },
+    {
+      "scenario": "baseline",
+      "model": "GradientBoosting",
+      "score": 0.9999780982688176
+    },
+    {
+      "scenario": "baseline",
+      "model": "MLP",
+      "score": 4.759865834813581e-10
+    },
+    {
+      "scenario": "baseline",
+      "model": "MLP",
+      "score": 0.9998373985290527
+    },
+    {
+      "scenario": "baseline",
+      "model": "ResidualMLP",
+      "score": 3.3805527222788823e-25
+    },
+    {
+      "scenario": "baseline",
+      "model": "ResidualMLP",
+      "score": 1.0
+    },
+    {
+      "scenario": "baseline",
+      "model": "CNN1D",
+      "score": 1.659892745919933e-06
+    },
+    {
+      "scenario": "baseline",
+      "model": "CNN1D",
+      "score": 0.9998657703399658
+    }
+  ]
+}

@@ -1,0 +1,518 @@
+{
+  "generated_at": "2026-12-01T01:52:53.774760+00:00",
+  "workbook": {
+    "name": "Health Insurance Fraud Claims.xlsx",
+    "rows": 4500,
+    "columns": 19,
+    "sha256": "952b6e23c9845b9086994c08bc81323575968c318f845ea69e3b9609614b6a45",
+    "fraud_labels": 270,
+    "missing_cells": 0
+  },
+  "split": {
+    "train": 3150,
+    "validation": 675,
+    "holdout": 675,
+    "holdout_fraud_labels": 40,
+    "feature_count": 29,
+    "matches_saved_test": true
+  },
+  "checkpoints": {
+    "LogisticRegression": {
+      "file": "LogisticRegression.joblib",
+      "sha256": "6caef94848534fe56cdf8de93d19b8a424db6f12c988215e986749aeb382f872"
+    },
+    "RandomForest": {
+      "file": "RandomForest.joblib",
+      "sha256": "2c754e224fa790cd9e82bd0b7b733ea67f7be3e3b15611c9a1afa84489650f9d"
+    },
+    "XGBoost": {
+      "file": "XGBoost.joblib",
+      "sha256": "9ba5b76afe0f2d288b0638ec92182d4d3b5a64be4b3434a993f896de7e12e1da"
+    },
+    "SVM": {
+      "file": "SVM.joblib",
+      "sha256": "312c904d5658f064bb5c387b1b69d178cc880b6fc4b9c5611ebb4ff2702f7875"
+    },
+    "GradientBoosting": {
+      "file": "GradientBoosting.joblib",
+      "sha256": "783d3a5b2e458b4203ffd53081f3a11af6ca6453a4c491cf40cabbb5a50e3951"
+    },
+    "DenseMLP": {
+      "file": "DenseMLP.joblib",
+      "sha256": "ea9cc3d712453c0791cfaec3207a72a7c8a8f005751e494831c03230f14cd317"
+    },
+    "MLP": {
+      "file": "mlp_best.pt",
+      "sha256": "fdacd5f5d0c8246e75d4662f68f9d446301f0df41051d979baf12abf40ef090f"
+    },
+    "ResidualMLP": {
+      "file": "residualmlp_best.pt",
+      "sha256": "60b2c02fcba19ea36a681ba7ea412d7210522b4cbf8415cf21a6eafeda83e2d3"
+    },
+    "CNN1D": {
+      "file": "cnn1d_best.pt",
+      "sha256": "7bef4312c468eb6a1488260cd4c0f5a9af36e96e0fb890ef9c204d93ccedcd73"
+    },
+    "TabTransformer": {
+      "file": "tabtransformer_best.pt",
+      "sha256": "87dcbea09f08d6692b82a9e6b6638848597f6fe3425f0ae478441ac30dfc1082"
+    },
+    "Autoencoder": {
+      "file": "autoencoder_best.pt",
+      "sha256": "ba56d2710d57046f73fef3712156c9cf4c74d584a20f456adf8550d48c92eaf7"
+    }
+  },
+  "metrics": [
+    {
+      "model": "LogisticRegression",
+      "n": 675,
+      "accuracy": 0.9644444444444444,
+      "precision": 0.625,
+      "recall": 1.0,
+      "f1": 0.7692307692307693,
+      "f1_bootstrap_95ci": [
+        0.6666666666666666,
+        0.8571428571428571
+      ],
+      "confusion_matrix": [
+        [
+          611,
+          24
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "latency_mean_ms": 0.4835408891516703,
+      "latency_p50_ms": 0.45440002577379346,
+      "latency_p95_ms": 0.6955799995921552,
+      "failures": 0,
+      "roc_auc": 0.9949606299212599,
+      "pr_auc": 0.9186476827198672,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "RandomForest",
+      "n": 675,
+      "accuracy": 0.9985185185185185,
+      "precision": 1.0,
+      "recall": 0.975,
+      "f1": 0.9873417721518988,
+      "f1_bootstrap_95ci": [
+        0.9538461538461539,
+        1.0
+      ],
+      "confusion_matrix": [
+        [
+          635,
+          0
+        ],
+        [
+          1,
+          39
+        ]
+      ],
+      "latency_mean_ms": 56.51780962969901,
+      "latency_p50_ms": 54.67540002427995,
+      "latency_p95_ms": 73.62840998102911,
+      "failures": 0,
+      "roc_auc": 0.9999606299212598,
+      "pr_auc": 0.9993902439024392,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "XGBoost",
+      "n": 675,
+      "accuracy": 0.9985185185185185,
+      "precision": 0.975609756097561,
+      "recall": 1.0,
+      "f1": 0.9876543209876543,
+      "f1_bootstrap_95ci": [
+        0.959176684372379,
+        1.0
+      ],
+      "confusion_matrix": [
+        [
+          634,
+          1
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "latency_mean_ms": 2.3317986670709043,
+      "latency_p50_ms": 1.864899997599423,
+      "latency_p95_ms": 4.9537300132215005,
+      "failures": 0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "SVM",
+      "n": 675,
+      "accuracy": 0.9896296296296296,
+      "precision": 0.9230769230769231,
+      "recall": 0.9,
+      "f1": 0.9113924050632911,
+      "f1_bootstrap_95ci": [
+        0.8353902953586498,
+        0.966328379847771
+      ],
+      "confusion_matrix": [
+        [
+          632,
+          3
+        ],
+        [
+          4,
+          36
+        ]
+      ],
+      "latency_mean_ms": 0.6884420739003906,
+      "latency_p50_ms": 0.6630000425502658,
+      "latency_p95_ms": 0.8822700299788258,
+      "failures": 0,
+      "roc_auc": 0.995472440944882,
+      "pr_auc": 0.9251801781510335,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "GradientBoosting",
+      "n": 675,
+      "accuracy": 0.9985185185185185,
+      "precision": 0.975609756097561,
+      "recall": 1.0,
+      "f1": 0.9876543209876543,
+      "f1_bootstrap_95ci": [
+        0.959176684372379,
+        1.0
+      ],
+      "confusion_matrix": [
+        [
+          634,
+          1
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "latency_mean_ms": 9.581722073187983,
+      "latency_p50_ms": 4.115299961995333,
+      "latency_p95_ms": 36.932019999949205,
+      "failures": 0,
+      "roc_auc": 0.9991732283464567,
+      "pr_auc": 0.9744215134459037,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "DenseMLP",
+      "n": 675,
+      "accuracy": 0.9866666666666667,
+      "precision": 0.8604651162790697,
+      "recall": 0.925,
+      "f1": 0.891566265060241,
+      "f1_bootstrap_95ci": [
+        0.813532838983051,
+        0.953514799154334
+      ],
+      "confusion_matrix": [
+        [
+          629,
+          6
+        ],
+        [
+          3,
+          37
+        ]
+      ],
+      "latency_mean_ms": 0.5956805940648472,
+      "latency_p50_ms": 0.5928999744355679,
+      "latency_p95_ms": 0.7926599821075797,
+      "failures": 0,
+      "roc_auc": 0.9959055118110237,
+      "pr_auc": 0.9516783415509745,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "MLP",
+      "n": 675,
+      "accuracy": 0.9881481481481481,
+      "precision": 0.8478260869565217,
+      "recall": 0.975,
+      "f1": 0.9069767441860465,
+      "f1_bootstrap_95ci": [
+        0.8333333333333334,
+        0.9670506912442396
+      ],
+      "confusion_matrix": [
+        [
+          628,
+          7
+        ],
+        [
+          1,
+          39
+        ]
+      ],
+      "latency_mean_ms": 0.380485480978947,
+      "latency_p50_ms": 0.36230002297088504,
+      "latency_p95_ms": 0.518329988699406,
+      "failures": 0,
+      "roc_auc": 0.9972834645669291,
+      "pr_auc": 0.9537510366788954,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "ResidualMLP",
+      "n": 675,
+      "accuracy": 0.9837037037037037,
+      "precision": 0.8717948717948718,
+      "recall": 0.85,
+      "f1": 0.8607594936708861,
+      "f1_bootstrap_95ci": [
+        0.7647058823529411,
+        0.935064935064935
+      ],
+      "confusion_matrix": [
+        [
+          630,
+          5
+        ],
+        [
+          6,
+          34
+        ]
+      ],
+      "latency_mean_ms": 0.3643746651640093,
+      "latency_p50_ms": 0.33920002169907093,
+      "latency_p95_ms": 0.5765000067185607,
+      "failures": 0,
+      "roc_auc": 0.99751968503937,
+      "pr_auc": 0.9566670554069436,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "CNN1D",
+      "n": 675,
+      "accuracy": 0.9881481481481481,
+      "precision": 0.8333333333333334,
+      "recall": 1.0,
+      "f1": 0.9090909090909091,
+      "f1_bootstrap_95ci": [
+        0.8332792207792208,
+        0.9662921348314607
+      ],
+      "confusion_matrix": [
+        [
+          627,
+          8
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "latency_mean_ms": 0.5935699275384346,
+      "latency_p50_ms": 0.46060001477599144,
+      "latency_p95_ms": 1.2783699785359197,
+      "failures": 0,
+      "roc_auc": 0.9992125984251968,
+      "pr_auc": 0.9881912162399967,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "TabTransformer",
+      "n": 675,
+      "accuracy": 0.9881481481481481,
+      "precision": 0.8333333333333334,
+      "recall": 1.0,
+      "f1": 0.9090909090909091,
+      "f1_bootstrap_95ci": [
+        0.8353902953586498,
+        0.9697119711971197
+      ],
+      "confusion_matrix": [
+        [
+          627,
+          8
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "latency_mean_ms": 1.9964394068207454,
+      "latency_p50_ms": 1.6087000258266926,
+      "latency_p95_ms": 3.841309982817618,
+      "failures": 0,
+      "roc_auc": 0.9993307086614174,
+      "pr_auc": 0.9903000249802575,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "Autoencoder",
+      "n": 675,
+      "accuracy": 0.9037037037037037,
+      "precision": 0.037037037037037035,
+      "recall": 0.025,
+      "f1": 0.029850746268656716,
+      "f1_bootstrap_95ci": [
+        0.0,
+        0.09230769230769231
+      ],
+      "confusion_matrix": [
+        [
+          609,
+          26
+        ],
+        [
+          39,
+          1
+        ]
+      ],
+      "latency_mean_ms": 0.29378177667105637,
+      "latency_p50_ms": 0.28450001263991,
+      "latency_p95_ms": 0.42965999455191195,
+      "failures": 0,
+      "roc_auc": 0.46023622047244095,
+      "pr_auc": 0.05226969853142382,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "AgentK",
+      "n": 675,
+      "accuracy": 0.997037037037037,
+      "precision": 0.9523809523809523,
+      "recall": 1.0,
+      "f1": 0.975609756097561,
+      "f1_bootstrap_95ci": [
+        0.9318181818181818,
+        1.0
+      ],
+      "confusion_matrix": [
+        [
+          633,
+          2
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "latency_mean_ms": 100.28272977840432,
+      "latency_p50_ms": 83.20549997733906,
+      "latency_p95_ms": 184.88266997737807,
+      "failures": 0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "threshold": 0.5,
+      "score_is_calibrated": false
+    },
+    {
+      "model": "DecisionRules",
+      "n": 675,
+      "accuracy": 0.7851851851851852,
+      "precision": 0.21621621621621623,
+      "recall": 1.0,
+      "f1": 0.35555555555555557,
+      "f1_bootstrap_95ci": [
+        0.2702645683658342,
+        0.4360496575013911
+      ],
+      "confusion_matrix": [
+        [
+          490,
+          145
+        ],
+        [
+          0,
+          40
+        ]
+      ],
+      "latency_mean_ms": 0.36914652006493676,
+      "latency_p50_ms": 0.32130000181496143,
+      "latency_p95_ms": 0.5927399965003127,
+      "failures": 0,
+      "roc_auc": null,
+      "pr_auc": null,
+      "metric_task": "Policy referral sensitivity against fraud label; not LLM classification accuracy",
+      "verdict_counts": {
+        "ESCALATED_TO_SIU": 35,
+        "FLAGGED_FOR_INVESTIGATION": 150,
+        "APPROVED": 490
+      },
+      "engine_counts": {
+        "Local Review Rules": 675
+      }
+    }
+  ],
+  "agent_routing": {
+    "routes": {
+      "ESCALATE_TO_SIU": 30,
+      "ROUTINE_REVIEW": 557,
+      "MANUAL_REVIEW": 88
+    },
+    "tool_counts": {
+      "8": 112,
+      "7": 563
+    },
+    "rows_with_degraded_tools": 0,
+    "referral_matrix": [
+      [
+        557,
+        78
+      ],
+      [
+        0,
+        40
+      ]
+    ]
+  },
+  "review_handoff": {
+    "routes": {
+      "ESCALATE_TO_SIU": 36,
+      "MANUAL_REVIEW": 183,
+      "ROUTINE_REVIEW": 456
+    },
+    "fraud_labels_by_route": {
+      "ESCALATE_TO_SIU": 36,
+      "MANUAL_REVIEW": 4
+    },
+    "referral_matrix": [
+      [
+        456,
+        179
+      ],
+      [
+        0,
+        40
+      ]
+    ],
+    "referral_overlap": {
+      "both": 84,
+      "agent_only": 34,
+      "decision_only": 101,
+      "neither": 456
+    }
+  },
+  "runtime_ms": {
+    "p50": 191.62599998526275,
+    "p95": 332.62840998941095
+  },
+  "scope": "Internal workbook holdout. Local Decision Rules and Agent K measured without cloud calls."
+}

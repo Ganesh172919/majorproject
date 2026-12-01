@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-11-11T02:01:16.750647+00:00",
+  "python": "3.15.0",
+  "method": "Sequential plain Python cell execution; Agg figures; no Jupyter kernel/browser rendering",
+  "notebooks": [
+    {
+      "path": "01_LogisticRegression.ipynb",
+      "code_cells_passed": 5,
+      "seconds": 12.517098199998145,
+      "status": "passed",
+      "error": null
+    },
+    {
+      "path": "02_RandomForest.ipynb",
+      "code_cells_passed": 5,
+      "seconds": 3.220331200005603,
+      "status": "passed",
+      "error": null
+    },
+    {
+      "path": "03_XGBoost.ipynb",
+      "code_cells_passed": 5,
+      "seconds": 2.3887672999990173,
+      "status": "passed",
+      "error": null
+    },
+    {
+      "path": "04_SupportVectorMachine.ipynb",
+      "code_cells_passed": 5,
+      "seconds": 36.575771399991936,
+      "status": "passed",
+      "error": null
+    },
+    {
+      "path": "05_HistGradientBoosting.ipynb",
+      "code_cells_passed": 5,
+      "seconds": 6.194134599994868,
+      "status": "passed",
+      "error": null
+    },
+    {
+      "path": "06_Tabular_Deep_Learning_MLP.ipynb",
+      "code_cells_passed": 5,
+      "seconds": 5.124745900000562,
+      "status": "passed",
+      "error": null
+    },
+    {
+      "path": "07_Master_Benchmark_and_XAI.ipynb",
+      "code_cells_passed": 4,
+      "seconds": 0.5218395999982022,
+      "status": "passed",
+      "error": null
+    }
+  ],
+  "seconds": 66.58978600001137,
+  "passed": 7
+}

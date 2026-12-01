@@ -1,0 +1,65 @@
+{
+  "model": "ResidualMLP",
+  "primary_metric": "pr_auc",
+  "checkpoint": "C:\\Users\\RAVIPRAKASH\\mini-project\\Approch-2-DL\\models\\residualmlp\\residualmlp_best.pt",
+  "best_epoch": 42,
+  "feature_contract": "Approch-1 frozen 29-feature leakage-excluded baseline",
+  "metrics": {
+    "val": {
+      "accuracy": 0.9896296296296296,
+      "precision": 0.9722222222222222,
+      "recall": 0.8536585365853658,
+      "f1": 0.9090909090909091,
+      "roc_auc": 0.9959606062937602,
+      "pr_auc": 0.9745566443710627,
+      "threshold": 0.5,
+      "confusion_matrix": [
+        [
+          633,
+          1
+        ],
+        [
+          6,
+          35
+        ]
+      ],
+      "false_positives": 1,
+      "false_negatives": 6,
+      "inference_total_ms": 0.9625999955460429,
+      "inference_ms_per_sample": 0.001426074067475619
+    },
+    "test": {
+      "accuracy": 0.9837037037037037,
+      "precision": 0.8717948717948718,
+      "recall": 0.85,
+      "f1": 0.8607594936708861,
+      "roc_auc": 0.99751968503937,
+      "pr_auc": 0.9566670554069436,
+      "threshold": 0.5,
+      "confusion_matrix": [
+        [
+          630,
+          5
+        ],
+        [
+          6,
+          34
+        ]
+      ],
+      "false_positives": 5,
+      "false_negatives": 6,
+      "inference_total_ms": 0.9010000067064539,
+      "inference_ms_per_sample": 0.001334814824750302
+    }
+  },
+  "inference": {
+    "val": {
+      "samples": 675,
+      "total_ms": 0.9625999955460429
+    },
+    "test": {
+      "samples": 675,
+      "total_ms": 0.9010000067064539
+    }
+  }
+}

@@ -1,0 +1,213 @@
+<section id="ws-panel-intel" class="ws-panel study-workspace hidden" aria-labelledby="intel-heading">
+    <div class="study-intro">
+        <div>
+            <h2 id="intel-heading">Claim Intelligence</h2>
+            <p>Calibrated score, conformal set, cost rule, TreeSHAP reasons, counterfactuals, rules and cited policy clauses for one claim.</p>
+        </div>
+        <a href="#runLogPanel" class="study-button study-secondary">Execution logs</a>
+    </div>
+    <form id="intel-form" class="study-card" novalidate>
+        <fieldset id="intel-fields" class="study-fields">
+            <label>Start from a scenario<select id="intel-scenario"></select></label>
+            <label>Claim amount<input id="intel-ClaimAmount" type="number" min="0" step="0.01" required></label>
+            <label>Declared income<input id="intel-PatientIncome" type="number" min="0" step="0.01" required></label>
+            <label>Member age<input id="intel-PatientAge" type="number" min="0" max="120" step="1" required></label>
+            <label>Gender<select id="intel-PatientGender"><option>F</option><option>M</option></select></label>
+            <label>Marital status<select id="intel-PatientMaritalStatus"><option>Divorced</option><option>Married</option><option>Single</option><option>Widowed</option></select></label>
+            <label>Employment<select id="intel-PatientEmploymentStatus"><option>Employed</option><option>Retired</option><option>Student</option><option>Unemployed</option></select></label>
+            <label>Specialty<select id="intel-ProviderSpecialty"><option>Cardiology</option><option>General Practice</option><option>Neurology</option><option>Orthopedics</option><option>Pediatrics</option></select></label>
+            <label>Claim type<select id="intel-ClaimType"><option>Emergency</option><option>Inpatient</option><option>Outpatient</option><option>Routine</option></select></label>
+            <label>Channel<select id="intel-ClaimSubmissionMethod"><option>Online</option><option>Paper</option><option>Phone</option></select></label>
+            <label>Service date<input id="intel-ClaimDate" type="date" required></label>
+            <label>Explanation<select id="intel-explanation"><option value="local">Local template (offline)</option><option value="gemini">Gemini, grounded on cited clauses</option></select></label>
+        </fieldset>
+        <details class="study-card intel-doc" id="intel-doc">
+            <summary class="study-summary">Attach a bill (PDF, PNG or JPEG) for document forensics</summary>
+            <div class="study-fields">
+                <label>Document<input id="intel-file" type="file" accept="application/pdf,image/png,image/jpeg"></label>
+            </div>
+            <label class="study-backup"><input type="checkbox" id="intel-cloud"> Allow cloud reading of scanned pages (sends the image to Gemini)</label>
+            <button type="button" id="intel-analyze-doc" class="study-button study-secondary">Analyse document</button>
+            <p id="intel-doc-status" class="study-status" role="status"></p>
+            <div id="intel-doc-result" hidden>
+                <div class="study-cards">
+                    <article class="study-card"><h3>Verdict</h3><p id="intel-doc-verdict"></p></article>
+                    <article class="study-card"><h3>Integrity</h3><p id="intel-doc-integrity"></p></article>
+                    <article class="study-card"><h3>Text</h3><p id="intel-doc-text"></p></article>
+                    <article class="study-card"><h3>Stored</h3><p id="intel-doc-stored"></p></article>
+                </div>
+                <div class="study-scroll"><table class="study-table"><thead><tr><th scope="col">Check</th><th scope="col">Status</th><th scope="col">Detail</th></tr></thead><tbody id="intel-doc-checks"></tbody></table></div>
+                <ul id="intel-doc-signals" class="study-review-checks"></ul>
+                <div class="study-scroll"><table class="study-table"><thead><tr><th scope="col">Extracted field</th><th scope="col">Value</th><th scope="col">Source</th></tr></thead><tbody id="intel-doc-fields"></tbody></table></div>
+                <p class="study-muted" id="intel-doc-note"></p>
+            </div>
+        </details>
+        <button id="intel-run" type="submit" class="study-button">Assess claim</button>
+        <p id="intel-status" class="study-status" role="status"></p>
+    </form>
+
+    <div id="intel-results" hidden>
+        <div class="study-cards">
+            <article class="study-card"><h3>Route</h3><p id="intel-route" class="intel-big"></p><p id="intel-route-detail" class="study-muted"></p></article>
+            <article class="study-card"><h3>Fraud probability</h3><p id="intel-prob" class="intel-big"></p><p id="intel-prob-detail" class="study-muted"></p></article>
+            <article class="study-card"><h3>Conformal set</h3><p id="intel-conformal" class="intel-big"></p><p id="intel-conformal-detail" class="study-muted"></p></article>
+            <article class="study-card"><h3>Expected loss vs review cost</h3><p id="intel-cost" class="intel-big"></p><p id="intel-cost-detail" class="study-muted"></p></article>
+        </div>
+        <p id="intel-limit" class="study-card intel-limit"></p>
+        <div class="intel-grid">
+            <section class="study-card">
+                <h3>TreeSHAP: why the model scored this claim</h3>
+                <p class="study-muted" id="intel-shap-note"></p>
+                <div id="intel-shap" class="intel-shap"></div>
+            </section>
+            <section class="study-card">
+                <h3>What would change the outcome</h3>
+                <ul id="intel-cf" class="study-review-checks"></ul>
+                <h3 class="intel-gap">Route reasons</h3>
+                <ul id="intel-reasons" class="study-review-checks"></ul>
+            </section>
+        </div>
+        <section class="study-card study-scroll">
+            <h3>Rules engine <span id="intel-ruleset" class="study-muted"></span></h3>
+            <table class="study-table"><thead><tr><th scope="col">Rule</th><th scope="col">Severity</th><th scope="col">Finding</th><th scope="col">Action</th><th scope="col">Policy</th></tr></thead><tbody id="intel-rules"></tbody></table>
+        </section>
+        <section class="study-card">
+            <h3>Cited policy clauses</h3>
+            <p class="study-muted" id="intel-query"></p>
+            <div id="intel-clauses" class="intel-clauses"></div>
+        </section>
+        <div class="intel-grid">
+            <section class="study-card">
+                <h3>Reviewer explanation <span id="intel-engine" class="study-muted"></span></h3>
+                <ul id="intel-reviewer" class="study-review-checks"></ul>
+                <p id="intel-citations" class="study-muted"></p>
+            </section>
+            <section class="study-card">
+                <h3>Member letter</h3>
+                <p id="intel-letter" class="intel-letter"></p>
+            </section>
+        </div>
+        <form id="intel-case-form" class="study-card">
+            <h3>Open a review case</h3>
+            <div class="study-fields">
+                <label>Assign to (username, optional)<input id="intel-assignee" maxlength="60" autocomplete="off"></label>
+                <label>First note (optional)<input id="intel-note" maxlength="2000" autocomplete="off"></label>
+            </div>
+            <button type="submit" id="intel-open-case" class="study-button">Open case</button>
+            <p id="intel-case-status" class="study-status" role="status"></p>
+        </form>
+    </div>
+</section>
+
+<section id="ws-panel-cases" class="ws-panel study-workspace hidden" aria-labelledby="cases-heading">
+    <div class="study-intro">
+        <div>
+            <h2 id="cases-heading">Case Queue</h2>
+            <p>Prioritised review cases with SLA tracking, an append-only timeline and dispositions that feed back into monitoring.</p>
+        </div>
+        <a href="/api/cases/export" class="study-button study-secondary" id="cases-export">Export dispositions (CSV)</a>
+    </div>
+    <div class="study-cards intel-kpis">
+        <article class="study-card"><h3>Open</h3><p id="cases-open" class="intel-big">–</p><p id="cases-priority" class="study-muted"></p></article>
+        <article class="study-card"><h3>SLA breached</h3><p id="cases-sla" class="intel-big">–</p><p class="study-muted">Open cases past their due time</p></article>
+        <article class="study-card"><h3>Expected loss open</h3><p id="cases-risk" class="intel-big">–</p><p class="study-muted">Sum of p × amount</p></article>
+        <article class="study-card"><h3>Referral precision</h3><p id="cases-precision" class="intel-big">–</p><p id="cases-closed" class="study-muted"></p></article>
+    </div>
+    <div class="study-card study-scroll">
+        <div class="study-intro">
+            <h3>Cases</h3>
+            <label class="study-controls">Show <select id="cases-filter"><option value="open">Open</option><option value="closed">Closed</option><option value="">All</option></select></label>
+        </div>
+        <table class="study-table"><thead><tr><th scope="col">Case</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Route</th><th scope="col">Amount</th><th scope="col">p</th><th scope="col">Due</th><th scope="col">Assignee</th></tr></thead><tbody id="cases-table"></tbody></table>
+        <p id="cases-status" class="study-status" role="status"></p>
+    </div>
+    <div id="case-detail" class="study-card" hidden>
+        <div class="study-intro"><h3 id="case-title"></h3><p id="case-meta" class="study-muted"></p></div>
+        <div class="intel-grid">
+            <section>
+                <h3>Assessment snapshot</h3>
+                <ul id="case-assessment" class="study-review-checks"></ul>
+                <h3 class="intel-gap">Timeline</h3>
+                <ol id="case-events" class="intel-timeline"></ol>
+            </section>
+            <section>
+                <form id="case-transition-form" class="study-card">
+                    <h3>Change status</h3>
+                    <div class="study-fields">
+                        <label>New status<select id="case-to"></select></label>
+                        <label>Reason<input id="case-reason" maxlength="1000" required></label>
+                        <label>Evidence (required to confirm fraud)<input id="case-evidence" maxlength="1000"></label>
+                    </div>
+                    <button type="submit" class="study-button">Apply</button>
+                </form>
+                <form id="case-note-form" class="study-card">
+                    <h3>Add note</h3>
+                    <div class="study-fields"><label>Note<input id="case-note" maxlength="2000" required></label></div>
+                    <button type="submit" class="study-button study-secondary">Add note</button>
+                </form>
+                <form id="case-assign-form" class="study-card">
+                    <h3>Reassign</h3>
+                    <div class="study-fields"><label>Username<input id="case-assign" maxlength="60" required></label></div>
+                    <button type="submit" class="study-button study-secondary">Assign</button>
+                </form>
+                <p id="case-status" class="study-status" role="status"></p>
+            </section>
+        </div>
+    </div>
+</section>
+
+<section id="ws-panel-research" class="ws-panel study-workspace hidden" aria-labelledby="research-heading">
+    <div class="study-intro">
+        <div>
+            <h2 id="research-heading">Research Audit &amp; Governance</h2>
+            <p>Shortcut audit, repeated cross-validation with confidence intervals, calibration, conformal triage, cost, subgroups, rules, model inventory, drift and the policy knowledge base.</p>
+        </div>
+        <a href="/?workspace=library&amp;doc=research-audit" data-library="research-audit" class="study-button study-secondary">Full audit report</a>
+    </div>
+    <p id="research-status" class="study-status" role="status"></p>
+    <section class="study-card intel-limit" id="research-shortcut" hidden>
+        <h3>Shortcut audit</h3>
+        <p id="research-finding"></p>
+        <pre id="research-tree" class="intel-pre"></pre>
+    </section>
+    <section class="study-card study-scroll">
+        <h3>Repeated stratified 5×5 cross-validation <span id="research-cv-design" class="study-muted"></span></h3>
+        <table class="study-table"><thead><tr><th scope="col">Feature set</th><th scope="col">Model</th><th scope="col">AP [95% CI]</th><th scope="col">ROC-AUC</th><th scope="col">F1</th><th scope="col">ECE raw → isotonic</th><th scope="col">Savings, Bayes</th><th scope="col">Savings, amount only</th></tr></thead><tbody id="research-cv"></tbody></table>
+    </section>
+    <div id="research-figures" class="intel-figures"></div>
+    <div class="intel-grid">
+        <section class="study-card study-scroll">
+            <h3>Conformal triage (validation-calibrated)</h3>
+            <table class="study-table"><thead><tr><th scope="col">Model</th><th scope="col">α</th><th scope="col">Fraud cov.</th><th scope="col">Legit cov.</th><th scope="col">Ambiguous</th></tr></thead><tbody id="research-conformal"></tbody></table>
+        </section>
+        <section class="study-card study-scroll">
+            <h3>Subgroup audit</h3>
+            <table class="study-table"><thead><tr><th scope="col">Attribute</th><th scope="col">Parity diff.</th><th scope="col">Equal opp. diff.</th><th scope="col">Equalized odds diff.</th></tr></thead><tbody id="research-fairness"></tbody></table>
+        </section>
+    </div>
+    <section class="study-card study-scroll">
+        <h3>Rules backtest (seed-42 test split)</h3>
+        <p id="research-rules-note" class="study-muted"></p>
+        <table class="study-table"><thead><tr><th scope="col">Rule</th><th scope="col">Severity</th><th scope="col">Hits</th><th scope="col">Precision</th><th scope="col">Recall</th><th scope="col">Lift</th></tr></thead><tbody id="research-rules"></tbody></table>
+    </section>
+    <section class="study-card study-scroll">
+        <h3>Model inventory</h3>
+        <table class="study-table"><thead><tr><th scope="col">Family</th><th scope="col">Model</th><th scope="col">Features</th><th scope="col">SHA-256</th><th scope="col">Test F1</th></tr></thead><tbody id="research-registry"></tbody></table>
+    </section>
+    <section class="study-card study-scroll">
+        <div class="study-intro">
+            <h3>Input drift (PSI)</h3>
+            <label class="study-controls">Cohort <select id="research-drift-cohort"><option value="benchmark">Benchmark claims</option><option value="submitted">Portal submissions</option></select></label>
+        </div>
+        <p id="research-drift-status" class="study-muted"></p>
+        <table class="study-table"><thead><tr><th scope="col">Feature</th><th scope="col">PSI</th><th scope="col">Reading</th></tr></thead><tbody id="research-drift"></tbody></table>
+    </section>
+    <section class="study-card">
+        <h3>Policy knowledge base</h3>
+        <form id="research-search-form" class="study-fields">
+            <label>Search the policy, typology, SOP, explanation and model-risk documents<input id="research-query" minlength="2" maxlength="300" placeholder="e.g. pediatric benefit adult member"></label>
+        </form>
+        <p id="research-search-status" class="study-muted"></p>
+        <div id="research-hits" class="intel-clauses"></div>
+    </section>
+</section>

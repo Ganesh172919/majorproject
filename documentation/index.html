@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Insurance Fraud Intelligence Platform — Master Documentation Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #0B0F19;
+      --bg-surface: #111827;
+      --bg-surface-elevated: #1F2937;
+      --border-color: #374151;
+      --text-main: #F9FAFB;
+      --text-muted: #9CA3AF;
+      --primary: #0EA5E9;
+      --primary-hover: #38BDF8;
+      --accent: #6366F1;
+      --risk-low: #10B981;
+      --risk-med: #F59E0B;
+      --risk-high: #EA580C;
+      --risk-crit: #EF4444;
+      --sidebar-width: 320px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .sidebar-header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .sidebar-header p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+    .search-box {
+      padding: 0.75rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .search-box input {
+      width: 100%;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.5rem 0.75rem;
+      color: #FFF;
+      font-size: 0.85rem;
+      outline: none;
+      font-family: inherit;
+    }
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+    .nav-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem 0;
+      list-style: none;
+    }
+    .nav-section-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 0.75rem 1.5rem 0.25rem;
+      font-weight: 600;
+    }
+    .nav-item a {
+      display: block;
+      padding: 0.5rem 1.5rem;
+      color: #D1D5DB;
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: all 0.15s ease;
+      border-left: 3px solid transparent;
+    }
+    .nav-item a:hover {
+      background: var(--bg-surface-elevated);
+      color: #FFF;
+      border-left-color: var(--primary);
+    }
+    .nav-item a.active {
+      background: rgba(14, 165, 233, 0.1);
+      color: var(--primary-hover);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+    /* Main Content */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2.5rem 3.5rem;
+    }
+    .content-container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    h1, h2, h3, h4 { color: #FFF; margin-bottom: 1rem; }
+    h1 { font-size: 2.2rem; font-weight: 800; border-bottom: 1px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.5rem; }
+    h2 { font-size: 1.5rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.5rem; color: var(--primary-hover); }
+    h3 { font-size: 1.2rem; font-weight: 600; margin-top: 1.75rem; margin-bottom: 0.75rem; }
+    p { font-size: 0.95rem; line-height: 1.65; color: #D1D5DB; margin-bottom: 1.25rem; }
+    ul, ol { margin-left: 1.5rem; margin-bottom: 1.25rem; color: #D1D5DB; line-height: 1.6; font-size: 0.95rem; }
+    li { margin-bottom: 0.35rem; }
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      font-size: 0.875rem;
+      background: var(--bg-surface);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+    th {
+      background: var(--bg-surface-elevated);
+      color: #FFF;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    /* Code Blocks */
+    pre {
+      background: #030712;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+      overflow-x: auto;
+      margin: 1.25rem 0;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 0.85rem;
+      color: #38BDF8;
+      line-height: 1.5;
+    }
+    code {
+      font-family: 'Roboto Mono', monospace;
+      background: var(--bg-surface-elevated);
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.85em;
+      color: #E0E7FF;
+    }
+    pre code { background: none; padding: 0; }
+    /* Cards */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin: 1.5rem 0;
+    }
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.25rem;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .card h4 { font-size: 1.05rem; margin-bottom: 0.5rem; color: #FFF; }
+    .card p { font-size: 0.85rem; margin-bottom: 0; color: var(--text-muted); }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-primary { background: rgba(14, 165, 233, 0.15); color: var(--primary-hover); }
+    .badge-success { background: rgba(16, 185, 129, 0.15); color: var(--risk-low); }
+    .badge-warning { background: rgba(245, 158, 11, 0.15); color: var(--risk-med); }
+    .badge-danger { background: rgba(239, 68, 68, 0.15); color: var(--risk-crit); }
+    .callout {
+      border-left: 4px solid var(--primary);
+      background: rgba(14, 165, 233, 0.08);
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1.5rem 0;
+    }
+    .callout-warning {
+      border-left-color: var(--risk-med);
+      background: rgba(245, 158, 11, 0.08);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <h1>🩺 Fraud Intelligence</h1>
+      <p>Mini-Project 2 · Master Technical Hub</p>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search documentation..." onkeyup="filterNav()">
+    </div>
+    <ul class="nav-list" id="navList">
+      <li class="nav-section-title">Core Compendium</li>
+      <li class="nav-item"><a href="#overview" class="active">00. Platform Overview</a></li>
+      <li class="nav-item"><a href="#architecture">01. System Architecture</a></li>
+      <li class="nav-item"><a href="#dataset">02. Dataset & Feature Engineering</a></li>
+      <li class="nav-item"><a href="#classical">03. Approach 1: Classical ML</a></li>
+      <li class="nav-item"><a href="#dl">04. Approach 2: Deep Learning</a></li>
+      <li class="nav-item"><a href="#agentic">05. Approach 3: Agentic AI</a></li>
+      <li class="nav-item"><a href="#gateway">06. Backend API Gateway</a></li>
+      <li class="nav-item"><a href="#frontend">07. Frontend Web Dashboard</a></li>
+      <li class="nav-item"><a href="#mlservice">08. Python ML Microservice</a></li>
+      <li class="nav-item"><a href="#submission">09. Submission Laboratory</a></li>
+      <li class="nav-item"><a href="#runbook">10. Operations & Runbook</a></li>
+
+      <li class="nav-section-title">Detailed File Specifications</li>
+      <li class="nav-item"><a href="#spec-root-docs">Root & Docs (`/` & `docs/`)</a></li>
+      <li class="nav-item"><a href="#spec-frontend">Frontend Files (`frontend/`)</a></li>
+      <li class="nav-item"><a href="#spec-backend">Backend Files (`backend/`)</a></li>
+      <li class="nav-item"><a href="#spec-mlservice">ML Service Files (`ml-service/`)</a></li>
+      <li class="nav-item"><a href="#spec-app1">Approach 1 Files (`Approch-1/`)</a></li>
+      <li class="nav-item"><a href="#spec-app2">Approach 2 Files (`Approch-2-DL/`)</a></li>
+      <li class="nav-item"><a href="#spec-app3">Approach 3 Files (`Approach-3/`)</a></li>
+      <li class="nav-item"><a href="#spec-sub">Submission Files (`submission/`)</a></li>
+    </ul>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="content-area">
+    <div class="content-container">
+
+      <!-- Section: Overview -->
+      <section id="overview">
+        <h1>Health Insurance Fraud Intelligence Platform</h1>
+        <p>A full-stack, multi-paradigm machine learning platform unifying Classical Machine Learning (Approach 1), Deep Learning Architectures (Approach 2), and an Autonomous Agentic AI Pipeline (Approach 3) into an enterprise clinical adjudication system.</p>
+
+        <div class="card-grid">
+          <div class="card">
+            <h4>Approach 1: Classical ML</h4>
+            <p><strong>Lead:</strong> J. Ganesh (23BDS024)<br>5 Classical Algorithms + DenseMLP, Bayes cost optimization, directional XAI, SQLite audit DB, and multi-key LLM failover.</p>
+          </div>
+          <div class="card">
+            <h4>Approach 2: Deep Learning</h4>
+            <p><strong>Lead:</strong> M. Jagadeshwar (23BDS033)<br>5 PyTorch Models (MLP, ResMLP, CNN1D, TabTransformer, Autoencoder), weighted BCE, PR-AUC tuning.</p>
+          </div>
+          <div class="card">
+            <h4>Approach 3: Agentic AI</h4>
+            <p><strong>Lead:</strong> B. Varshith (23BDS011)<br>4-Stage forensic chain-of-custody pipeline (Ingestion, Validation, Risk-Scorer, XAI-Explainer).</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Faculty Supervision:</strong> Prof. Ramesh Athe (<code>ramesh@iiitdwd.ac.in</code>) · Department of Data Science and Artificial Intelligence, Indian Institute of Information Technology (IIIT) Dharwad · Session 2026.
+        </div>
+      </section>
+
+      <!-- Section: Architecture -->
+      <section id="architecture">
+        <h2>01. System Architecture & Web Ecosystems</h2>
+        <p>The system operates as a 3-tier microservice mesh over internal loopback HTTP:</p>
+        <pre><code>React Frontend (Vite + TypeScript @ Port 5173)
+        ↓  (Proxies /api and /agentic)
+Node.js Express Gateway (TypeScript @ Port 3000)
+        ↓  (Reverse Proxy /predict/ml and /predict/dl)
+Python FastAPI ML Microservice (PyTorch + scikit-learn @ Port 8000)</code></pre>
+
+        <h3>Six Websites & Interactive HTML Portals</h3>
+        <table>
+          <thead>
+            <tr><th>Website / Portal Name</th><th>Tech Stack</th><th>Location / Port</th><th>Role</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Enterprise Full-Stack Dashboard</strong></td><td>React 18 + Vite + TS</td><td><code>frontend/</code> (<code>:5173</code>)</td><td>Production interactive dashboard evaluating all 10 models and agentic audit trails.</td></tr>
+            <tr><td><strong>2. Standalone In-Browser Lab</strong></td><td>Pure Vanilla JS ES Modules</td><td><code>submission/website/</code> (<code>:8080</code>)</td><td>Zero-dependency parameter-level in-browser mathematical inference (Trees, SVM, PyTorch).</td></tr>
+            <tr><td><strong>3. Clinical Adjudication Portal</strong></td><td>FastAPI + Jinja2 Templates</td><td><code>Approch-1/webapp/</code> (<code>:8001</code>)</td><td>Clinical claims portal with 27 routes, 150 benchmark bills (100 core + 50 Indian Agentic), PBKDF2 auth, multi-approach chat, SQLite persistence, OCR verification, and dossiers.</td></tr>
+            <tr><td><strong>4. Master Docs Web Portal</strong></td><td>Static Searchable HTML/JS</td><td><code>docs/index.html</code></td><td>Interactive sidebar search compendium covering all systems, benchmarks, and file encyclopedias.</td></tr>
+            <tr><td><strong>5. Historical Approach 1 HTML Report</strong></td><td>Static HTML Report (267 lines)</td><td><code>Approch-1/docs/full_documentation.html</code></td><td>Preserved Oct 2026 HTML summary snapshot with deprecation notice pointing to current docs.</td></tr>
+            <tr><td><strong>6. Archify Architecture Studio</strong></td><td>Interactive HTML/SVG (460 lines)</td><td><code>Approch-1/docs/archify/interactive.html</code></td><td>Preserved Oct 2026 interactive node-and-flow architecture explorer.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Section: Dataset -->
+      <section id="dataset">
+        <h2>02. Dataset Schema & Feature Contracts</h2>
+        <p>Sourced from <code>Health Insurance Fraud Claims.xlsx</code>, comprising <strong>4,500 claims</strong> with 17 raw columns. Severe class imbalance: <strong>4,230 Legitimate (94.0%)</strong> vs. <strong>270 Fraudulent (6.0%)</strong> (15.67:1 ratio).</p>
+
+        <h3>The Four Experimental Regimes</h3>
+        <table>
+          <thead>
+            <tr><th>Regime</th><th>Features</th><th>Excluded Columns</th><th>Partitioning Scheme</th><th>Scientific Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>1. Baseline</strong></td><td>29</td><td>Identifiers, Leaky Status</td><td>Stratified Random (70/15/15)</td><td>Direct comparison against historical classical baselines.</td></tr>
+            <tr><td><strong>2. Intake</strong></td><td>28</td><td>+ Cluster Excluded</td><td>Stratified Random (70/15/15)</td><td>Eliminates synthetic unsupervised cluster leakage.</td></tr>
+            <tr><td><strong>3. No-Amount</strong></td><td>27</td><td>+ ClaimAmount Excluded</td><td>Stratified Random (70/15/15)</td><td>Evaluates non-financial behavioral signal (specialty, demographics).</td></tr>
+            <tr><td><strong>4. Temporal</strong></td><td>28</td><td>Intake contract</td><td>Chronological (70/15/15)</td><td>Simulates live intake predicting future claims across time.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Section: Classical ML -->
+      <section id="classical">
+        <h2>03. Approach 1: Classical Machine Learning Benchmarks</h2>
+        <p>Evaluated on the held-out test split (675 claims: 40 fraud, 635 legitimate):</p>
+        <table>
+          <thead>
+            <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th><th>PR-AUC</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>RandomForest</strong></td><td>99.85%</td><td>100.00%</td><td>97.50%</td><td><strong>98.73%</strong></td><td>99.996%</td><td><strong>99.94%</strong></td></tr>
+            <tr><td><strong>XGBoost</strong></td><td>99.85%</td><td>97.56%</td><td>100.00%</td><td><strong>98.77%</strong></td><td>100.00%</td><td><strong>100.00%</strong></td></tr>
+            <tr><td><strong>GradientBoosting</strong></td><td>99.85%</td><td>100.00%</td><td>97.50%</td><td><strong>98.73%</strong></td><td>98.47%</td><td><strong>97.65%</strong></td></tr>
+            <tr><td><strong>SVM (RBF Kernel)</strong></td><td>97.78%</td><td>74.51%</td><td>95.00%</td><td>83.52%</td><td>99.55%</td><td>92.52%</td></tr>
+            <tr><td><strong>LogisticRegression</strong></td><td>96.44%</td><td>62.50%</td><td>100.00%</td><td>76.92%</td><td>99.50%</td><td>91.86%</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Cost-Sensitive Adjudication Formulations</h3>
+        <p>Financial risk matrix: $C_{FN} = \$10,000$ (undetected fraud payout) and $C_{FP} = \$150$ (investigative desk review overhead). The Bayes optimal cutoff is:</p>
+        <pre><code>c* = C_FP / (C_FP + C_FN) = 150 / (150 + 10,000) ≈ 0.01478 (1.48%)</code></pre>
+      </section>
+
+      <!-- Section: Deep Learning -->
+      <section id="dl">
+        <h2>04. Approach 2: Deep Learning Architectures</h2>
+        <p>Evaluated on the frozen 29-feature contract under class-weighted BCE loss ($w_{\text{pos}} = 15.67$):</p>
+        <table>
+          <thead>
+            <tr><th>Architecture</th><th>Parameters</th><th>Best Epoch</th><th>F1-Score</th><th>ROC-AUC</th><th>PR-AUC</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>TabTransformer</strong></td><td>84,993</td><td>34</td><td><strong>89.89%</strong></td><td>99.94%</td><td><strong>99.11%</strong></td></tr>
+            <tr><td><strong>CNN1D</strong></td><td>15,345</td><td>41</td><td><strong>90.91%</strong></td><td>99.92%</td><td><strong>98.82%</strong></td></tr>
+            <tr><td><strong>ResidualMLP</strong></td><td>18,625</td><td>20</td><td><strong>88.89%</strong></td><td>99.75%</td><td><strong>95.61%</strong></td></tr>
+            <tr><td><strong>MLP (Baseline)</strong></td><td>4,033</td><td>34</td><td><strong>90.70%</strong></td><td>99.73%</td><td><strong>95.38%</strong></td></tr>
+            <tr><td><strong>Autoencoder (Anomaly)</strong></td><td>2,599</td><td>Early Stop</td><td><strong>2.99%</strong></td><td>46.02%</td><td><strong>5.23%</strong></td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-warning">
+          <strong>Autoencoder Anomaly Failure Analysis:</strong> The Autoencoder achieves only 5.23% PR-AUC because financial fraud often involves structurally valid demographic profiles with inflated billing amounts. The autoencoder reconstructs these profiles with minimal error, proving that unsupervised anomaly detection is inadequate for tabular healthcare fraud.
+        </div>
+      </section>
+
+      <!-- Section: Agentic AI -->
+      <section id="agentic">
+        <h2>05. Approach 3: Agentic AI Orchestration</h2>
+        <p>Engineered by <strong>B. Varshith (23BDS011)</strong>, Approach 3 decomposes automated claims adjudication into four sequential autonomous agents producing an immutable forensic audit trail:</p>
+        <ol>
+          <li><strong>Ingestion Agent (<code>ingestion</code>):</strong> Normalizes schema inputs, extracts temporal attributes, and generates transaction tracking IDs.</li>
+          <li><strong>Validation Agent (<code>validation</code>):</strong> Validates demographic bounds (<code>0 &le; age &le; 120</code>), provider specialties, and ICD/CPT structural formats.</li>
+          <li><strong>Risk-Scorer Agent (<code>risk-scorer</code>):</strong> Evaluates bounded multi-factor fraud probability <code>S = clip(0.01 * amount + 0.005 * age - 2.0, 0, 1)</code>.</li>
+          <li><strong>XAI-Explainer Agent (<code>xai-explainer</code>):</strong> Computes feature importance weights, creates natural-language reasoning, and signs audit entries with SHA-256 hashes.</li>
+        </ol>
+      </section>
+
+      <!-- Section: Backend Gateway -->
+      <section id="gateway">
+        <h2>06. Backend API Gateway (Node.js + Express)</h2>
+        <p>Located in <code>backend/node-api/</code> and serving on port <code>3000</code>, the Express TypeScript gateway orchestrates browser traffic, reverse-proxies Python inference, aggregates static JSON benchmarks, and powers the Google Gemini 2.0 Flash auditor copilot.</p>
+        <table>
+          <thead>
+            <tr><th>Method & Path</th><th>Target / Source</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>GET /api/health</code></td><td>Node Process</td><td>Gateway health probe returning uptime and status.</td></tr>
+            <tr><td><code>POST /api/ml/predict</code></td><td><code>:8000/predict/ml</code></td><td>Reverse proxy for Classical ML models.</td></tr>
+            <tr><td><code>POST /api/dl/predict</code></td><td><code>:8000/predict/dl</code></td><td>Reverse proxy for PyTorch DL architectures.</td></tr>
+            <tr><td><code>GET /api/results/ml</code></td><td>Disk JSON</td><td>Serves Approach 1 metrics from <code>model_results.json</code>.</td></tr>
+            <tr><td><code>GET /api/results/dl/all</code></td><td>Disk JSON</td><td>Aggregates all 5 Approach 2 DL metric files.</td></tr>
+            <tr><td><code>POST /agentic/predict</code></td><td>Gateway / Agentic</td><td>Executes 4-stage multi-agent chain-of-custody pipeline.</td></tr>
+            <tr><td><code>POST /api/chat</code></td><td>Gemini 2.0 Flash</td><td>Healthcare fraud auditor AI copilot assistant.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Section: Frontend -->
+      <section id="frontend">
+        <h2>07. Frontend Web Dashboard (React + Vite)</h2>
+        <p>Located in <code>frontend/</code> (Port <code>5173</code>), built with React 18, Vite 5, TypeScript, and a modular zero-runtime CSS design system.</p>
+        <ul>
+          <li><code>HomePage.tsx</code>: Executive KPIs, approach cards, and architecture flowchart.</li>
+          <li><code>ClassicalMLPage.tsx</code>: Interactive evaluation console for all 5 classical algorithms with quick-fill sample claims and verified benchmark tables.</li>
+          <li><code>DLPage.tsx</code>: Neural architecture selector, parameter specs, Autoencoder failure guide, and live testing.</li>
+          <li><code>AgenticPage.tsx</code>: Multi-agent live pipeline visualizer, SVG <code>ScoreGauge</code>, chronological <code>AuditTrail</code>, and integrated <code>ChatBox</code>.</li>
+        </ul>
+      </section>
+
+      <!-- Section: ML Service -->
+      <section id="mlservice">
+        <h2>08. Python ML Inference Microservice (FastAPI)</h2>
+        <p>Located in <code>ml-service/</code> (Port <code>8000</code>), running under FastAPI + Uvicorn. Employs <code>@lru_cache</code> for zero-overhead model serving and <code>torch.inference_mode()</code> for lockless concurrent inference.</p>
+      </section>
+
+      <!-- Section: Submission -->
+      <section id="submission">
+        <h2>09. Standalone Submission Laboratory (`submission/`)</h2>
+        <p>Self-contained research submission implementing parameter-level pure JavaScript inference (<code>submission/website/engine.mjs</code>) directly inside web browsers, achieving &le; <code>1e-5</code> numerical parity with Python PyTorch and scikit-learn across 1,000 test claims.</p>
+      </section>
+
+      <!-- Section: Detailed File Specs -->
+      <section id="spec-frontend">
+        <h2>Detailed File Specification: Frontend (<code>frontend/</code>)</h2>
+        <p>For exhaustive line-by-line documentation, see <code>documentation/catalogs/FILES_FRONTEND.md</code>, <code>documentation/file_reference/06_FRONTEND_FILES.md</code>, and <code>frontend/README.md</code>.</p>
+        <ul>
+          <li><code>src/App.tsx</code>, <code>src/main.tsx</code>, <code>src/types.ts</code>, <code>vite.config.ts</code>, <code>package.json</code></li>
+          <li><code>src/pages/HomePage.tsx</code>, <code>ClassicalMLPage.tsx</code>, <code>DLPage.tsx</code>, <code>AgenticPage.tsx</code></li>
+          <li><code>src/agentic/components/ScoreGauge.tsx</code>, <code>AuditTrail.tsx</code>, <code>AgentCard.tsx</code>, <code>ChatBox.tsx</code></li>
+          <li><code>src/lib/api.ts</code>, <code>useApiHealth.ts</code>, <code>useTheme.ts</code>, <code>useScrollReveal.ts</code></li>
+          <li><code>src/styles/base.css</code>, <code>layout.css</code>, <code>forms.css</code>, <code>chat.css</code>, <code>responsive.css</code></li>
+        </ul>
+      </section>
+
+      <section id="spec-backend">
+        <h2>Detailed File Specification: Backend Gateway (<code>backend/node-api/</code>)</h2>
+        <p>For exhaustive line-by-line documentation, see <code>documentation/catalogs/FILES_BACKEND.md</code>, <code>documentation/file_reference/05_BACKEND_FILES.md</code>, and <code>backend/node-api/README.md</code>.</p>
+        <ul>
+          <li><code>src/server.ts</code>: Express initialization, CORS, environment loading, router mounting.</li>
+          <li><code>src/routes/health.ts</code>, <code>src/routes/ml.ts</code>, <code>src/routes/chat.ts</code>, <code>src/agentic/predict.ts</code>, <code>src/shared/schemas.ts</code></li>
+        </ul>
+      </section>
+
+      <section id="spec-mlservice">
+        <h2>Detailed File Specification: ML Microservice (<code>ml-service/</code>)</h2>
+        <p>For exhaustive line-by-line documentation, see <code>documentation/catalogs/FILES_ML_SERVICE.md</code>, <code>documentation/file_reference/07_ML_SERVICE_FILES.md</code>, and <code>ml-service/README.md</code>.</p>
+        <ul>
+          <li><code>app/main.py</code>, <code>app/api/health.py</code>, <code>app/api/predictions.py</code>, <code>app/schemas/claims.py</code></li>
+          <li><code>app/services/classical_service.py</code>, <code>app/services/dl_service.py</code>, <code>app/services/mlp_service.py</code>, <code>smoke_test.py</code></li>
+        </ul>
+      </section>
+
+      <section id="spec-app1">
+        <h2>Detailed File Specification: Approach 1 (<code>Approch-1/</code>)</h2>
+        <p>For exhaustive line-by-line documentation, see <code>documentation/catalogs/FILES_APPROACH_1.md</code>, <code>documentation/file_reference/02_APPROACH_1_FILES.md</code>, and <code>Approch-1/README.md</code>.</p>
+        <ul>
+          <li><code>src/config.py</code>, <code>data_loader.py</code>, <code>preprocessor.py</code>, <code>pipeline.py</code>, <code>evaluation.py</code>, <code>xai.py</code></li>
+          <li><code>src/decision_model.py</code>, <code>document_verifier.py</code>, <code>dossier_generator.py</code>, <code>billing_pdf_generator.py</code>, <code>database.py</code></li>
+          <li><code>src/models/base_model.py</code>, <code>random_forest.py</code>, <code>xgboost_model.py</code>, <code>gradient_boosting.py</code>, <code>svm_model.py</code>, <code>logistic_regression.py</code>, <code>deep_learning.py</code></li>
+          <li><code>webapp/app.py</code>, <code>webapp/templates/index.html</code>, and 19 utility/report scripts under <code>scripts/</code>.</li>
+        </ul>
+      </section>
+
+      <section id="spec-app2">
+        <h2>Detailed File Specification: Approach 2 (<code>Approch-2-DL/</code>)</h2>
+        <p>For exhaustive line-by-line documentation, see <code>documentation/catalogs/FILES_APPROACH_2.md</code>, <code>documentation/file_reference/03_APPROACH_2_FILES.md</code>, and <code>Approch-2-DL/README.md</code>.</p>
+        <ul>
+          <li><code>scripts/dl_common.py</code>, <code>submission_models.py</code>, <code>dl_advanced_models.py</code></li>
+          <li><code>scripts/train_mlp.py</code>, <code>train_advanced.py</code>, <code>train_supervised.py</code>, <code>evaluate_mlp.py</code></li>
+          <li>Saved checkpoints in <code>models/</code> and metric JSONs in <code>results/</code>.</li>
+        </ul>
+      </section>
+
+      <section id="spec-app3">
+        <h2>Detailed File Specification: Approach 3 (<code>Approach-3-Agentic-AI/</code>)</h2>
+        <p>For exhaustive line-by-line documentation, see <code>documentation/catalogs/FILES_APPROACH_3.md</code>, <code>documentation/file_reference/04_APPROACH_3_FILES.md</code>, and <code>Approach-3-Agentic-AI/README.md</code>.</p>
+        <ul>
+          <li><code>run_agentic.py</code>, <code>app/main.py</code>, <code>app/api/predict.py</code>, <code>app/services/xai_service.py</code></li>
+        </ul>
+      </section>
+
+      <section id="spec-sub">
+        <h2>Detailed File Specification: Submission Package (<code>submission/</code>)</h2>
+        <p>For exhaustive line-by-line documentation, see <code>documentation/catalogs/FILES_SUBMISSION.md</code>, <code>documentation/file_reference/08_SUBMISSION_FILES.md</code>, and <code>submission/README.md</code>.</p>
+        <ul>
+          <li><code>scripts/run_pipeline.py</code>, <code>export_browser.py</code>, <code>serve.py</code>, <code>check_browser.mjs</code>, <code>build_documents.py</code>, <code>build_presentation.mjs</code>, <code>make_figures.py</code>, <code>verify.py</code></li>
+          <li><code>website/engine.mjs</code>, <code>website/dist/app.mjs</code>, <code>website/dist/index.html</code>, and 18 exported JSON weight files.</li>
+        </ul>
+      </section>
+
+      <section id="spec-root-docs">
+        <h2>Detailed File Specification: Root & Documentation Hub (<code>/</code> &amp; <code>docs/</code>)</h2>
+        <p>For exhaustive file-by-file documentation of every root file and every guide in <code>documentation/</code>, see <code>documentation/catalogs/FILES_ROOT_AND_DOCS.md</code> and <code>documentation/file_reference/01_ROOT_AND_DOCS_FILES.md</code>.</p>
+        <ul>
+          <li>Root &amp; Docs files in place: <code>README.md</code>, <code>docs/README.md</code>, <code>.env</code>, <code>.gitignore</code>, <code>Health Insurance Fraud Claims.xlsx</code>, <code>Medical_Insurance_Claim_Fraud_Detection_Project_Statement.pdf</code>, <code>docs/index.html</code>, and consolidated <code>documentation/modules/root/PROJECT_PROGRESS.md</code> (note: <code>DECISIONS.md</code> and <code>Mini_Project_2_Full_Low_Level_Technical_Specification.docx</code> are absent in this checkout).</li>
+          <li>Unified non-README documentation folder (<code>documentation/</code>, <code>54</code> total <code>.md</code> files): hub <code>documentation/README.md</code>, per-file manuals <code>documentation/file_reference/00_FILE_INDEX.md</code> &amp; <code>01</code>–<code>08</code>, architectural guides <code>documentation/guides/01</code>–<code>11</code>, file catalogs <code>documentation/catalogs/FILES_*.md</code>, and consolidated non-README module docs under <code>documentation/modules/</code>; all <code>88</code> directory <code>README.md</code> files remain in their respective folders (HTML portal stays at <code>docs/index.html</code>).</li>
+        </ul>
+      </section>
+
+      <!-- Section: Runbook -->
+      <section id="runbook">
+        <h2>10. Production Operations & Runbook</h2>
+        <pre><code># 1. Start Python FastAPI ML Microservice (Port 8000)
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --app-dir ml-service
+
+# 2. Start Node.js Express API Gateway (Port 3000)
+cd backend\node-api; npm run dev
+
+# 3. Start React Frontend Web Application (Port 5173)
+cd frontend; npm run dev
+
+# Standalone Browser Demonstration
+cd submission; .\START_DEMO.ps1</code></pre>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    function filterNav() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const items = document.querySelectorAll('#navList .nav-item');
+      items.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        item.style.display = text.includes(q) ? 'block' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

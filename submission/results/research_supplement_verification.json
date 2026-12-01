@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "verified_at_utc": "2026-12-01T10:49:32.207607+00:00",
+  "source_sha256": "952b6e23c9845b9086994c08bc81323575968c318f845ea69e3b9609614b6a45",
+  "posthoc_full_workbook_rows": 4500,
+  "fraud_labels": 270,
+  "independent_rule_errors": 0,
+  "thresholds": {
+    "PatientIncome": 52776.375,
+    "ClaimAmount": 7462.89990234375
+  },
+  "cv_fold_records": 425,
+  "cv_summary_configurations": 17,
+  "checkpoints_unchanged": 49,
+  "shortcut_scope": "Tree and rule evaluated on all source rows; not a held-out estimate or proof of label construction.",
+  "supplement_scope": "Repeated CV, calibration, conformal-style sets, subgroup diagnostics and assumed-cost simulations remain retrospective; the experimental operations router is not mounted.",
+  "evidence": {
+    "research_audit.json": "32dce35d4e387f41a9e3a4f1d4de527f0684f9da557d47f177d56b49ff86823a",
+    "research_cv_folds.csv": "4c9a9decf738027f3683a949789d3b0780df3dce8042ecdf11f8735e38eb318b"
+  },
+  "code_sha256": "9cc3a69e02303d75f02467b2d7dfe3153b2cd22353dbbf528909054cf1aed6a6"
+}

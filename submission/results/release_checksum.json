@@ -1,0 +1,10 @@
+{
+  "archive": "submission/deliverables/Submission_Package.zip",
+  "files": 969,
+  "bytes": 37777998,
+  "sha256": "9f0567133ca43b8b4a112f5be2f9811711991cf6a77c93a3b0c3c968095d552c",
+  "built_at_utc": "2026-12-01T10:49:52.014329+00:00",
+  "status": "verified",
+  "verified_at_utc": "2026-12-01T10:55:29.221385+00:00",
+  "receipt": "submission/results/portable_package_check.json"
+}
