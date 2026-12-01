@@ -121,3 +121,14 @@ private/
 /TEST_INFRA.md
 /TEST_READY.md
 /SECURITY.md
+
+# Generated documentation sets, docs index and community boilerplate (kept locally)
+/docs/
+/Approch-1/docs/
+/llms.txt
+/CONTRIBUTING.md
+/CODE_OF_CONDUCT.md
+/CHANGELOG.md
+
+# Hosting tool configuration
+/submission/website/.openai/
