@@ -1,0 +1,32 @@
+{
+  "recorded_utc": "2026-12-05T03:26:50.129115+00:00",
+  "status": "passed",
+  "service_roots": 8,
+  "all_graceful": true,
+  "all_exit_codes_zero": true,
+  "accepted_investigation_completed_during_stop": true,
+  "final_amendment_context_recheck_verified": true,
+  "operational_source_requests": 5,
+  "model_requests": 3,
+  "shutdown_elapsed_seconds": 11.361,
+  "shutdown_order": [
+    "gateway",
+    "agentic",
+    "portal-4",
+    "portal-3",
+    "portal-2",
+    "portal-1",
+    "ml-2",
+    "ml-1"
+  ],
+  "shared_grace_budget_seconds": 60,
+  "private_lifecycle_sha256": "2c14a048399a558aec4c9bbff1f83b53d6c4e3fa542e02d498c6d31222207692",
+  "scope": "Owned disposable local fixture; an in-flight fictional current-case request completed its post-model guard during ordered drain. Not a capacity guarantee.",
+  "source_sha256": {
+    "submission/scripts/platform_launcher.py": "3891b8039f165b4b51f18e2c4d22f62ecfa2d8daa4d6ad029b0d5da73aa55bb0",
+    "submission/scripts/run_platform_uvicorn.py": "2a1d984661706e1d4f28d884795f78b7b34863c748d90b32d017bb44befcd4a1",
+    "Approach-3-Agentic-AI/app/services/prevention_agent.py": "aff7aee147bc0a5e8766cbc2f5babb1a33469da80e48e7183de66e0afcef7a27",
+    "Approch-1/src/fraud_prevention.py": "7a217e702c50123c1be8b975ee744fdc679f4c737e2a202828ffc1c4579ad8f6",
+    "scripts/verify/verify_lineage_shutdown.py": "a14c5633a29c02379aab1e182488ab3dc346e2a0370984a81e7f21026ec3945f"
+  }
+}

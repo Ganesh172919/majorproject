@@ -1,4 +1,9 @@
+import { MessageText } from "../components/MessageText"
+import { apiFetch as fetch } from "../lib/api"
+import { formatTime } from "../lib/format"
 import { useState, useRef, useEffect } from "react"
+import { useAuth } from '../lib/auth'
+import { ReviewExplanation } from '../components/ReviewExplanation'
 
 interface ChatMessage {
   id: string
@@ -9,15 +14,20 @@ interface ChatMessage {
   source?: string
   latencyMs?: number
   responses?: Record<string, { title?: string; answer?: string }>
+  explanationClaim?: Record<string,unknown>
+  contextSource?: string
+  decisionAudit?: any
+  agentAudit?: any
 }
 
 export function ChatPage() {
+  const {user}=useAuth()
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
       role: "assistant",
       content: "👋 **Welcome to the Healthcare Fraud Decision Intelligence Console!**\n\nI am your interactive research assistant, developed by student researchers **J. Ganesh**, **M. Jagadeshwar**, and **B. Varshith** at **IIIT Dharwad** under the guidance of **Prof. Ramesh Athe**.\n\nYou can ask me technical questions about our **4-paradigm architecture**, compare model benchmarks, query specific benchmark claim IDs (e.g. `BENCH-1001`, `BENCH-1002`), or test hypothetical clinical scenarios in real time.",
-      timestamp: new Date().toLocaleTimeString(),
+      timestamp: formatTime(new Date()),
       source: "system",
       responses: {
         guide: {
@@ -33,6 +43,18 @@ export function ChatPage() {
   const [claimIdContext, setClaimIdContext] = useState<string>("")
   const [attachClaimContext, setAttachClaimContext] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const requestEpoch=useRef(0),requestController=useRef<AbortController|null>(null)
+  const [decisionProvider,setDecisionProvider]=useState('heuristic')
+  const [decisionModel,setDecisionModel]=useState('respan/span-01-lite:free')
+  useEffect(()=>{
+    ++requestEpoch.current;requestController.current?.abort();setIsLoading(false)
+    setMessages(current=>current.filter(message=>message.source==='system'))
+    setInputMessage('');setClaimIdContext('');setAttachClaimContext(false)
+    return ()=>{++requestEpoch.current;requestController.current?.abort()}
+  },[user?.username])
+  useEffect(()=>{
+    ++requestEpoch.current;requestController.current?.abort();setIsLoading(false)
+  },[attachClaimContext,claimIdContext,decisionProvider,decisionModel])
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -45,12 +67,12 @@ export function ChatPage() {
   const QUICK_PROMPTS = [
     {
       label: "🔍 Analyze BENCH-1002",
-      prompt: "Analyze benchmark claim BENCH-1002. What specific clinical contradiction did the models flag?",
+      prompt: "Analyze benchmark claim BENCH-1002. Explain its measured model outputs and study-rule flags, and distinguish them from verified clinical findings.",
       scope: "all"
     },
     {
       label: "📊 XGBoost vs. TabTransformer",
-      prompt: "Compare XGBoost (98.77% F1) vs. TabTransformer (95.24% F1). Why did gradient boosting outperform deep tabular self-attention?",
+      prompt: "Compare the measured XGBoost and TabTransformer results for the same evaluation cohort. Discuss their limitations and distinguish internal validation from external evidence.",
       scope: "approach1"
     },
     {
@@ -75,17 +97,21 @@ export function ChatPage() {
     }
   ]
 
-  const handleSendMessage = async (textToSend?: string) => {
+  const handleSendMessage = async (textToSend?: string, scopeOverride?: string, benchmarkReference?: string) => {
     const text = (textToSend || inputMessage).trim()
     if (!text || isLoading) return
+    const requestedScope = scopeOverride || targetScope
+    const ticket=++requestEpoch.current
+    requestController.current?.abort()
+    const controller=new AbortController();requestController.current=controller
 
     const userMsgId = `user-${Date.now()}`
     const userMessage: ChatMessage = {
       id: userMsgId,
       role: "user",
       content: text,
-      timestamp: new Date().toLocaleTimeString(),
-      target: targetScope
+      timestamp: formatTime(new Date()),
+      target: requestedScope
     }
 
     setMessages(prev => [...prev, userMessage])
@@ -95,71 +121,79 @@ export function ChatPage() {
     const startTime = performance.now()
 
     try {
-      // Build conversation history of last 6 turns
-      const historyPayload = messages
-        .filter(m => m.role === "user" || m.role === "assistant")
-        .slice(-6)
-        .map(m => ({ role: m.role, content: m.content }))
-
       const bodyPayload: Record<string, any> = {
         message: text,
-        target: targetScope,
-        history: historyPayload
+        target: requestedScope,
+        decision_options:{provider:decisionProvider,model:decisionProvider==='openrouter'?decisionModel:null,focus:'screening',allow_backup:false},
       }
 
-      if (attachClaimContext && claimIdContext.trim()) {
-        const parsedId = parseInt(claimIdContext.trim(), 10)
-        if (!isNaN(parsedId)) {
-          bodyPayload.claim_id = parsedId
+      const reference = benchmarkReference || (attachClaimContext ? claimIdContext.trim() : '')
+      if (reference) {
+        if (/^\d+$/.test(reference) && Number.isSafeInteger(Number(reference)) && Number(reference) > 0) {
+          bodyPayload.claim_id = Number(reference)
+        } else if (/^BENCH-\d{4}$/.test(reference)) {
+          const catalogResponse = await fetch('/api/benchmark/all',{signal:controller.signal})
+          if (!catalogResponse.ok) throw new Error('Benchmark catalogue unavailable; no substitute claim used.')
+          const catalog = await catalogResponse.json()
+          const selected = Array.isArray(catalog) ? catalog.find((row: {claim_reference?: string}) => row.claim_reference === reference) : undefined
+          if (!selected || !Number.isSafeInteger(selected.id)) throw new Error('Benchmark reference not found; no substitute claim used.')
+          bodyPayload.claim_id = selected.id
+        } else {
+          throw new Error('Use a positive saved claim ID or an exact benchmark reference such as BENCH-1002.')
         }
       }
 
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(bodyPayload)
+        body: JSON.stringify(bodyPayload),signal:controller.signal,
       })
 
       const elapsed = Math.round(performance.now() - startTime)
 
       if (res.ok) {
         const data = await res.json()
+        if(ticket!==requestEpoch.current||controller.signal.aborted)return
         const botMessage: ChatMessage = {
           id: `bot-${Date.now()}`,
           role: "assistant",
           content: data.reply || "All selected models processed your inquiry.",
-          timestamp: new Date().toLocaleTimeString(),
-          target: targetScope,
+          timestamp: formatTime(new Date()),
+          target: requestedScope,
           source: data.source || "api-gateway",
           latencyMs: elapsed,
-          responses: data.responses
+          responses: data.responses,
+          explanationClaim:data.explanation_claim,contextSource:data.claim_context_source,
+          decisionAudit:data.responses?.approach4?.decision_audit,agentAudit:data.responses?.approach3?.audit,
         }
         setMessages(prev => [...prev, botMessage])
       } else {
         const errData = await res.json().catch(() => ({}))
+        if(ticket!==requestEpoch.current||controller.signal.aborted)return
         const errorMsg: ChatMessage = {
           id: `err-${Date.now()}`,
           role: "assistant",
           content: `⚠️ **Advisory Notice:** ${errData.error || errData.detail || "Unable to reach the decision service."}\n\n*Note:* The deterministic Clinical Heuristic Decision Engine is available on port 8001 if external LLM quotas are exhausted.`,
-          timestamp: new Date().toLocaleTimeString(),
+          timestamp: formatTime(new Date()),
           source: "offline-fallback",
           latencyMs: elapsed
         }
         setMessages(prev => [...prev, errorMsg])
       }
-    } catch {
+    } catch (error) {
+      if(ticket!==requestEpoch.current||controller.signal.aborted)return
       const elapsed = Math.round(performance.now() - startTime)
       const errorMsg: ChatMessage = {
         id: `err-${Date.now()}`,
         role: "assistant",
-        content: "⚠️ **Connection Notice:** The Node API Gateway (:3000) or FastAPI Research Hub (:8001) did not respond. Please ensure both local microservices are running on localhost.",
-        timestamp: new Date().toLocaleTimeString(),
+        content: `⚠️ **Request notice:** ${error instanceof Error ? error.message : 'The local service did not respond.'}`,
+        timestamp: formatTime(new Date()),
         source: "offline-policy",
         latencyMs: elapsed
       }
       setMessages(prev => [...prev, errorMsg])
     } finally {
-      setIsLoading(false)
+      if(ticket===requestEpoch.current)setIsLoading(false)
     }
   }
 
@@ -171,12 +205,13 @@ export function ChatPage() {
   }
 
   const clearChat = () => {
+    ++requestEpoch.current;requestController.current?.abort();setIsLoading(false)
     setMessages([
       {
         id: "cleared-welcome",
         role: "assistant",
         content: "🧹 **Chat history cleared.** Ready for your next clinical query or technical investigation.",
-        timestamp: new Date().toLocaleTimeString(),
+        timestamp: formatTime(new Date()),
         source: "system"
       }
     ])
@@ -195,12 +230,12 @@ export function ChatPage() {
               AI Fraud Adjudication & Research Chat Assistant
             </h2>
             <div style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
-              Interactive consultation interface connecting <strong>OpenRouter Free Reasoner</strong>, <strong>FastAPI Research Hub (:8001)</strong>, and <strong>Deterministic Clinical Heuristics</strong>.
+              Research-service answers and labelled local fallbacks. Scores and narratives are study diagnostics for human review.
             </div>
           </div>
           <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
             <span style={{ fontSize: "0.75rem", background: "rgba(34, 197, 94, 0.15)", color: "#22c55e", padding: "0.25rem 0.6rem", borderRadius: "12px", fontWeight: 600 }}>
-              ● Live Multi-Model Network
+              Research assistant
             </span>
             <button
               onClick={clearChat}
@@ -215,9 +250,18 @@ export function ChatPage() {
       </div>
 
       {/* Main Chat Layout: 2-Column Split */}
-      <div style={{ display: "grid", gridTemplateColumns: "320px 1fr", gap: "1rem", alignItems: "start" }}>
+      <div className="assistant-layout">
         {/* Left Column: Scope & Controls */}
         <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+          <div className="card"><label htmlFor="chat-decision-provider">Decision source for attached claims</label>
+            <select id="chat-decision-provider" value={decisionProvider} onChange={event=>setDecisionProvider(event.target.value)}>
+              <option value="heuristic">Local review rules</option><option value="openrouter">Free OpenRouter Decisions</option>
+            </select>
+            {decisionProvider==='openrouter'&&<><label htmlFor="chat-decision-model">Free decision model</label><select id="chat-decision-model" value={decisionModel} onChange={event=>setDecisionModel(event.target.value)}>
+              <option value="respan/span-01-lite:free">Respan Span-01 Lite (free)</option><option value="parallel/decisions-fast:free">Parallel Decisions Fast (free; check Model Status)</option></select>
+              <p>Requires optional cloud consent and a configured key. Only de-identified aggregate signals leave this PC. A zero-price ceiling blocks paid routing; failures remain labelled local review.</p></>}
+            <p>Attach a saved claim or select a benchmark to receive actual model explanations. General questions do not produce a claim score.</p>
+          </div>
           {/* Consultation Scope Selector */}
           <div className="card" style={{ padding: "1rem" }}>
             <h4 style={{ fontSize: "0.88rem", fontWeight: 700, marginBottom: "0.6rem", display: "flex", alignItems: "center", gap: "0.4rem" }}>
@@ -250,7 +294,7 @@ export function ChatPage() {
                     name="targetScope"
                     value={opt.id}
                     checked={targetScope === opt.id}
-                    onChange={() => setTargetScope(opt.id)}
+                    onChange={() => {++requestEpoch.current;requestController.current?.abort();setIsLoading(false);setTargetScope(opt.id)}}
                     style={{ marginTop: "0.15rem" }}
                   />
                   <div>
@@ -272,7 +316,7 @@ export function ChatPage() {
               📎 Dynamic Claim Context
             </h4>
             <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "0.6rem" }}>
-              Attach a specific SQLite benchmark claim to ground the AI with exact clinical and billing records.
+              Attach a saved claim ID or synthetic benchmark reference to use its tabular study inputs. These records contain no verified clinical diagnosis.
             </div>
 
             <label style={{ display: "flex", alignItems: "center", gap: "0.4rem", fontSize: "0.78rem", cursor: "pointer", marginBottom: "0.5rem" }}>
@@ -288,7 +332,7 @@ export function ChatPage() {
               <div style={{ display: "flex", gap: "0.4rem" }}>
                 <input
                   type="text"
-                  placeholder="e.g. 937 or 938"
+                  placeholder="e.g. BENCH-1002 or a saved claim ID"
                   value={claimIdContext}
                   onChange={e => setClaimIdContext(e.target.value)}
                   style={{ fontSize: "0.8rem", padding: "0.3rem 0.5rem", width: "100%" }}
@@ -316,7 +360,7 @@ export function ChatPage() {
                   key={i}
                   onClick={() => {
                     setTargetScope(qp.scope)
-                    handleSendMessage(qp.prompt)
+                    handleSendMessage(qp.prompt, qp.scope, qp.label.includes('BENCH-1002') ? 'BENCH-1002' : undefined)
                   }}
                   className="inner-tab"
                   style={{
@@ -362,6 +406,8 @@ export function ChatPage() {
                       [{msg.source}]
                     </span>
                   )}
+                  {msg.explanationClaim&&<ReviewExplanation claim={msg.explanationClaim} decision={msg.decisionAudit}
+                    agentAudit={msg.agentAudit} source={msg.contextSource}/>}
                 </div>
 
                 {/* Message Bubble */}
@@ -378,7 +424,7 @@ export function ChatPage() {
                     whiteSpace: "pre-wrap"
                   }}
                 >
-                  {msg.content}
+                  {(msg.source === 'system' || !msg.responses || Object.keys(msg.responses).length === 0) && <MessageText text={msg.content} />}
 
                   {/* Multi-paradigm breakdown sub-cards */}
                   {msg.responses && Object.keys(msg.responses).length > 0 && (

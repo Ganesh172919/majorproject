@@ -1,0 +1,29 @@
+{
+  "recorded_utc": "2026-12-03T08:39:06.800351+00:00",
+  "status": "passed",
+  "cases": 4,
+  "features": 28,
+  "scope": "Existing balanced heldout cases; software parity only. Model-unit legacy portal; local narration, no external accuracy or clinical counterfactual claim.",
+  "probability_rounding_tolerance": 5.01e-07,
+  "maximum_raw_score_difference": 3.7865684553986187e-07,
+  "maximum_calibrated_score_difference": 3.7865684553986187e-07,
+  "maximum_margin_rounding_difference": 3.292770385776578e-05,
+  "treeshap_cases": 4,
+  "counterfactual_grids_checked": 8,
+  "counterfactual_grid_values": 401,
+  "displayed_counterfactuals_rechecked": 6,
+  "cloud_calls": 0,
+  "limitations": [
+    "Search is over a numerical grid; no global continuous minimality is established.",
+    "Changing a model input is not a clinical intervention or a valid payment decision."
+  ],
+  "evidence_sha256": {
+    "Approch-1/src/claim_intelligence.py": "a52d96ef06a6edd459b5d5beeab92aad066f6d69f18e7a114c98b2d67b9f14c1",
+    "Approch-1/src/inference_integrity.py": "cff70654cc5c9e51d3131c6170378697f2883743c7feae0edec7b7d1510ba416",
+    "Approch-1/webapp/operations.py": "5ab1e2be5bfa9c0ae25559bddb8ab35fda6047c462aaadfe925a4a780039d7fb",
+    "scripts/verify/verify_claim_intelligence.py": "52229f12c39bbec88c078bdc02023389498d04655738d0cafa8150414b4d90c4",
+    "submission/models/intake/preprocessor.joblib": "ba7d577e1371ef1c0d5a01da2de8d40d6b25d81399af82513f0e33acb68916bf",
+    "submission/models/intake/XGBoost.joblib": "9bc51ca9c3ac6b27bcca73aef4c9b603843acbdefb368a91bafabb719b75763e",
+    "submission/results/research_audit.json": "32dce35d4e387f41a9e3a4f1d4de527f0684f9da557d47f177d56b49ff86823a"
+  }
+}

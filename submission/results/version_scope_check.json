@@ -1,0 +1,174 @@
+{
+  "recorded_utc": "2026-12-04T05:28:18.824404+00:00",
+  "status": "passed_with_capacity_scope",
+  "scope": "Retained dated capacity observation; current changes display twelve existing attribution groups and add a checked aggregate research view, its validator/tests/data and compiled assets. Backend, routing and frozen model bytes match the measured version. Fresh functional/mobile checks cover this revision; no new sustained performance measurement is claimed.",
+  "fresh_runtime_measurement": false,
+  "capacity_evidence_sha256": "6478577c6546ee0164d93fdc9272e905594fcde733746c46ccf3f526ea539d9f",
+  "capacity_watch_files": 410,
+  "unchanged_watched_files": 393,
+  "backend_model_and_nonpresentation_watch_files_unchanged": true,
+  "protected_task_start_files_unchanged": 148,
+  "frozen_model_and_bill_artifacts_unchanged": 204,
+  "frontend_source_changes_since_capacity": [
+    {
+      "path": "frontend/src/components/EvidenceInvestigation.tsx",
+      "capacity_sha256": "769f87feef8ae562023744648f631affc5a3019d1e9c4f98e2428b33c3d2e72c",
+      "current_sha256": "d1380e98ff40f57823d6f40f57328c342f61498380f04b315b07f6eb5e5026c1"
+    },
+    {
+      "path": "frontend/src/pages/ResearchPage.tsx",
+      "capacity_sha256": "af9585e65259fa6506cad51c32eadefe9ac4005840782798f236b19cd45608cf",
+      "current_sha256": "c1bca2b3043d46bd23710c4382a08d1e41b614a77ad075e3c3428d315273dd81"
+    },
+    {
+      "path": "frontend/public/data/major-agent-evaluation.json",
+      "capacity_sha256": "2a25e7bc7b43adf3e495c01f23fc268ed155be2d00075f8643db47a0fbee55a0",
+      "current_sha256": "c3535d3c8bca0d44033ee0782f8650fc9d1a0f0917716b8a1d40382a945ce006"
+    }
+  ],
+  "new_presentation_files_since_capacity": [
+    {
+      "path": "frontend/src/components/PublicationStudy.tsx",
+      "current_sha256": "dac44a1201744ca6ee25be7ed07a5412f33654ec91608ac9c8665330bcf07066"
+    },
+    {
+      "path": "frontend/src/lib/publication.test.ts",
+      "current_sha256": "f5061491ab180b835c227247481dacdde25e465fec4fb3e4be4a3ea21cc58841"
+    },
+    {
+      "path": "frontend/src/lib/publication.ts",
+      "current_sha256": "bf153f6be9f9e50ce82dc83f899ba1c4139a4027aed69535eba02c438189d559"
+    },
+    {
+      "path": "frontend/dist/assets/AgenticPage-C4J2kuwv.js",
+      "current_sha256": "be7d0482252b142467714f409a11e0484da58073b372d77c2a704932459bed0e"
+    },
+    {
+      "path": "frontend/dist/assets/AuthPage-DZpcwW6m.js",
+      "current_sha256": "b193a720b59d04e9210f321b45eefd4da517f13cffca9f3cbeca249036ef4ed5"
+    },
+    {
+      "path": "frontend/dist/assets/ChatPage-DeuK6LR2.js",
+      "current_sha256": "4b419a807b4caf98e644e34e3e08ad07a030d3d8ba972830921ad9b204eb2930"
+    },
+    {
+      "path": "frontend/dist/assets/ClassicalMLPage-DByTwSBb.js",
+      "current_sha256": "6e96cf60e250d514a4f8db18515e7c660507a554dfc1159f98f70d3c84485afc"
+    },
+    {
+      "path": "frontend/dist/assets/DecisionPage-DB31Ba4q.js",
+      "current_sha256": "9c92041a709a44f28e74986fe2ba8b76efae5cd70a5d6ac4418140c8e537c274"
+    },
+    {
+      "path": "frontend/dist/assets/DLPage-CSC5t7Da.js",
+      "current_sha256": "f6996b0a194f0902f57905cf25bcabe2f2ec3ca313c38fd96d3c53a7b231688d"
+    },
+    {
+      "path": "frontend/dist/assets/HomePage-CLWMqU5c.js",
+      "current_sha256": "58bfb672128ba2b3c00b84538d56f653c75a56f9e1e1e442d520c2c3b4448b2f"
+    },
+    {
+      "path": "frontend/dist/assets/HowToUsePage-CbVa6vEJ.js",
+      "current_sha256": "207e6b154a5ba2e1f05575e00d1770fe8268e3e4f58768770026e734ff27e25c"
+    },
+    {
+      "path": "frontend/dist/assets/index-BSLPojWK.js",
+      "current_sha256": "2c236383990a1dd99c2d8dbbddcfcabc9a42c6a058f2a982ed6438d8be438fe7"
+    },
+    {
+      "path": "frontend/dist/assets/InputWarnings-U17UkZTf.js",
+      "current_sha256": "b2f52640121fb7a47cc02eb05de638856f3c168fe0f79fee68a9cff6312e2090"
+    },
+    {
+      "path": "frontend/dist/assets/PrivacyPage-BEJn6x8k.js",
+      "current_sha256": "6f80b7abd52e578077ff33f14935b6c8d59bece45c3db6304405081ea030899b"
+    },
+    {
+      "path": "frontend/dist/assets/ResearchPage-Dm7mfJGV.js",
+      "current_sha256": "8c91ed06a98ab049d962cf7868aafe63708afc0fed3d61dec483a6e10386f4f5"
+    },
+    {
+      "path": "frontend/dist/data/publication-study.json",
+      "current_sha256": "f951b8d62b99aab08b0d933c7749d4f033bf6fe499d086ff105910786e612651"
+    },
+    {
+      "path": "frontend/public/data/publication-study.json",
+      "current_sha256": "f951b8d62b99aab08b0d933c7749d4f033bf6fe499d086ff105910786e612651"
+    }
+  ],
+  "compiled_asset_changes_since_capacity": [
+    {
+      "path": "frontend/dist/index.html",
+      "capacity_sha256": "1f593fb9e185bec4538d0f5159a9b284d2d6fd6a510ae5a6547f14dddfee658e",
+      "current_sha256": "3bd90a12fe48f119af4cc854a4fc44a997ecd0b36a6cb85dc64df68882512dec"
+    },
+    {
+      "path": "frontend/dist/assets/AgenticPage-BqWSth9O.js",
+      "capacity_sha256": "c4ea9a04ba0b0877a092b24ee0eef4ce78f3cb58f6e02766bf1e020ba379fc03",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/AuthPage-Ba05Ltwg.js",
+      "capacity_sha256": "a09cafba5a8721e65dad6b86c3d2a870e118cae05c5b4e35bac37d5605d2772d",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/ChatPage-CMwJTQ1U.js",
+      "capacity_sha256": "50d60f3a13ba92da21e7fbf9fcf9b97b91d9283309980133b6bcefd01ca0fae1",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/ClassicalMLPage-CTW70_Mf.js",
+      "capacity_sha256": "17afd773298e25da63d626a88f06f1b978305d3922e3941e6ce58d788c5c5400",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/DecisionPage-CSRhYSZ6.js",
+      "capacity_sha256": "b1c7279437819d606e0f6e26f0b81f114735e321161924bb2f7e736e0608b165",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/DLPage-D0pY18jO.js",
+      "capacity_sha256": "d4b2f352002d6a2c70feca264c56781291bfde6bd5de933907b7b3f089d05bb2",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/HomePage-DBET97rT.js",
+      "capacity_sha256": "6e4912169afda06528241b52ffac766247a83833320fa3dfd2e7b109b78e1310",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/HowToUsePage-Dg1gj-gm.js",
+      "capacity_sha256": "f9b0951088bc87d479b666a43780390ea60d3e1b9e69d17616bf37b125d77807",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/index-3A_dMyIP.js",
+      "capacity_sha256": "14307c74faf645a99694b9d12c18f30b9525046028c4929d1f9fe1b729a4750f",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/InputWarnings-DzAXbctO.js",
+      "capacity_sha256": "e77c4850c095dca9a5bf686d692b9f45cd11ef7edd0871b3029d4e63d65d3a76",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/PrivacyPage-Cn7G8IAs.js",
+      "capacity_sha256": "5453714da4ccc1925519667d95dcea4f905f316d06ac7cf18e88831c184e1fe7",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/ResearchPage-DagtKStq.js",
+      "capacity_sha256": "d80ff3ba2187edec5e74b19117aab82cd38bbde420858cbc28534cab4746c659",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/data/major-agent-evaluation.json",
+      "capacity_sha256": "2a25e7bc7b43adf3e495c01f23fc268ed155be2d00075f8643db47a0fbee55a0",
+      "current_sha256": "c3535d3c8bca0d44033ee0782f8650fc9d1a0f0917716b8a1d40382a945ce006"
+    }
+  ],
+  "changes": "Expanded the existing attribution display and added matched-policy aggregate evidence with explicit integrity blind spots. The refreshed major-agent aggregate records a repeated exact-checkpoint replay.",
+  "current_website_functional_sha256": "99ae2099451c1ca0f978a4a4291b3c426910b5359121e6a3726398f279527107",
+  "current_mobile_sha256": "e071d786b5523bf7441af73dbc81660a9864daa200cf0918f8706289ebc227f7"
+}

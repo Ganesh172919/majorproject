@@ -1,0 +1,52 @@
+{
+  "recorded_utc": "2026-12-02T10:24:04.468762+00:00",
+  "passed": true,
+  "seed": 20261202,
+  "claims": 100,
+  "inr_per_model_unit": 83,
+  "score_tolerance": 1e-09,
+  "comparison": "INR gateway with excluded metadata vs direct model units; same frozen served models",
+  "metadata_fields_varied": [
+    "india_metadata",
+    "ClaimID",
+    "PatientID",
+    "ProviderID",
+    "ClaimStatus",
+    "abha_number",
+    "aadhaar_number",
+    "policy_number",
+    "tpa_claim_number",
+    "hospital_rohini_id",
+    "pin_code",
+    "state"
+  ],
+  "model_counts": {
+    "LogisticRegression": 100,
+    "RandomForest": 100,
+    "XGBoost": 100,
+    "SVM": 100,
+    "GradientBoosting": 100,
+    "DenseMLP": 100,
+    "MLP": 100,
+    "ResidualMLP": 100,
+    "CNN1D": 100,
+    "TabTransformer": 100,
+    "Autoencoder": 100
+  },
+  "maximum_score_delta": {
+    "LogisticRegression": 0.0,
+    "RandomForest": 0.0,
+    "XGBoost": 0.0,
+    "SVM": 0.0,
+    "GradientBoosting": 0.0,
+    "DenseMLP": 0.0,
+    "MLP": 0.0,
+    "ResidualMLP": 0.0,
+    "CNN1D": 0.0,
+    "TabTransformer": 0.0,
+    "Autoencoder": 0.0
+  },
+  "verdict_differences": 0,
+  "errors": [],
+  "cloud_calls": 0
+}

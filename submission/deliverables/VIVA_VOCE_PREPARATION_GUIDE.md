@@ -1,6 +1,6 @@
 # Viva Voce Preparation Guide
 
-Evidence review: 11 November 2026. Read the actual result JSON before quoting a new metric.
+Evidence review: 4 December 2026. Read the actual result JSON before quoting a new metric.
 
 ## 1 What problem does this project solve
 It connects claim input, saved model inference, explanations and an auditable triage demonstration in one local interface. It does not establish real insurer deployment.
@@ -184,3 +184,39 @@ No historical hours or signatures are invented. The logbook labels the proposed 
 
 ## 61 What is the strongest defensible conclusion
 The project provides a reproducible local comparison and audit workflow on an internal workbook, with clear model failures and limits.
+
+## 62 What makes the major-project investigator agentic
+It obtains real model evidence, checks it, conditionally plans candidate rechecks from uncertainty and rule signals, and verifies evidence references before human handoff. Its deterministic bounded planner is separate from the legacy chain and Agent K.
+
+## 63 Does the new investigator use an LLM or reproduce ReAct
+No. It is a deterministic model-tool planner with structured rationale. ReAct is related methodological context, not a claimed LLM implementation or reproduced experiment.
+
+## 64 What bounds the new investigation
+At most three model-tool calls, a twelve-second elapsed admission budget and five-second socket-I/O timeouts. These do not guarantee a hard real-time limit against hostile slow streaming.
+
+## 65 What was independently checked in the major study
+All 675 reused holdout cases, 275 displayed candidate rechecks and 24 excluded-metadata mutations. Full-precision scores match independent frozen-checkpoint arithmetic exactly. These are software checks on internal evidence.
+
+## 66 What is the new referral workload
+419 routine, 216 manual and 40 SIU reviews. Non-routine referral has TP40 FP216 FN0 TN419, precision 0.15625, recall 1.0 and F1 0.27027. This substantial false-referral workload is not improved classifier accuracy.
+
+## 67 What does the browser evidence digest prove
+It checks the original canonical payload bytes and parsed contents before displaying a result. It detects local corruption or accidental mixing, not server identity, clinical truth or policy entailment. It is not a digital signature.
+
+## 68 What do TreeSHAP and empty empirical sets mean
+Grouped raw-margin attributions reconstruct the model log-odds within declared rounding tolerance; they are not causal reasons. Empty sets remain empty and require manual review. Reused validation supplies no independent coverage guarantee.
+
+## 69 How are unavailable or changed sources handled
+Invalid critical evidence returns no score; revoked authentication or changed model lineage aborts. A failed optional counterfactual recheck remains unverified and produces a partial human-review result. Editing input clears stale output and late or tampered responses are rejected.
+
+## Publication study questions — 4 December 2026
+
+**What is the new research contribution?** A matched eight-policy workload comparison and a fifteen-family evidence-fault study with explicit stage eligibility. It is a reproducible methods analysis, not a new classifier or proof of SOTA.
+
+**Why can a correct digest accompany false evidence?** A digest identifies content bytes. A source can create coherent false content and its matching digest. Equal-and-opposite attribution changes preserve the sum, and clause membership does not authenticate substituted text.
+
+**What did removing components change?** On the reused test source, rules removal reduces legitimate-labelled referrals by 157; uncertainty removal by 41; cost-proxy removal by zero. The live routing policy is unchanged. Overlapping effects cannot be summed or generalized to external claims.
+
+**Why count only seventeen optional-stage cases?** Only those clean cases plan rechecks. An unexecuted checker cannot claim to have rejected a fault it never encountered.
+
+**What remains before publication?** The actual authors must confirm venue requirements, permissions, ethics, authorship, AI disclosure and final text. Independent adjudicated external claims and blinded clinical explanation assessment remain absent.

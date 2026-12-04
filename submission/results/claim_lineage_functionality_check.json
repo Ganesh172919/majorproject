@@ -1,0 +1,32 @@
+{
+  "recorded_utc": "2026-12-04T12:35:30.790964+00:00",
+  "status": "passed",
+  "checks": [
+    "Anonymous lineage access is denied",
+    "Original claim lineage binds the requested reference and verified canonical content without model calls",
+    "Amendment history shows exact paise deltas and excludes demographic/model-context values",
+    "Foreign accounts receive 404 and unsupported lineage query/reference shapes are rejected",
+    "Disabling optional history comparison cannot commit a competing replacement",
+    "A superseded saved case returns a clear conflict and no fresh AI recommendation",
+    "Multi-step amendment lineage agrees with the queue current claim",
+    "Current replacement annotations preserve the original immutable screening report",
+    "Current-case AI matches independent XGBoost arithmetic, shows twelve attribution groups and executes two rechecks plus the final active-claim guard",
+    "Both ephemeral accounts are erased with every operational row and revoked sessions"
+  ],
+  "maximum_model_score_difference": 0.0,
+  "xai_groups": 12,
+  "verified_counterfactual_rechecks": 2,
+  "actual_current_case_tool_calls": 5,
+  "maximum_model_calls": 3,
+  "cloud_calls": 0,
+  "scope": "Fictional software controls on an owned disposable ledger, not an external fraud-accuracy or capacity study.",
+  "source_sha256": {
+    "Approch-1/src/fraud_prevention.py": "7a217e702c50123c1be8b975ee744fdc679f4c737e2a202828ffc1c4579ad8f6",
+    "Approch-1/webapp/prevention_routes.py": "b69c17b24ffceab3c0481aa25d1ebcea46495bef3c437b8ad36ee0d61c9da590",
+    "backend/node-api/src/routes/prevention.ts": "0faa5ae5573ae8304fee76dfe58f8b88faee3a0e64484ad0ccdad055da634d3f",
+    "Approach-3-Agentic-AI/app/services/prevention_agent.py": "aff7aee147bc0a5e8766cbc2f5babb1a33469da80e48e7183de66e0afcef7a27",
+    "Approach-3-Agentic-AI/app/api/prevention.py": "9f2d7a9151104ec01b57df3f7549fbd32041c23fb22f981306ec7d156b34c363",
+    "scripts/verify/verify_claim_lineage.py": "4c59c20f79326bb60c490fc8002e396482ef75336b7cc51c85b8d18e0f5ca89a",
+    "tests/operations/test_claim_lineage.py": "41e37620904ccbbf92fcefd85daedc045a0c53f5bfdd7216dc365c4463b1a14b"
+  }
+}

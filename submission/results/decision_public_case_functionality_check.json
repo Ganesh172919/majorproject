@@ -1,0 +1,300 @@
+{
+  "recorded_utc": "2026-12-05T03:13:48.658484+00:00",
+  "status": "passed",
+  "checks": [
+    "All six authenticated method families reject the public source missing patient context, without constructing demo scores",
+    "One complete hand-authored fictional control executes all eleven shared checkpoints, standalone study rules, Agent K and the evidence investigator",
+    "All three decision questions in quick and full scopes preserve the exact request, all six historical scores and complete thirteen-group sensitivity",
+    "Both fixed free models are tried for all three questions with optional consent, zero reported cost ceilings, explicit sources and local non-downgrade routing",
+    "Claim-attached chat returns all four measured paradigm responses for the same fictional control"
+  ],
+  "public_case": {
+    "source": "https://www.justice.gov/usao-edla/pr/physician-convicted-conspiracy-defraud-medicare",
+    "individual_claims_available": 0,
+    "method_rejections": [
+      {
+        "route": "/api/ml/compare",
+        "http_status": 422,
+        "missing_fields": [
+          "ClaimAmount",
+          "ClaimDate",
+          "PatientAge",
+          "PatientGender",
+          "ProviderSpecialty",
+          "PatientIncome",
+          "PatientMaritalStatus",
+          "PatientEmploymentStatus",
+          "ClaimType",
+          "ClaimSubmissionMethod",
+          "Cluster"
+        ],
+        "claim_score": null
+      },
+      {
+        "route": "/api/dl/compare",
+        "http_status": 422,
+        "missing_fields": [
+          "ClaimAmount",
+          "ClaimDate",
+          "PatientAge",
+          "PatientGender",
+          "ProviderSpecialty",
+          "PatientIncome",
+          "PatientMaritalStatus",
+          "PatientEmploymentStatus",
+          "ClaimType",
+          "ClaimSubmissionMethod",
+          "Cluster"
+        ],
+        "claim_score": null
+      },
+      {
+        "route": "/agentic/predict",
+        "http_status": 422,
+        "missing_fields": [
+          "claim_amount",
+          "patient_age",
+          "patient_income",
+          "claim_type",
+          "provider_specialty",
+          "submission_method"
+        ],
+        "claim_score": null
+      },
+      {
+        "route": "/api/agentic/investigate",
+        "http_status": 422,
+        "missing_fields": [
+          "PatientAge",
+          "PatientGender",
+          "PatientIncome",
+          "PatientMaritalStatus",
+          "PatientEmploymentStatus",
+          "ProviderSpecialty",
+          "ClaimType",
+          "ClaimSubmissionMethod",
+          "ClaimAmount",
+          "ClaimDate",
+          "Cluster"
+        ],
+        "claim_score": null
+      },
+      {
+        "route": "/api/agentic/evidence",
+        "http_status": 422,
+        "missing_fields": [
+          "ClaimAmount",
+          "PatientIncome",
+          "PatientAge",
+          "PatientGender",
+          "PatientMaritalStatus",
+          "PatientEmploymentStatus",
+          "ProviderSpecialty",
+          "ClaimType",
+          "ClaimSubmissionMethod",
+          "ClaimDate"
+        ],
+        "claim_score": null
+      },
+      {
+        "route": "/api/decision/custom",
+        "http_status": 422,
+        "missing_fields": [
+          "PatientAge",
+          "PatientGender",
+          "PatientIncome",
+          "PatientMaritalStatus",
+          "PatientEmploymentStatus",
+          "ProviderSpecialty",
+          "ClaimType",
+          "ClaimSubmissionMethod",
+          "ClaimAmount",
+          "ClaimDate",
+          "Cluster"
+        ],
+        "claim_score": null
+      }
+    ],
+    "claim_score": null
+  },
+  "fictional_control": {
+    "scope": "One explicitly fictional complete input, separate from public source; not a fraud-accuracy estimate",
+    "shared_checkpoint_scores": {
+      "LogisticRegression": 0.9999995720529795,
+      "RandomForest": 0.6196497495738981,
+      "XGBoost": 0.9995043277740479,
+      "SVM": 0.999999756775854,
+      "GradientBoosting": 0.9999688602768688,
+      "DenseMLP": 0.9900112246267394,
+      "MLP": 0.9999771118164062,
+      "ResidualMLP": 1,
+      "CNN1D": 0.9999384880065918,
+      "TabTransformer": 0.9961901903152466,
+      "Autoencoder": 0.2713228054493448
+    },
+    "decision_runs": [
+      {
+        "scope": "quick",
+        "focus": "screening",
+        "source": "local_policy",
+        "route": "ESCALATED_TO_SIU",
+        "historical_sensitivity_groups": 13
+      },
+      {
+        "scope": "quick",
+        "focus": "disagreement",
+        "source": "local_policy",
+        "route": "ESCALATED_TO_SIU",
+        "historical_sensitivity_groups": 13
+      },
+      {
+        "scope": "quick",
+        "focus": "missing_evidence",
+        "source": "local_policy",
+        "route": "ESCALATED_TO_SIU",
+        "historical_sensitivity_groups": 13
+      },
+      {
+        "scope": "investigation",
+        "focus": "screening",
+        "source": "local_policy",
+        "route": "ESCALATED_TO_SIU",
+        "historical_sensitivity_groups": 13
+      },
+      {
+        "scope": "investigation",
+        "focus": "disagreement",
+        "source": "local_policy",
+        "route": "ESCALATED_TO_SIU",
+        "historical_sensitivity_groups": 13
+      },
+      {
+        "scope": "investigation",
+        "focus": "missing_evidence",
+        "source": "local_policy",
+        "route": "ESCALATED_TO_SIU",
+        "historical_sensitivity_groups": 13
+      }
+    ],
+    "maximum_historical_score_difference_across_scopes_and_questions": 0
+  },
+  "free_provider_matrix": [
+    {
+      "requested_model": "respan/span-01-lite:free",
+      "focus": "screening",
+      "source": "cached_decisions",
+      "actual_model": "respan/span-01-lite-20260925",
+      "typed_answer": 0.823455,
+      "local_route": "ESCALATED_TO_SIU",
+      "final_route": "ESCALATED_TO_SIU",
+      "attempts": [
+        {
+          "status": "cached",
+          "http_status": 200,
+          "reported_cost": 0,
+          "failure_reason": null
+        }
+      ],
+      "stage_status": "CACHED"
+    },
+    {
+      "requested_model": "respan/span-01-lite:free",
+      "focus": "disagreement",
+      "source": "cached_decisions",
+      "actual_model": "respan/span-01-lite-20260925",
+      "typed_answer": 0.012158,
+      "local_route": "ESCALATED_TO_SIU",
+      "final_route": "ESCALATED_TO_SIU",
+      "attempts": [
+        {
+          "status": "cached",
+          "http_status": 200,
+          "reported_cost": 0,
+          "failure_reason": null
+        }
+      ],
+      "stage_status": "CACHED"
+    },
+    {
+      "requested_model": "respan/span-01-lite:free",
+      "focus": "missing_evidence",
+      "source": "cached_decisions",
+      "actual_model": "respan/span-01-lite-20260925",
+      "typed_answer": 0.101343,
+      "local_route": "ESCALATED_TO_SIU",
+      "final_route": "ESCALATED_TO_SIU",
+      "attempts": [
+        {
+          "status": "cached",
+          "http_status": 200,
+          "reported_cost": 0,
+          "failure_reason": null
+        }
+      ],
+      "stage_status": "CACHED"
+    },
+    {
+      "requested_model": "parallel/decisions-fast:free",
+      "focus": "screening",
+      "source": "local_policy",
+      "actual_model": "Rule-Based Expert Adjudicator",
+      "typed_answer": null,
+      "local_route": "ESCALATED_TO_SIU",
+      "final_route": "ESCALATED_TO_SIU",
+      "attempts": [
+        {
+          "status": "failed",
+          "http_status": 404,
+          "reported_cost": null,
+          "failure_reason": "model not found"
+        }
+      ],
+      "stage_status": "FALLBACK"
+    },
+    {
+      "requested_model": "parallel/decisions-fast:free",
+      "focus": "disagreement",
+      "source": "local_policy",
+      "actual_model": "Rule-Based Expert Adjudicator",
+      "typed_answer": null,
+      "local_route": "ESCALATED_TO_SIU",
+      "final_route": "ESCALATED_TO_SIU",
+      "attempts": [
+        {
+          "status": "failed",
+          "http_status": 404,
+          "reported_cost": null,
+          "failure_reason": "model not found"
+        }
+      ],
+      "stage_status": "FALLBACK"
+    },
+    {
+      "requested_model": "parallel/decisions-fast:free",
+      "focus": "missing_evidence",
+      "source": "local_policy",
+      "actual_model": "Rule-Based Expert Adjudicator",
+      "typed_answer": null,
+      "local_route": "ESCALATED_TO_SIU",
+      "final_route": "ESCALATED_TO_SIU",
+      "attempts": [
+        {
+          "status": "failed",
+          "http_status": 404,
+          "reported_cost": null,
+          "failure_reason": "model not found"
+        }
+      ],
+      "stage_status": "FALLBACK"
+    }
+  ],
+  "cloud_case_or_patient_records_sent": 0,
+  "optional_cloud_consent_withdrawn": true,
+  "honored_rate_limit_waits": 1,
+  "source_sha256": {
+    "Approch-1/webapp/app.py": "b104186764e9c9c64edea2dd33fb42ac5a118610f55b80842de849b18e7d7519",
+    "Approch-1/src/decision_binding.py": "02379b9f07e16a34ef3e4881f31838c215228063eaec87e9dad03d790cfa0668",
+    "backend/node-api/src/agentic/predict.ts": "b3ec650eac44cacc2e1dd172cf1f93e464d11c6f5c8eab3059c5141be865e185",
+    "scripts/verify/verify_decision_public_case.py": "6eb902c650354cbdb461e6a995592b517474decabd755d34e6b5b1d58a8d8f51"
+  }
+}

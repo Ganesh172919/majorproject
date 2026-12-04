@@ -1,0 +1,48 @@
+{
+  "recorded_utc": "2026-12-04T01:46:19.673964+00:00",
+  "status": "passed",
+  "cases": 24,
+  "features": 28,
+  "scope": "Existing balanced heldout cases; software parity only. Model-unit legacy portal; local narration, no external accuracy or clinical counterfactual claim.",
+  "probability_rounding_tolerance": 5.01e-07,
+  "maximum_raw_score_difference": 4.9656266905366e-07,
+  "maximum_calibrated_score_difference": 4.9656266905366e-07,
+  "maximum_margin_rounding_difference": 4.9890136718744316e-05,
+  "treeshap_cases": 24,
+  "counterfactual_grids_checked": 48,
+  "counterfactual_grid_values": 401,
+  "counterfactual_value_precision": 2,
+  "live_prediction_set_sizes": {
+    "empty": 2,
+    "singleton": 22,
+    "two_label": 0
+  },
+  "retrospective_prediction_sets": {
+    "cases": 675,
+    "empty_sets": 64,
+    "singleton_sets": 611,
+    "two_label_sets": 0,
+    "true_label_inclusions": 611,
+    "empirical_true_label_inclusion_rate": 0.9051851851851852,
+    "scope": "Retrospective same-workbook diagnostic using saved reused-validation quantiles; not independent coverage validation."
+  },
+  "displayed_counterfactuals_rechecked": 32,
+  "cloud_calls": 0,
+  "limitations": [
+    "Search is over a numerical grid; no global continuous minimality is established.",
+    "Changing a model input is not a clinical intervention or a valid payment decision."
+  ],
+  "evidence_sha256": {
+    "Approch-1/src/claim_intelligence.py": "90efc646c310f8f600a9dca1c1bfce4a74f5910111714980177f2035fd5adb20",
+    "Approch-1/src/inference_integrity.py": "cff70654cc5c9e51d3131c6170378697f2883743c7feae0edec7b7d1510ba416",
+    "Approch-1/webapp/operations.py": "5ab1e2be5bfa9c0ae25559bddb8ab35fda6047c462aaadfe925a4a780039d7fb",
+    "Approch-1/webapp/static/operations.js": "563958666eb4b73d8e4ec9cf62189d0755ae3fe552a75cfec090ce922e886b8b",
+    "Approch-1/webapp/templates/operations.html": "5d60f96234b23eb49f4d8b48cc432eba4887d85832eec32fab9097480d87fe9b",
+    "tests/capacity/test_intelligence_uncertainty.py": "908b1f63648c335b807f9b6fc71e017b53fbd865aa90109aa4f6067c385c3468",
+    "tests/web/operations.test.cjs": "18f803ac8e3b19bb0713c52646949f297ecede0f458e32e2b30dd6c554a58749",
+    "scripts/verify/verify_claim_intelligence.py": "91355b380c3e7c5ece863468c5bcb15e07776624e7d026232055faade0149003",
+    "submission/models/intake/preprocessor.joblib": "ba7d577e1371ef1c0d5a01da2de8d40d6b25d81399af82513f0e33acb68916bf",
+    "submission/models/intake/XGBoost.joblib": "9bc51ca9c3ac6b27bcca73aef4c9b603843acbdefb368a91bafabb719b75763e",
+    "submission/results/research_audit.json": "32dce35d4e387f41a9e3a4f1d4de527f0684f9da557d47f177d56b49ff86823a"
+  }
+}

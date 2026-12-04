@@ -1,14 +1,42 @@
 {
-  "verified_at_utc": "2026-12-01T10:55:29.221385+00:00",
+  "verified_at_utc": "2026-12-04T05:47:14.804812+00:00",
   "status": "passed",
-  "archive_sha256": "9f0567133ca43b8b4a112f5be2f9811711991cf6a77c93a3b0c3c968095d552c",
-  "manifest_payload_files": 968,
+  "archive_sha256": "bd4e9ba3c23e4cf673c5360f128befebcf63af9e8511afa49beb4a80ffd0ee68",
+  "manifest_payload_files": 1205,
   "protected_documents_identical": 148,
   "private_inputs_absent_before_smoke": true,
   "data_free_api_predictions": 32,
   "static_routes": 2,
+  "data_free_research_tests": 9,
   "authorized_workbook_reproduction": true,
   "modern_checkpoints_reproduced": true,
   "supplementary_cv_reproduced": true,
-  "checkpoints_modified": false
+  "checkpoints_modified": false,
+  "research_reproduction": {
+    "shared_checkpoints": 32,
+    "shared_metric_rows": 128,
+    "legacy_holdout_cases": 675,
+    "legacy_model_and_policy_outputs": 13,
+    "legacy_maximum_metric_delta": 0.0,
+    "combined_review_matrix_matches": true,
+    "prediction_set_cases": 675,
+    "prediction_set_empty_sets": 64,
+    "prediction_set_true_label_inclusions": 611,
+    "major_agent_cases": 675,
+    "major_agent_counterfactuals_verified": 275,
+    "publication_cases": 1350,
+    "publication_fault_families": 15,
+    "publication_aggregate_matches": true,
+    "modern_checkpoints": 6,
+    "modern_result_rows": 16,
+    "cv_fits": 425,
+    "cv_configurations": 17,
+    "cv_outer_folds": 25,
+    "cv_maximum_absolute_delta": 5.551115123125783e-17,
+    "cv_comparison_tolerance": {
+      "absolute": 1.1e-05,
+      "relative": 1e-09
+    }
+  },
+  "scope": "Local reconstruction from the separately authorized workbook; reported metrics and fixed checkpoints checked. No external clinical validation or new cloud call."
 }

@@ -1,0 +1,1090 @@
+{
+  "recorded_utc": "2026-12-04T00:38:26.000229+00:00",
+  "status": "selected_configuration_verified_with_limits",
+  "followup_kind": "major-evidence-agent-2026-12-04",
+  "previous_configuration_receipt": {
+    "recorded_utc": "2026-12-03T14:01:33.981350+00:00",
+    "status": "selected_configuration_measured_with_target_misses",
+    "followup_kind": "ai-uncertainty-2026-12-03",
+    "decision": {
+      "portal_workers": 4,
+      "hash_slots_per_portal_worker": 1,
+      "pbkdf2_iterations": 600000,
+      "production_runtime_changes_adopted": true,
+      "worst_latest_p95_ms": 6643.05,
+      "reason": "Current login outcomes and the complete sustained run are recorded after uncertainty and counterfactual corrections; latency misses remain failures.",
+      "limits": "Sequential shared-workstation observations; no controlled speedup or production guarantee."
+    },
+    "previous_configuration_receipt": {
+      "recorded_utc": "2026-12-03T08:40:26.207918+00:00",
+      "status": "selected_configuration_verified_with_limits",
+      "followup_kind": "ai-integrity-2026-12-03",
+      "decision": {
+        "portal_workers": 4,
+        "hash_slots_per_portal_worker": 1,
+        "pbkdf2_iterations": 600000,
+        "production_runtime_changes_adopted": true,
+        "worst_latest_p95_ms": 2588.94,
+        "reason": "All three latest 50-login repetitions and the current complete sustained run pass after AI integrity changes.",
+        "limits": "Sequential observations on a shared workstation; no controlled causal speedup or production guarantee."
+      },
+      "previous_configuration_receipt": {
+        "recorded_utc": "2026-12-03T01:28:47.361365+00:00",
+        "status": "selected_configuration_verified_with_limits",
+        "decision": {
+          "portal_workers": 4,
+          "hash_slots_per_portal_worker": 1,
+          "pbkdf2_iterations": 600000,
+          "production_runtime_changes_adopted": true,
+          "worst_latest_p95_ms": 4002.37,
+          "reason": "All three latest 50-login repetitions and the full 100-user mixed hold pass. Lookup readers close before hashing; a short session transaction rechecks credentials atomically.",
+          "limits": "Sequential shared-workstation observations; no controlled causal speedup or production guarantee. The final repeated series overlapped the nine-tab browser sweep."
+        },
+        "previous_exploration": {
+          "recorded_utc": "2026-12-02T12:29:19.618480+00:00",
+          "status": "exploratory_candidates_not_adopted",
+          "decision": {
+            "retained_hash_slots_per_portal_worker": 1,
+            "portal_workers": 2,
+            "pbkdf2_iterations": 600000,
+            "production_runtime_changes_adopted": false,
+            "reason": "Every full-platform candidate missed the proposed 5000 ms p95 target in at least one of three repetitions. Isolated results did not establish a reliable full-platform improvement.",
+            "baseline_runtime_and_frozen_hashes_rechecked": 332,
+            "baseline_changed_files": [],
+            "baseline_capacity_evidence": "submission/results/history/capacity_2026-12-02.json",
+            "baseline_capacity_sha256": "355e79778cd390fd08a7ad0433b63af5e1719d3d805549ae909f35f625ff9bd5"
+          },
+          "isolated_portal_profile": {
+            "recorded_utc": "2026-12-02T12:07:16.513014+00:00",
+            "trial_order": [
+              1,
+              2,
+              4,
+              1
+            ],
+            "scope": "Two isolated real portal processes; disposable database copies; no gateway/ML/chain workload, no providers. Three bursts per trial after warmup. Default repeated at both ends to expose host drift.",
+            "pbkdf2_iterations": 600000,
+            "application_source_changes": false,
+            "trials": [
+              {
+                "trial": 1,
+                "slots_per_worker": 1,
+                "portal_workers": 2,
+                "bursts": [
+                  {
+                    "repetition": 1,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 4211.762,
+                    "p95_ms": 7642.989,
+                    "maximum_ms": 8029.942
+                  },
+                  {
+                    "repetition": 2,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 4190.853,
+                    "p95_ms": 6997.29,
+                    "maximum_ms": 7258.778
+                  },
+                  {
+                    "repetition": 3,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 3268.102,
+                    "p95_ms": 6278.538,
+                    "maximum_ms": 6484.071
+                  }
+                ],
+                "stages": {
+                  "reserve_attempt_ms": {
+                    "count": 150,
+                    "p50_ms": 178.925,
+                    "p95_ms": 1163.845,
+                    "maximum_ms": 1916.6
+                  },
+                  "hash_queue_wait_ms": {
+                    "count": 150,
+                    "p50_ms": 3127.827,
+                    "p95_ms": 5835.516,
+                    "maximum_ms": 6821.195
+                  },
+                  "hash_slot_service_ms": {
+                    "count": 150,
+                    "p50_ms": 272.777,
+                    "p95_ms": 346.454,
+                    "maximum_ms": 401.916
+                  },
+                  "password_verify_including_queue_ms": {
+                    "count": 150,
+                    "p50_ms": 3396.455,
+                    "p95_ms": 6091.105,
+                    "maximum_ms": 7141.389
+                  },
+                  "session_issue_ms": {
+                    "count": 150,
+                    "p50_ms": 13.993,
+                    "p95_ms": 26.455,
+                    "maximum_ms": 330.437
+                  },
+                  "authentication_ms": {
+                    "count": 150,
+                    "p50_ms": 3452.659,
+                    "p95_ms": 6211.894,
+                    "maximum_ms": 7196.748
+                  },
+                  "finish_attempt_ms": {
+                    "count": 150,
+                    "p50_ms": 14.217,
+                    "p95_ms": 34.641,
+                    "maximum_ms": 217.454
+                  },
+                  "security_event_ms": {
+                    "count": 150,
+                    "p50_ms": 14.409,
+                    "p95_ms": 30.208,
+                    "maximum_ms": 47.647
+                  },
+                  "cookie_and_metadata_ms": {
+                    "count": 150,
+                    "p50_ms": 14.783,
+                    "p95_ms": 35.416,
+                    "maximum_ms": 450.329
+                  }
+                },
+                "worker_exit_codes": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "trial": 2,
+                "slots_per_worker": 2,
+                "portal_workers": 2,
+                "bursts": [
+                  {
+                    "repetition": 1,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 2979.695,
+                    "p95_ms": 4907.169,
+                    "maximum_ms": 5231.706
+                  },
+                  {
+                    "repetition": 2,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 2645.391,
+                    "p95_ms": 4689.291,
+                    "maximum_ms": 5052.811
+                  },
+                  {
+                    "repetition": 3,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 2690.904,
+                    "p95_ms": 4552.634,
+                    "maximum_ms": 4866.337
+                  }
+                ],
+                "stages": {
+                  "reserve_attempt_ms": {
+                    "count": 150,
+                    "p50_ms": 205.235,
+                    "p95_ms": 1015.262,
+                    "maximum_ms": 1906.636
+                  },
+                  "hash_queue_wait_ms": {
+                    "count": 150,
+                    "p50_ms": 1772.31,
+                    "p95_ms": 3405.324,
+                    "maximum_ms": 3723.721
+                  },
+                  "hash_slot_service_ms": {
+                    "count": 150,
+                    "p50_ms": 351.436,
+                    "p95_ms": 470.657,
+                    "maximum_ms": 508.654
+                  },
+                  "password_verify_including_queue_ms": {
+                    "count": 150,
+                    "p50_ms": 2182.603,
+                    "p95_ms": 3770.77,
+                    "maximum_ms": 4073.233
+                  },
+                  "session_issue_ms": {
+                    "count": 150,
+                    "p50_ms": 21.276,
+                    "p95_ms": 88.3,
+                    "maximum_ms": 206.482
+                  },
+                  "authentication_ms": {
+                    "count": 150,
+                    "p50_ms": 2224.076,
+                    "p95_ms": 3824.216,
+                    "maximum_ms": 4166.332
+                  },
+                  "finish_attempt_ms": {
+                    "count": 150,
+                    "p50_ms": 23.687,
+                    "p95_ms": 78.708,
+                    "maximum_ms": 233.578
+                  },
+                  "security_event_ms": {
+                    "count": 150,
+                    "p50_ms": 27.412,
+                    "p95_ms": 77.315,
+                    "maximum_ms": 122.75
+                  },
+                  "cookie_and_metadata_ms": {
+                    "count": 150,
+                    "p50_ms": 26.507,
+                    "p95_ms": 79.345,
+                    "maximum_ms": 101.685
+                  }
+                },
+                "worker_exit_codes": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "trial": 3,
+                "slots_per_worker": 4,
+                "portal_workers": 2,
+                "bursts": [
+                  {
+                    "repetition": 1,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 2772.634,
+                    "p95_ms": 4517.03,
+                    "maximum_ms": 4585.631
+                  },
+                  {
+                    "repetition": 2,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 2251.197,
+                    "p95_ms": 3497.281,
+                    "maximum_ms": 3688.412
+                  },
+                  {
+                    "repetition": 3,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 3081.753,
+                    "p95_ms": 4749.753,
+                    "maximum_ms": 4834.38
+                  }
+                ],
+                "stages": {
+                  "reserve_attempt_ms": {
+                    "count": 150,
+                    "p50_ms": 187.604,
+                    "p95_ms": 394.905,
+                    "maximum_ms": 835.494
+                  },
+                  "hash_queue_wait_ms": {
+                    "count": 150,
+                    "p50_ms": 1271.678,
+                    "p95_ms": 3206.919,
+                    "maximum_ms": 3813.139
+                  },
+                  "hash_slot_service_ms": {
+                    "count": 150,
+                    "p50_ms": 548.959,
+                    "p95_ms": 1024.591,
+                    "maximum_ms": 1325.867
+                  },
+                  "password_verify_including_queue_ms": {
+                    "count": 150,
+                    "p50_ms": 1909.663,
+                    "p95_ms": 3894.837,
+                    "maximum_ms": 4216.45
+                  },
+                  "session_issue_ms": {
+                    "count": 150,
+                    "p50_ms": 35.018,
+                    "p95_ms": 178.61,
+                    "maximum_ms": 326.491
+                  },
+                  "authentication_ms": {
+                    "count": 150,
+                    "p50_ms": 2002.325,
+                    "p95_ms": 4060.969,
+                    "maximum_ms": 4342.237
+                  },
+                  "finish_attempt_ms": {
+                    "count": 150,
+                    "p50_ms": 40.969,
+                    "p95_ms": 185.048,
+                    "maximum_ms": 703.632
+                  },
+                  "security_event_ms": {
+                    "count": 150,
+                    "p50_ms": 44.02,
+                    "p95_ms": 182.83,
+                    "maximum_ms": 778.174
+                  },
+                  "cookie_and_metadata_ms": {
+                    "count": 150,
+                    "p50_ms": 38.947,
+                    "p95_ms": 191.123,
+                    "maximum_ms": 371.059
+                  }
+                },
+                "worker_exit_codes": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "trial": 4,
+                "slots_per_worker": 1,
+                "portal_workers": 2,
+                "bursts": [
+                  {
+                    "repetition": 1,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 3566.96,
+                    "p95_ms": 7400.713,
+                    "maximum_ms": 7880.098
+                  },
+                  {
+                    "repetition": 2,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 4871.094,
+                    "p95_ms": 8443.7,
+                    "maximum_ms": 8903.401
+                  },
+                  {
+                    "repetition": 3,
+                    "http_statuses": {
+                      "200": 50
+                    },
+                    "count": 50,
+                    "p50_ms": 4136.342,
+                    "p95_ms": 7501.499,
+                    "maximum_ms": 8018.445
+                  }
+                ],
+                "stages": {
+                  "reserve_attempt_ms": {
+                    "count": 150,
+                    "p50_ms": 126.095,
+                    "p95_ms": 580.804,
+                    "maximum_ms": 912.732
+                  },
+                  "hash_queue_wait_ms": {
+                    "count": 150,
+                    "p50_ms": 3399.35,
+                    "p95_ms": 6965.371,
+                    "maximum_ms": 7951.051
+                  },
+                  "hash_slot_service_ms": {
+                    "count": 150,
+                    "p50_ms": 307.449,
+                    "p95_ms": 387.85,
+                    "maximum_ms": 421.294
+                  },
+                  "password_verify_including_queue_ms": {
+                    "count": 150,
+                    "p50_ms": 3697.752,
+                    "p95_ms": 7280.898,
+                    "maximum_ms": 8239.346
+                  },
+                  "session_issue_ms": {
+                    "count": 150,
+                    "p50_ms": 14.913,
+                    "p95_ms": 35.761,
+                    "maximum_ms": 701.514
+                  },
+                  "authentication_ms": {
+                    "count": 150,
+                    "p50_ms": 3807.881,
+                    "p95_ms": 7366.568,
+                    "maximum_ms": 8290.547
+                  },
+                  "finish_attempt_ms": {
+                    "count": 150,
+                    "p50_ms": 16.091,
+                    "p95_ms": 36.632,
+                    "maximum_ms": 96.849
+                  },
+                  "security_event_ms": {
+                    "count": 150,
+                    "p50_ms": 15.971,
+                    "p95_ms": 34.623,
+                    "maximum_ms": 91.363
+                  },
+                  "cookie_and_metadata_ms": {
+                    "count": 150,
+                    "p50_ms": 17.161,
+                    "p95_ms": 35.941,
+                    "maximum_ms": 148.382
+                  }
+                },
+                "worker_exit_codes": [
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          "full_platform_candidates": [
+            {
+              "candidate": "two_slots",
+              "slots_per_portal_worker": 2,
+              "reservation_gate_prototype": false,
+              "bursts": [
+                {
+                  "repetition": 1,
+                  "statuses": {
+                    "200": 50
+                  },
+                  "p95_ms": 5036.34,
+                  "p50_ms": 2745.02,
+                  "target_p95_ms": 5000,
+                  "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+                },
+                {
+                  "repetition": 2,
+                  "statuses": {
+                    "200": 50
+                  },
+                  "p95_ms": 6028.89,
+                  "p50_ms": 3169.47,
+                  "target_p95_ms": 5000,
+                  "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+                },
+                {
+                  "repetition": 3,
+                  "statuses": {
+                    "200": 50
+                  },
+                  "p95_ms": 5565.1,
+                  "p50_ms": 3017.48,
+                  "target_p95_ms": 5000,
+                  "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+                }
+              ],
+              "all_non_latency_checks_passed": true,
+              "worst_p95_ms": 6028.89,
+              "all_latency_targets_passed": false
+            },
+            {
+              "candidate": "four_slots",
+              "slots_per_portal_worker": 4,
+              "reservation_gate_prototype": false,
+              "bursts": [
+                {
+                  "repetition": 1,
+                  "statuses": {
+                    "200": 50
+                  },
+                  "p95_ms": 4392.09,
+                  "p50_ms": 2534.58,
+                  "target_p95_ms": 5000,
+                  "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+                },
+                {
+                  "repetition": 2,
+                  "statuses": {
+                    "200": 50
+                  },
+                  "p95_ms": 5294.81,
+                  "p50_ms": 3557.7,
+                  "target_p95_ms": 5000,
+                  "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+                },
+                {
+                  "repetition": 3,
+                  "statuses": {
+                    "200": 50
+                  },
+                  "p95_ms": 4662.77,
+                  "p50_ms": 2963.82,
+                  "target_p95_ms": 5000,
+                  "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+                }
+              ],
+              "all_non_latency_checks_passed": true,
+              "worst_p95_ms": 5294.81,
+              "all_latency_targets_passed": false
+            },
+            {
+              "candidate": "four_slots_reservation_gate",
+              "slots_per_portal_worker": 4,
+              "reservation_gate_prototype": true,
+              "bursts": [
+                {
+                  "repetition": 1,
+                  "statuses": {
+                    "200": 50
+                  },
+                  "p95_ms": 4826.04,
+                  "p50_ms": 2998.52,
+                  "target_p95_ms": 5000,
+                  "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+                },
+                {
+                  "repetition": 2,
+                  "statuses": {
+                    "200": 50
+                  },
+                  "p95_ms": 5529.15,
+                  "p50_ms": 3815.34,
+                  "target_p95_ms": 5000,
+                  "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+                },
+                {
+                  "repetition": 3,
+                  "statuses": {
+                    "200": 50
+                  },
+                  "p95_ms": 6012.66,
+                  "p50_ms": 3743.87,
+                  "target_p95_ms": 5000,
+                  "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+                }
+              ],
+              "all_non_latency_checks_passed": true,
+              "worst_p95_ms": 6012.66,
+              "all_latency_targets_passed": false
+            }
+          ],
+          "total_profiled_burst_logins": 1050,
+          "all_profiled_burst_logins_http_200": true,
+          "method_limitations": [
+            "Exploratory sequential trials on one shared workstation; no randomized host-load control or performance guarantee.",
+            "The reservation-gate prototype serialized only each worker's reserve_login write transaction and was reverted; SQLite still enforced the cross-process cap.",
+            "Full-platform candidate bursts exercised direct portal authentication while all six services were idle, not the sustained mixed-route workload.",
+            "No cloud calls, real-ledger migration, weaker password hashing or new model training. Timing aggregates contain no passwords, cookies or account identifiers."
+          ]
+        },
+        "four_portal_before_auth_fix": {
+          "recorded_utc": "2026-12-02T15:44:22.363520+00:00",
+          "scope": "Three sequential full-platform checks; separate 50-login portal bursts; no cloud calls.",
+          "hash_slots_per_portal_worker": 1,
+          "portal_workers": 4,
+          "pbkdf2_iterations": 600000,
+          "runs": [
+            {
+              "repetition": 1,
+              "exit_code": 0,
+              "passed": 5,
+              "failed": 0,
+              "login_burst": {
+                "statuses": {
+                  "200": 50
+                },
+                "p95_ms": 3896.96,
+                "p50_ms": 1812.04,
+                "target_p95_ms": 5000,
+                "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+              }
+            },
+            {
+              "repetition": 2,
+              "exit_code": 1,
+              "passed": 4,
+              "failed": 1,
+              "login_burst": {
+                "statuses": {
+                  "200": 50
+                },
+                "p95_ms": 5255.15,
+                "p50_ms": 3012.82,
+                "target_p95_ms": 5000,
+                "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+              }
+            },
+            {
+              "repetition": 3,
+              "exit_code": 0,
+              "passed": 5,
+              "failed": 0,
+              "login_burst": {
+                "statuses": {
+                  "200": 50
+                },
+                "p95_ms": 3677.14,
+                "p50_ms": 1880.56,
+                "target_p95_ms": 5000,
+                "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+              }
+            }
+          ],
+          "worst_p95_ms": 5255.15,
+          "all_passed": false
+        },
+        "four_portal_after_auth_fix_first_series": {
+          "recorded_utc": "2026-12-02T15:54:18.140592+00:00",
+          "scope": "Three sequential full-platform checks; separate 50-login portal bursts; no cloud calls.",
+          "hash_slots_per_portal_worker": 1,
+          "portal_workers": 4,
+          "pbkdf2_iterations": 600000,
+          "runs": [
+            {
+              "repetition": 1,
+              "exit_code": 0,
+              "passed": 5,
+              "failed": 0,
+              "login_burst": {
+                "statuses": {
+                  "200": 50
+                },
+                "p95_ms": 4137.89,
+                "p50_ms": 2435.44,
+                "target_p95_ms": 5000,
+                "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+              }
+            },
+            {
+              "repetition": 2,
+              "exit_code": 0,
+              "passed": 5,
+              "failed": 0,
+              "login_burst": {
+                "statuses": {
+                  "200": 50
+                },
+                "p95_ms": 4083.12,
+                "p50_ms": 2443.22,
+                "target_p95_ms": 5000,
+                "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+              }
+            },
+            {
+              "repetition": 3,
+              "exit_code": 0,
+              "passed": 5,
+              "failed": 0,
+              "login_burst": {
+                "statuses": {
+                  "200": 50
+                },
+                "p95_ms": 4113.13,
+                "p50_ms": 2371.93,
+                "target_p95_ms": 5000,
+                "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+              }
+            }
+          ],
+          "worst_p95_ms": 4137.89,
+          "all_passed": true
+        },
+        "selected_latest_series": {
+          "recorded_utc": "2026-12-03T01:12:35.937167+00:00",
+          "scope": "Three sequential full-platform checks; separate 50-login portal bursts; no cloud calls.",
+          "hash_slots_per_portal_worker": 1,
+          "portal_workers": 4,
+          "pbkdf2_iterations": 600000,
+          "runs": [
+            {
+              "repetition": 1,
+              "exit_code": 0,
+              "passed": 5,
+              "failed": 0,
+              "login_burst": {
+                "statuses": {
+                  "200": 50
+                },
+                "p95_ms": 3591.75,
+                "p50_ms": 1838.44,
+                "target_p95_ms": 5000,
+                "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+              }
+            },
+            {
+              "repetition": 2,
+              "exit_code": 0,
+              "passed": 5,
+              "failed": 0,
+              "login_burst": {
+                "statuses": {
+                  "200": 50
+                },
+                "p95_ms": 3163.49,
+                "p50_ms": 1842.92,
+                "target_p95_ms": 5000,
+                "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+              }
+            },
+            {
+              "repetition": 3,
+              "exit_code": 0,
+              "passed": 5,
+              "failed": 0,
+              "login_burst": {
+                "statuses": {
+                  "200": 50
+                },
+                "p95_ms": 4002.37,
+                "p50_ms": 2482.44,
+                "target_p95_ms": 5000,
+                "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+              }
+            }
+          ],
+          "worst_p95_ms": 4002.37,
+          "all_passed": true
+        },
+        "total_profiled_burst_logins": 1500,
+        "all_profiled_burst_logins_http_200": true
+      },
+      "earlier_microservice_only_series": {
+        "recorded_utc": "2026-12-03T08:06:02.422150+00:00",
+        "scope": "Three sequential full-platform checks; separate 50-login portal bursts; no cloud calls.",
+        "hash_slots_per_portal_worker": 1,
+        "portal_workers": 4,
+        "pbkdf2_iterations": 600000,
+        "runs": [
+          {
+            "repetition": 1,
+            "exit_code": 0,
+            "passed": 5,
+            "failed": 0,
+            "login_burst": {
+              "statuses": {
+                "200": 50
+              },
+              "p95_ms": 2884.5,
+              "p50_ms": 1804.46,
+              "target_p95_ms": 5000,
+              "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+            }
+          },
+          {
+            "repetition": 2,
+            "exit_code": 0,
+            "passed": 5,
+            "failed": 0,
+            "login_burst": {
+              "statuses": {
+                "200": 50
+              },
+              "p95_ms": 3580.66,
+              "p50_ms": 2136.17,
+              "target_p95_ms": 5000,
+              "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+            }
+          },
+          {
+            "repetition": 3,
+            "exit_code": 0,
+            "passed": 5,
+            "failed": 0,
+            "login_burst": {
+              "statuses": {
+                "200": 50
+              },
+              "p95_ms": 3304.09,
+              "p50_ms": 1725.43,
+              "target_p95_ms": 5000,
+              "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+            }
+          }
+        ],
+        "worst_p95_ms": 3580.66,
+        "all_passed": true
+      },
+      "selected_latest_series": {
+        "recorded_utc": "2026-12-03T08:25:49.483347+00:00",
+        "scope": "Three sequential full-platform checks; separate 50-login portal bursts; no cloud calls.",
+        "hash_slots_per_portal_worker": 1,
+        "portal_workers": 4,
+        "pbkdf2_iterations": 600000,
+        "runs": [
+          {
+            "repetition": 1,
+            "exit_code": 0,
+            "passed": 5,
+            "failed": 0,
+            "login_burst": {
+              "statuses": {
+                "200": 50
+              },
+              "p95_ms": 2222.69,
+              "p50_ms": 1332.25,
+              "target_p95_ms": 5000,
+              "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+            }
+          },
+          {
+            "repetition": 2,
+            "exit_code": 0,
+            "passed": 5,
+            "failed": 0,
+            "login_burst": {
+              "statuses": {
+                "200": 50
+              },
+              "p95_ms": 2216.78,
+              "p50_ms": 1337.81,
+              "target_p95_ms": 5000,
+              "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+            }
+          },
+          {
+            "repetition": 3,
+            "exit_code": 0,
+            "passed": 5,
+            "failed": 0,
+            "login_burst": {
+              "statuses": {
+                "200": 50
+              },
+              "p95_ms": 2588.94,
+              "p50_ms": 1561.05,
+              "target_p95_ms": 5000,
+              "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+            }
+          }
+        ],
+        "worst_p95_ms": 2588.94,
+        "all_passed": true
+      },
+      "total_profiled_burst_logins": 1800,
+      "all_profiled_burst_logins_http_200": true,
+      "incomplete_precheck": {
+        "checks_passed": 0,
+        "checks_failed": 5,
+        "failure_types": [
+          "ConnectError"
+        ],
+        "login_burst_recorded": false,
+        "scope": "Owned fixture was stopped; no login-latency or throughput result measured."
+      },
+      "interrupted_measurement": {
+        "scope": "A subsequent load run was stopped to extend output guards across independent portal paths; no completed report or performance result claimed.",
+        "private_evidence_directory": ".build/load/20261203T080602698581Z"
+      },
+      "evidence_sha256": {
+        ".build/ai-verification/login-repetitions-current/report.json": "e9338d9ee54bd118dcf060ffb101a002ce6e73ed67dc83024e0e5f8c2435bfbd",
+        ".build/ai-verification/login-repetitions-final/report.json": "90a24928022469831b995cbd75f9a0e92ea1b441c38318387aa4b6ebdfa40c94",
+        ".build/ai-verification/login-repetitions/consistency-1.json": "4b937b3a7256c97f0a3eb8765f1863125d5c9af968ff1f352921f310121728b1"
+      }
+    },
+    "selected_latest_series": {
+      "recorded_utc": "2026-12-03T13:43:49.271422+00:00",
+      "scope": "Three sequential full-platform checks; separate 50-login portal bursts; no cloud calls.",
+      "hash_slots_per_portal_worker": 1,
+      "portal_workers": 4,
+      "pbkdf2_iterations": 600000,
+      "runs": [
+        {
+          "repetition": 1,
+          "exit_code": 0,
+          "passed": 5,
+          "failed": 0,
+          "login_burst": {
+            "statuses": {
+              "200": 50
+            },
+            "p95_ms": 3991.31,
+            "p50_ms": 2555.61,
+            "target_p95_ms": 5000,
+            "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+          }
+        },
+        {
+          "repetition": 2,
+          "exit_code": 1,
+          "passed": 4,
+          "failed": 1,
+          "login_burst": {
+            "statuses": {
+              "200": 50
+            },
+            "p95_ms": 6643.05,
+            "p50_ms": 4139.81,
+            "target_p95_ms": 5000,
+            "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+          }
+        },
+        {
+          "repetition": 3,
+          "exit_code": 1,
+          "passed": 4,
+          "failed": 1,
+          "login_burst": {
+            "statuses": {
+              "200": 50
+            },
+            "p95_ms": 5129.92,
+            "p50_ms": 3119.89,
+            "target_p95_ms": 5000,
+            "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+          }
+        }
+      ],
+      "worst_p95_ms": 6643.05,
+      "all_passed": false
+    },
+    "scan_overlap_series": {
+      "recorded_utc": "2026-12-03T13:41:18.353134+00:00",
+      "scope": "Three sequential full-platform checks; separate 50-login portal bursts; no cloud calls.",
+      "hash_slots_per_portal_worker": 1,
+      "portal_workers": 4,
+      "pbkdf2_iterations": 600000,
+      "runs": [
+        {
+          "repetition": 1,
+          "exit_code": 1,
+          "passed": 4,
+          "failed": 1,
+          "login_burst": {
+            "statuses": {
+              "200": 50
+            },
+            "p95_ms": 5374.99,
+            "p50_ms": 4244.83,
+            "target_p95_ms": 5000,
+            "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+          }
+        },
+        {
+          "repetition": 2,
+          "exit_code": 1,
+          "passed": 4,
+          "failed": 1,
+          "login_burst": {
+            "statuses": {
+              "200": 50
+            },
+            "p95_ms": 7349.31,
+            "p50_ms": 4163.66,
+            "target_p95_ms": 5000,
+            "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+          }
+        },
+        {
+          "repetition": 3,
+          "exit_code": 0,
+          "passed": 5,
+          "failed": 0,
+          "login_burst": {
+            "statuses": {
+              "200": 50
+            },
+            "p95_ms": 4458.09,
+            "p50_ms": 3709.47,
+            "target_p95_ms": 5000,
+            "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+          }
+        }
+      ],
+      "worst_p95_ms": 7349.31,
+      "all_passed": false
+    },
+    "overlap_scope": "The first three bursts overlapped the full filesystem coverage scan; two missed the latency target, all 150 logins succeeded. Later repetitions followed completed checks. Shared-workstation observations do not establish a causal explanation.",
+    "total_profiled_burst_logins": 2100,
+    "all_profiled_burst_logins_http_200": true,
+    "evidence_sha256": {
+      ".build/ai-depth/login_tuning_before.json": "a5bda781e50eae1307f26102a1b9802678bdc1c2e7aaaab808db84564ad3e1e4",
+      ".build/ai-depth/login-repetitions-idle/report.json": "9468dd40bd8725c665c5103982d3e9f49a412a3dc82b46e8ccb4b5d41a675f68",
+      ".build/ai-depth/login-repetitions/report.json": "e451312e6f561e83ee1525a4f358557d135e7a37927bd899f2b4efd746374ffc",
+      "submission/results/capacity_final.json": "80d5f7e39493d853a952aa1a4ec11a6fd2406c4f3e9a6dd7deeb02d920ecee9e",
+      "submission/results/claim_intelligence_check.json": "e85475fb2dbc8560bee05ebb6dfc792bda7b206484aef015c1e09950a458258a"
+    }
+  },
+  "selected_latest_series": {
+    "recorded_utc": "2026-12-04T00:26:16.155066+00:00",
+    "scope": "Three sequential full-platform checks; separate 50-login portal bursts; no cloud calls.",
+    "hash_slots_per_portal_worker": 1,
+    "portal_workers": 4,
+    "pbkdf2_iterations": 600000,
+    "runs": [
+      {
+        "repetition": 1,
+        "exit_code": 0,
+        "passed": 5,
+        "failed": 0,
+        "login_burst": {
+          "statuses": {
+            "200": 50
+          },
+          "p95_ms": 2380.19,
+          "p50_ms": 1368.19,
+          "target_p95_ms": 5000,
+          "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+        }
+      },
+      {
+        "repetition": 2,
+        "exit_code": 0,
+        "passed": 5,
+        "failed": 0,
+        "login_burst": {
+          "statuses": {
+            "200": 50
+          },
+          "p95_ms": 2510.63,
+          "p50_ms": 1559.78,
+          "target_p95_ms": 5000,
+          "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+        }
+      },
+      {
+        "repetition": 3,
+        "exit_code": 0,
+        "passed": 5,
+        "failed": 0,
+        "login_burst": {
+          "statuses": {
+            "200": 50
+          },
+          "p95_ms": 2593.79,
+          "p50_ms": 1583.44,
+          "target_p95_ms": 5000,
+          "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+        }
+      }
+    ],
+    "worst_p95_ms": 2593.79,
+    "all_passed": true
+  },
+  "total_profiled_burst_logins": 2250,
+  "all_profiled_burst_logins_http_200": true,
+  "decision": {
+    "portal_workers": 4,
+    "hash_slots_per_portal_worker": 1,
+    "pbkdf2_iterations": 600000,
+    "worst_latest_p95_ms": 2593.79,
+    "production_runtime_changes_adopted": true,
+    "reason": "New bounded-agent workload measured with unchanged password strength; every repetition retained.",
+    "limits": "Shared-workstation observation, no controlled speedup, external accuracy or production guarantee."
+  },
+  "workload_scope": "V4 adds stochastic bounded evidence investigations. Earlier v3/v2/v1 workloads are historical and not directly comparable.",
+  "evidence_sha256": {
+    ".build/major-project/login-before.json": "875fc96e6d6d1ac95f5f39602a913cdb67197f191570e1e2c0c34558c8954574",
+    ".build/major-project/login-repetitions/report.json": "fadf16fd3de2d2dc99d64b817b4f4a88c9b05ee750b1f08325e5f5687d11ef78",
+    "submission/results/capacity_final.json": "6478577c6546ee0164d93fdc9272e905594fcde733746c46ccf3f526ea539d9f"
+  }
+}

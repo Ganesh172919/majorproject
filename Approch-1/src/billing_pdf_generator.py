@@ -149,7 +149,8 @@ def generate_billing_pdf(claim: Dict[str, Any], output_dir: Path) -> str:
     """
     output_dir.mkdir(parents=True, exist_ok=True)
     ref = claim.get("claim_reference", "CLM-UNKNOWN")
-    pdf_path = output_dir / f"BILL_{ref}.pdf"
+    from .atomic_output import write_bytes, filename_token
+    pdf_path = output_dir / f"BILL_{filename_token(ref)}.pdf"
 
     spec = claim.get("ProviderSpecialty", "General Practice")
     base_provider = HOSPITAL_PROVIDERS.get(spec, HOSPITAL_PROVIDERS["General Practice"])
@@ -331,5 +332,5 @@ def generate_billing_pdf(claim: Dict[str, Any], output_dir: Path) -> str:
     )
     pdf.multi_cell(166, 3.8, fraud_note)
 
-    pdf.output(str(pdf_path))
+    write_bytes(pdf_path,bytes(pdf.output()))
     return str(pdf_path)

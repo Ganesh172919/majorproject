@@ -12,9 +12,13 @@
   let samples = [];
   let lastClaim = null;
   let documentFacts = null;
+  let assessedDocumentFacts = null;
+  let claimRevision = 0;
+  let documentBusy = false;
   let busy = false;
   let currentCase = null;
   let researchLoaded = false;
+  let researchLoading = false;
 
   function el(tag, text, className) {
     const node = document.createElement(tag);
@@ -56,13 +60,41 @@
   function readClaim() {
     const claim = {};
     for (const field of FIELDS) {
-      const value = $(`intel-${field}`).value;
-      claim[field] = NUMERIC.has(field) ? Number(value) : value;
+      const input = $(`intel-${field}`);
+      const value = input.value.trim();
+      const label = input.closest('label').firstChild.textContent.trim();
+      if (!value) throw new Error(`${label} is required.`);
+      if (NUMERIC.has(field)) {
+        const number = Number(value);
+        if (!Number.isFinite(number) || number < 0 || number > (field === 'PatientAge' ? 120 : 1e9)) {
+          throw new Error(`${label} must be a finite number between 0 and ${field === 'PatientAge' ? 120 : '1,000,000,000'}.`);
+        }
+        if (field === 'PatientAge' && !Number.isInteger(number)) throw new Error('Member age must be a whole number.');
+        claim[field] = number;
+      } else claim[field] = value;
     }
-    claim.PatientAge = Math.round(claim.PatientAge);
     return claim;
   }
+  function clearAssessment() {
+    lastClaim = null;
+    assessedDocumentFacts = null;
+    $('intel-results').hidden = true;
+    $('intel-open-case').disabled = true;
+    status('intel-case-status', '');
+  }
+  function clearDocument(message = '') {
+    documentFacts = null;
+    $('intel-doc-result').hidden = true;
+    status('intel-doc-status', message);
+  }
+  function claimChanged() {
+    claimRevision += 1;
+    clearAssessment();
+    clearDocument('Claim changed. Analyse the attached document again before using its findings.');
+    status('intel-status', 'Claim changed. Assess it to update the result.');
+  }
   function fillClaim(data) {
+    claimChanged();
     for (const field of FIELDS) if (data[field] !== undefined) $(`intel-${field}`).value = data[field];
   }
   async function prepareIntel() {
@@ -101,15 +133,15 @@
     $('intel-route').dataset.route = route.route;
     $('intel-route-detail').textContent = `Priority ${route.priority} · first action within ${route.sla_hours} h`;
     $('intel-prob').textContent = num(data.probability, 4);
-    $('intel-prob-detail').textContent = `${data.model.calibration_served} scores · threshold ${num(data.threshold, 3)} · ${data.model_flag ? 'model refers' : 'model does not refer'}`;
+    $('intel-prob-detail').textContent = `${data.model.calibration_served} score · threshold ${num(data.threshold, 3)} · ${data.model_flag ? 'model refers' : 'model does not refer'} · no externally validated fraud probability`;
     const c = data.conformal;
     $('intel-conformal').textContent = c.available ? `{${c.labels.join(', ')}}` : 'Unavailable';
     $('intel-conformal-detail').textContent = c.available
-      ? `Target ${pct(c.coverage_target, 0)} coverage${c.ambiguous ? ' · both labels: human review' : ''}${c.filled_from_argmax ? ' · filled with most likely label' : ''}`
+      ? `Nominal target ${pct(c.coverage_target, 0)}${c.empty ? ' · empty set: manual review required' : c.ambiguous ? ' · both labels: human review' : ' · single label'} · no coverage guarantee`
         + (c.limitation ? ` · ${c.limitation}` : '')
-      : 'Run the research audit to fit conformal quantiles.';
+      : 'Empirical set unavailable: manual review required.';
     $('intel-cost').textContent = `${money(data.expected_loss)} vs ${money(data.investigation_cost)}`;
-    $('intel-cost-detail').textContent = data.bayes_review ? 'Expected loss ≥ review cost: reviewing is cheaper.' : 'Expected loss < review cost.';
+    $('intel-cost-detail').textContent = `Unvalidated score × amount proxy ${data.bayes_review ? '≥' : '<'} assumed review cost. This does not establish expected loss or savings.`;
     const limit = $('intel-limit');
     limit.textContent = data.model_limit ? `Model limit: ${data.model_limit}` : '';
     limit.hidden = !data.model_limit;
@@ -141,16 +173,24 @@
   async function runAssess(event) {
     event.preventDefault();
     if (busy) return;
+    clearAssessment();
+    if (documentBusy) { status('intel-status', 'Wait for document analysis to finish.', true); return; }
     busy = true;
     $('intel-run').disabled = true;
     status('intel-status', 'Scoring, explaining and retrieving policy evidence…');
     try {
-      lastClaim = readClaim();
-      const body = {claim: lastClaim, explanation_mode: $('intel-explanation').value};
-      if (documentFacts) body.document_facts = documentFacts;
+      const claim = readClaim();
+      const revision = claimRevision;
+      const facts = documentFacts ? {...documentFacts} : null;
+      const body = {claim, explanation_mode: $('intel-explanation').value};
+      if (facts) body.document_facts = facts;
       const data = await postJSON('/api/intel/assess', body);
+      if (revision !== claimRevision) { status('intel-status', 'Claim changed during assessment. Assess it again.'); return; }
       renderAssessment(data);
-      status('intel-status', `Assessed in ${data.telemetry.total_latency_ms} ms${documentFacts ? ' with document facts' : ''}.`);
+      lastClaim = claim;
+      assessedDocumentFacts = facts;
+      $('intel-open-case').disabled = false;
+      status('intel-status', `Assessed in ${data.telemetry.total_latency_ms} ms${facts ? ' with document facts' : ''}.`);
     } catch (error) {
       status('intel-status', error.message, true);
     } finally {
@@ -160,16 +200,26 @@
   }
 
   async function analyzeDocument() {
+    if (documentBusy || busy) return;
     const file = $('intel-file').files[0];
     if (!file) { status('intel-doc-status', 'Choose a PDF, PNG or JPEG file first.', true); return; }
     if (file.size > 10 * 1024 * 1024) { status('intel-doc-status', 'The file must be at most 10 MB.', true); return; }
-    const form = new FormData();
-    form.append('file', file);
-    form.append('claim_json', JSON.stringify(readClaim()));
-    form.append('allow_cloud_vlm', $('intel-cloud').checked ? 'true' : 'false');
-    status('intel-doc-status', 'Analysing document…');
+    clearAssessment();
+    clearDocument();
+    documentBusy = true;
+    $('intel-analyze-doc').disabled = true;
     try {
+      const revision = claimRevision;
+      const form = new FormData();
+      form.append('file', file);
+      form.append('claim_json', JSON.stringify(readClaim()));
+      form.append('allow_cloud_vlm', $('intel-cloud').checked ? 'true' : 'false');
+      status('intel-doc-status', 'Analysing document…');
       const data = await api('/api/documents/analyze', {method: 'POST', body: form});
+      if (revision !== claimRevision || file !== $('intel-file').files[0]) {
+        clearDocument('Claim or document changed during analysis. Analyse it again.');
+        return;
+      }
       documentFacts = Object.fromEntries(Object.entries(data.facts).filter(([key]) =>
         ['doc_amount_difference_ratio', 'doc_duplicate', 'doc_line_items_mismatch', 'doc_tamper_signal_count'].includes(key)));
       $('intel-doc-verdict').textContent = readable(data.verdict);
@@ -188,16 +238,20 @@
       status('intel-doc-status', 'Document facts will be included in the next assessment.');
     } catch (error) {
       status('intel-doc-status', error.message, true);
+    } finally {
+      documentBusy = false;
+      $('intel-analyze-doc').disabled = false;
     }
   }
 
   async function openCaseFromAssessment(event) {
     event.preventDefault();
     if (!lastClaim) return;
+    $('intel-open-case').disabled = true;
     status('intel-case-status', 'Opening case…');
     try {
       const body = {claim: lastClaim};
-      if (documentFacts) body.document_facts = documentFacts;
+      if (assessedDocumentFacts) body.document_facts = assessedDocumentFacts;
       const assignee = $('intel-assignee').value.trim();
       const note = $('intel-note').value.trim();
       if (assignee) body.assignee = assignee;
@@ -207,6 +261,8 @@
       if (!$('ws-panel-cases').classList.contains('hidden')) loadCases();
     } catch (error) {
       status('intel-case-status', error.message, true);
+    } finally {
+      $('intel-open-case').disabled = !lastClaim;
     }
   }
 
@@ -254,7 +310,7 @@
       $('case-meta').textContent = `Created by ${c.created_by} · assignee ${c.assignee || 'none'} · due ${c.sla_due_at}${c.sla_breached ? ' (breached)' : ''}`;
       const a = c.assessment || {};
       const items = [
-        `Probability ${num(a.probability, 4)} (threshold ${num(a.threshold, 3)}); expected loss ${money(a.expected_loss)} vs review cost ${money(a.investigation_cost)}`,
+        `Model score ${num(a.probability, 4)} (threshold ${num(a.threshold, 3)}); unvalidated score-weighted amount ${money(a.expected_loss)} vs assumed review cost ${money(a.investigation_cost)}`,
         `Conformal set {${(a.conformal?.labels || []).join(', ')}}`,
         `Reason codes: ${(c.reason_codes || []).join(', ') || 'none'}`,
         ...(a.rules || []).map(r => `${r.id} ${r.severity}: ${r.detail} [${r.policy_refs.join(', ')}]`),
@@ -293,8 +349,8 @@
 
   // ------------------------------------------------------------------ Research and governance
   async function loadResearch() {
-    if (researchLoaded) return;
-    researchLoaded = true;
+    if (researchLoaded || researchLoading) return;
+    researchLoading = true;
     status('research-status', 'Loading audit evidence…');
     try {
       const audit = await api('/api/research/audit');
@@ -316,24 +372,27 @@
       }));
       const conformalRows = [];
       const addLevels = (label, levels) => (levels || []).forEach(l => conformalRows.push(row(label, l.alpha, pct(l.coverage_fraud), pct(l.coverage_legitimate), pct(l.ambiguous_rate))));
-      addLevels('Intake XGBoost (served)', audit.holdout.conformal.levels);
-      addLevels('No-amount XGBoost', audit.holdout.conformal.weak_signal_no_amount?.levels);
+      addLevels('Intake XGBoost (historical filled sets)', audit.holdout.conformal.levels);
+      addLevels('No-amount XGBoost (historical filled sets)', audit.holdout.conformal.weak_signal_no_amount?.levels);
       $('research-conformal').replaceChildren(...conformalRows);
       $('research-fairness').replaceChildren(...Object.entries(audit.holdout.fairness).map(([k, f]) => row(k, num(f.demographic_parity_difference),
         num(f.equal_opportunity_difference), num(f.equalized_odds_difference))));
       status('research-status', `Audit generated ${audit.generated_utc} by ${audit.script}.`);
+      researchLoaded = true;
     } catch (error) {
       status('research-status', error.message, true);
+    } finally {
+      researchLoading = false;
     }
     api('/api/rules/backtest').then(bt => {
       $('research-rules-note').textContent = bt.note;
       $('research-rules').replaceChildren(...bt.test_split.rules.map(r => row(`${r.id} ${readable(r.code.replace(/^RULE_/, ''))}`, r.severity, r.hits,
         r.precision == null ? 'n/a' : pct(r.precision), r.recall == null ? 'n/a' : pct(r.recall), r.lift == null ? 'n/a' : num(r.lift, 2))));
-    }).catch(error => status('research-rules-note', error.message, true));
+    }).catch(error => { researchLoaded = false; status('research-rules-note', error.message, true); });
     api('/api/governance/registry').then(reg => {
       $('research-registry').replaceChildren(...reg.models.map(m => row(m.family, m.model, m.feature_count,
         m.present ? `${m.sha256.slice(0, 12)}…` : 'missing', m.evaluation ? num(m.evaluation.test_f1) : '')));
-    }).catch(() => {});
+    }).catch(error => { researchLoaded = false; status('research-status', error.message, true); });
     loadDrift();
   }
   async function loadDrift() {
@@ -371,12 +430,13 @@
     if (name === 'research') loadResearch();
   };
   $('intel-form').addEventListener('submit', runAssess);
+  FIELDS.forEach(field => $(`intel-${field}`).addEventListener('input', claimChanged));
   $('intel-scenario').addEventListener('change', () => {
     const sample = samples.find(s => s.id === $('intel-scenario').value);
     if (sample) fillClaim(sample.data);
   });
   $('intel-analyze-doc').addEventListener('click', analyzeDocument);
-  $('intel-file').addEventListener('change', () => { documentFacts = null; status('intel-doc-status', ''); $('intel-doc-result').hidden = true; });
+  $('intel-file').addEventListener('change', () => { claimRevision += 1; clearAssessment(); clearDocument(); });
   $('intel-case-form').addEventListener('submit', openCaseFromAssessment);
   $('cases-filter').addEventListener('change', loadCases);
   $('case-transition-form').addEventListener('submit', event => caseAction(event, 'transition', () => ({

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Research privacy notice</title>
+<style>body{font:16px/1.7 system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:1rem;color:#17283e}h2{font-size:1.2rem;margin-top:2rem}.notice{padding:1rem;background:#eef4fb}a{color:#1955ac}</style></head><body>
+<h1>Research demo privacy notice</h1><p class="notice">Draft pending faculty review. Use synthetic information only. Do not enter real patient information.</p>
+<p>Version: {{ version }}. English (India).</p>
+<h2>Information and purposes</h2><ul>
+<li>Account name, username, email and role support sign-in and record ownership. Passwords are hashed; sessions are stored as token digests.</li>
+<li>Synthetic claim inputs, optional administrative context, saved evaluations and signed-in chat messages/answers support research demonstrations and history.</li>
+<li>Documents are processed locally. Fingerprints and comparison results may be retained; raw document images are blocked from cloud processing.</li>
+<li>Security and request metadata protect the service. New security events contain no claim bodies or message text.</li></ul>
+<h2>Optional cloud processing</h2><p>Cloud use is off unless you grant optional consent. Without it, decisions and explanations use labelled local processing. Configured providers may process de-identified evidence summaries outside India. Names, identifiers, PIN and state are excluded. De-identification does not establish anonymity. You can withdraw optional consent from your account controls; withdrawal cannot recall a request already sent.</p>
+<h2>Storage and retention</h2><p>Active records stay on the operator's computer, intended to be this PC in India. The operator must verify its location and access controls. Saved chats, evaluations, user-entered claims and inactive non-demo accounts expire after {{ retention_days }} days. Cleanup runs at startup and daily. Minimal security events are retained for {{ security_log_days }} days. Synthetic benchmark rows are preserved.</p>
+<h2>Account controls</h2><p>The dashboard profile provides optional-consent controls, data download, name/email correction and account erasure after password confirmation. Erasure removes active owned records and sessions and returns a random receipt without a personal identifier. Local backups, historical files, unassigned legacy audit evidence and any provider-held records need the operator's retention and erasure process; automatic erasure of those copies is not claimed. Stored-record exports identify dataset units and the INR mapping factor.</p>
+<p>Accounts are for adult reviewers using synthetic data. Real children's data and verifiable parental consent are outside this demo's scope.</p>
+<h2>Grievance contact and review</h2><p>{% if grievance_contact_email %}<a href="mailto:{{ grievance_contact_email }}">{{ grievance_contact_email }}</a>{% else %}Contact not configured. The owner must supply it and approve the notice before use beyond synthetic demonstrations.{% endif %}</p>
+<p>These engineering controls do not establish DPDP compliance or clinical validity.</p><p><a href="/">Return to the research portal</a></p>
+</body></html>

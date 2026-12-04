@@ -25,6 +25,20 @@ mini-project/
 
 ## 2. Exact Commands to Build, Test, and Run
 
+### Production platform (localhost by default)
+
+```powershell
+.\submission\START_PLATFORM.ps1
+# Explicit opt-ins: -Demo enables seeded local demo accounts; -Lan exposes only
+# the gateway to the private LAN. -SkipBuild requires existing compiled output.
+```
+
+This new launcher starts the gateway (serving the compiled SPA), ML, portal and
+agentic services. `START_DEMO.ps1` below actually starts only the Approach-1
+portal on :8001; its `-IncludeLegacyStack` option prints additional commands.
+The older full-stack comment is retained as historical guidance, not a claim
+about that script's current behavior.
+
 ### Run Full Stack Local Demo
 ```powershell
 # Unified student launcher (binds :5173, :3000, :8000, :8001)

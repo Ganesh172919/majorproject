@@ -1,0 +1,9 @@
+{
+  "recorded_utc": "2026-12-02T10:26:44.249772+00:00",
+  "status": "passed",
+  "research_sha256": "b11e284a519794b05044d1ae08bbefa69b6a4cb8879f2012f95838d9ea66d39a",
+  "metric_values_recomputed": 36,
+  "paired_models": 6,
+  "synthetic_cohort_rates_recomputed": 1,
+  "scope": "Saved scores, private labels and agreement replay. No external validation or production artifact modification."
+}

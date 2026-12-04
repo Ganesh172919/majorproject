@@ -1,0 +1,27 @@
+{
+  "fixture_scope": "Shape observed from a local fabricated request; all primitive values replaced; not benchmark evidence.",
+  "route": "/api/benchmark/bills/BENCH-1001/verify",
+  "response": {
+    "verified": false,
+    "document_path": "FIXTURE",
+    "integrity_score": 0.25,
+    "risk_flag": "FIXTURE",
+    "discrepancies_count": 0.25,
+    "discrepancies": [],
+    "extracted_fields": {
+      "claim_ref": "FIXTURE",
+      "service_date": "FIXTURE",
+      "claim_type": "FIXTURE",
+      "cluster_id": 0.25,
+      "patient_age": 0.25,
+      "patient_gender": "FIXTURE",
+      "marital_status": "FIXTURE",
+      "employment_status": "FIXTURE",
+      "annual_income": 50000.25,
+      "submission_method": "FIXTURE",
+      "specialty": "FIXTURE",
+      "total_billed": 100.25,
+      "physician_npi": "FIXTURE"
+    }
+  }
+}

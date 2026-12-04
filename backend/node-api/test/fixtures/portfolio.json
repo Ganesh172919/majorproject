@@ -1,0 +1,38 @@
+{
+  "fixture_scope": "Shape observed from a local fabricated request; all primitive values replaced; not benchmark evidence.",
+  "route": "/api/batch/sample-portfolio",
+  "response": [
+    {
+      "claim_id": 0.25,
+      "claim_reference": "FIXTURE",
+      "PatientAge": 0.25,
+      "PatientGender": "FIXTURE",
+      "PatientIncome": 50000.25,
+      "PatientMaritalStatus": "FIXTURE",
+      "PatientEmploymentStatus": "FIXTURE",
+      "ProviderSpecialty": "FIXTURE",
+      "ClaimType": "FIXTURE",
+      "ClaimSubmissionMethod": "FIXTURE",
+      "ClaimAmount": 100.25,
+      "ClaimDate": "FIXTURE",
+      "Cluster": 0.25,
+      "ground_truth": "FIXTURE"
+    },
+    {
+      "claim_id": 0.25,
+      "claim_reference": "FIXTURE",
+      "PatientAge": 0.25,
+      "PatientGender": "FIXTURE",
+      "PatientIncome": 50000.25,
+      "PatientMaritalStatus": "FIXTURE",
+      "PatientEmploymentStatus": "FIXTURE",
+      "ProviderSpecialty": "FIXTURE",
+      "ClaimType": "FIXTURE",
+      "ClaimSubmissionMethod": "FIXTURE",
+      "ClaimAmount": 100.25,
+      "ClaimDate": "FIXTURE",
+      "Cluster": 0.25,
+      "ground_truth": "FIXTURE"
+    }
+  ]
+}

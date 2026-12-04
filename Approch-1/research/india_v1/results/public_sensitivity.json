@@ -1,0 +1,652 @@
+{
+  "recorded_utc": "2026-12-02T15:32:47.708800+00:00",
+  "status": "completed_with_data_limits",
+  "approval": "User explicitly requested fetching public data on 2 December 2026; no Python-generated real-data substitute.",
+  "public_snapshot_sha256": "157519343737321ceecbae5ba85f2bd970927b0e85592bb758caa90dfeaaec44",
+  "code_sha256": "d5a00d13678f4edc57aa245ec4d3f45f299481343c0f1aec0c867485d37e01cc",
+  "ppp_reference": {
+    "year": 2024,
+    "value": 20.4522424138694,
+    "source_last_updated": "2026-11-11",
+    "unit": "INR per international dollar"
+  },
+  "public_data_suitability": {
+    "published_observations": 23,
+    "sources": 4,
+    "individual_claim_records": 0,
+    "independent_fraud_labels": 0,
+    "claim_model_scores_computed_on_public_aggregates": false,
+    "reason": "National aggregates lack complete individual claim inputs and verified fraud outcomes. No patient fields or fraud labels were invented.",
+    "rq2_status": "Public context and source suitability audited; individual-claim score distributions and external accuracy are not identifiable from these data."
+  },
+  "synthetic_cohort_sensitivity": {
+    "status": "completed",
+    "rates": {
+      "83.0": {
+        "fleiss_kappa": 0.7882263191354102,
+        "mean_pairwise_agreement": 0.8948484848484849,
+        "pairwise_agreement": [
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            0.98,
+            1.0,
+            0.98,
+            0.96,
+            0.98,
+            0.96,
+            0.98,
+            0.96,
+            0.98,
+            0.98,
+            0.48,
+            0.94
+          ],
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            0.98,
+            0.96,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            0.96,
+            0.98,
+            0.98,
+            0.48,
+            0.98
+          ],
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            0.98,
+            0.96,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            0.96,
+            0.98,
+            0.98,
+            0.48,
+            0.98
+          ],
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            0.98,
+            0.96,
+            0.98,
+            0.96,
+            0.98,
+            0.96,
+            0.98,
+            1.0,
+            0.98,
+            0.98,
+            0.48,
+            0.94
+          ],
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            0.46,
+            0.48,
+            0.46,
+            0.48,
+            0.46,
+            0.48,
+            0.46,
+            0.48,
+            0.46,
+            0.46,
+            1.0,
+            0.46
+          ],
+          [
+            0.96,
+            0.94,
+            0.96,
+            0.98,
+            0.96,
+            0.98,
+            0.96,
+            0.94,
+            0.96,
+            0.96,
+            0.46,
+            1.0
+          ]
+        ],
+        "models": [
+          "LogisticRegression",
+          "RandomForest",
+          "XGBoost",
+          "SVM",
+          "GradientBoosting",
+          "DenseMLP",
+          "MLP",
+          "ResidualMLP",
+          "CNN1D",
+          "TabTransformer",
+          "Autoencoder",
+          "Approach3-RuleAgentChain"
+        ],
+        "cases": 50,
+        "flag_rate": {
+          "LogisticRegression": 0.5,
+          "RandomForest": 0.48,
+          "XGBoost": 0.5,
+          "SVM": 0.48,
+          "GradientBoosting": 0.5,
+          "DenseMLP": 0.48,
+          "MLP": 0.5,
+          "ResidualMLP": 0.48,
+          "CNN1D": 0.5,
+          "TabTransformer": 0.5,
+          "Autoencoder": 0.08,
+          "Approach3-RuleAgentChain": 0.5
+        },
+        "score_quantiles": {
+          "LogisticRegression": [
+            3.0960733581783234e-15,
+            1.3826911419760886e-06,
+            0.5127745317122807,
+            0.9816750840589519,
+            0.9998810738514037
+          ],
+          "RandomForest": [
+            0.0,
+            0.010409617003367004,
+            0.21860186603293083,
+            0.9760378932296455,
+            0.9917258771323816
+          ],
+          "XGBoost": [
+            1.824769969971385e-05,
+            7.158550397434738e-05,
+            0.3592672214144841,
+            0.9997363090515137,
+            0.9999198913574219
+          ],
+          "SVM": [
+            1.0000000994736041e-07,
+            2.8718874156231403e-06,
+            0.04633075220325011,
+            0.9495363641213911,
+            0.9999908139023135
+          ],
+          "GradientBoosting": [
+            3.245762745716989e-05,
+            4.1276857208481466e-05,
+            0.5000174821827589,
+            0.9999688602768688,
+            0.9999688602768688
+          ],
+          "DenseMLP": [
+            3.11022872875013e-16,
+            3.215606618769622e-09,
+            0.24935189141373748,
+            0.9658902562187451,
+            0.9871586507308394
+          ],
+          "MLP": [
+            4.999780530725011e-15,
+            4.2414416867586624e-08,
+            0.3323724060319364,
+            0.9970539808273315,
+            0.9999179840087891
+          ],
+          "ResidualMLP": [
+            1.0641187865580201e-34,
+            5.649227540323398e-17,
+            0.053171833998931106,
+            0.9999955594539642,
+            1.0
+          ],
+          "CNN1D": [
+            4.2371607694117065e-15,
+            2.0128817013187472e-07,
+            0.39904861617833376,
+            0.9952343553304672,
+            0.9997245669364929
+          ],
+          "TabTransformer": [
+            1.8714774521755295e-11,
+            4.3209465516724777e-07,
+            0.40145532228052616,
+            0.9995297938585281,
+            0.9999295473098755
+          ],
+          "Autoencoder": [
+            0.08148710797859342,
+            0.21896243216431224,
+            0.31899881834867533,
+            0.37602779889648397,
+            0.5752536148850145
+          ],
+          "Approach3-RuleAgentChain": [
+            0.05,
+            0.05,
+            0.54,
+            0.75,
+            0.96
+          ]
+        },
+        "rule_trigger_counts": {
+          "INCOME_RATIO_ELEVATED": 7,
+          "SPECIALTY_AGE_MISMATCH": 9,
+          "HIGH_VALUE_LOW_INCOME": 25,
+          "MANUAL_PAPER_HIGH_VALUE": 13,
+          "INCOME_RATIO_EXTREME": 22,
+          "ROUTINE_BILLING_SPIKE": 11
+        },
+        "out_of_training_range": {
+          "claim_amount": {
+            "count": 0,
+            "total": 50
+          },
+          "patient_income": {
+            "count": 0,
+            "total": 50
+          }
+        }
+      },
+      "20.4522424138694": {
+        "fleiss_kappa": 0.16006708898094305,
+        "mean_pairwise_agreement": 0.6145454545454545,
+        "pairwise_agreement": [
+          [
+            1.0,
+            0.34,
+            0.34,
+            0.34,
+            0.34,
+            0.92,
+            0.92,
+            0.9,
+            0.78,
+            0.54,
+            0.72,
+            0.58
+          ],
+          [
+            0.34,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.42,
+            0.42,
+            0.44,
+            0.56,
+            0.76,
+            0.06,
+            0.72
+          ],
+          [
+            0.34,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.42,
+            0.42,
+            0.44,
+            0.56,
+            0.76,
+            0.06,
+            0.72
+          ],
+          [
+            0.34,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.42,
+            0.42,
+            0.44,
+            0.56,
+            0.76,
+            0.06,
+            0.72
+          ],
+          [
+            0.34,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.42,
+            0.42,
+            0.44,
+            0.56,
+            0.76,
+            0.06,
+            0.72
+          ],
+          [
+            0.92,
+            0.42,
+            0.42,
+            0.42,
+            0.42,
+            1.0,
+            1.0,
+            0.98,
+            0.86,
+            0.62,
+            0.64,
+            0.66
+          ],
+          [
+            0.92,
+            0.42,
+            0.42,
+            0.42,
+            0.42,
+            1.0,
+            1.0,
+            0.98,
+            0.86,
+            0.62,
+            0.64,
+            0.66
+          ],
+          [
+            0.9,
+            0.44,
+            0.44,
+            0.44,
+            0.44,
+            0.98,
+            0.98,
+            1.0,
+            0.88,
+            0.64,
+            0.62,
+            0.64
+          ],
+          [
+            0.78,
+            0.56,
+            0.56,
+            0.56,
+            0.56,
+            0.86,
+            0.86,
+            0.88,
+            1.0,
+            0.6,
+            0.5,
+            0.68
+          ],
+          [
+            0.54,
+            0.76,
+            0.76,
+            0.76,
+            0.76,
+            0.62,
+            0.62,
+            0.64,
+            0.6,
+            1.0,
+            0.26,
+            0.68
+          ],
+          [
+            0.72,
+            0.06,
+            0.06,
+            0.06,
+            0.06,
+            0.64,
+            0.64,
+            0.62,
+            0.5,
+            0.26,
+            1.0,
+            0.3
+          ],
+          [
+            0.58,
+            0.72,
+            0.72,
+            0.72,
+            0.72,
+            0.66,
+            0.66,
+            0.64,
+            0.68,
+            0.68,
+            0.3,
+            1.0
+          ]
+        ],
+        "models": [
+          "LogisticRegression",
+          "RandomForest",
+          "XGBoost",
+          "SVM",
+          "GradientBoosting",
+          "DenseMLP",
+          "MLP",
+          "ResidualMLP",
+          "CNN1D",
+          "TabTransformer",
+          "Autoencoder",
+          "Approach3-RuleAgentChain"
+        ],
+        "cases": 50,
+        "flag_rate": {
+          "LogisticRegression": 0.66,
+          "RandomForest": 0.0,
+          "XGBoost": 0.0,
+          "SVM": 0.0,
+          "GradientBoosting": 0.0,
+          "DenseMLP": 0.58,
+          "MLP": 0.58,
+          "ResidualMLP": 0.56,
+          "CNN1D": 0.44,
+          "TabTransformer": 0.24,
+          "Autoencoder": 0.94,
+          "Approach3-RuleAgentChain": 0.28
+        },
+        "score_quantiles": {
+          "LogisticRegression": [
+            2.109955534524035e-41,
+            7.387451417448695e-08,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "RandomForest": [
+            0.0,
+            0.0463995099987692,
+            0.20304683251321956,
+            0.24634712906678402,
+            0.3039147193905257
+          ],
+          "XGBoost": [
+            2.3951450202730484e-05,
+            0.002522624912671745,
+            0.005101188784465194,
+            0.008431707741692662,
+            0.015941616147756577
+          ],
+          "SVM": [
+            1.0000000994736041e-07,
+            0.00010049765783315601,
+            0.00010165833740879624,
+            0.00010183335529773246,
+            0.017798816390574113
+          ],
+          "GradientBoosting": [
+            3.245762745716989e-05,
+            6.946473764766562e-05,
+            6.946473764766562e-05,
+            6.946473764766562e-05,
+            6.946473764766562e-05
+          ],
+          "DenseMLP": [
+            4.71278928865546e-47,
+            1.3058984719380875e-15,
+            0.9999077158530278,
+            0.9999886428049108,
+            0.9999984932619174
+          ],
+          "MLP": [
+            1.2719495076276183e-38,
+            2.2603867020319635e-13,
+            0.9999992847442627,
+            1.0,
+            1.0
+          ],
+          "ResidualMLP": [
+            0.0,
+            3.5574361033113465e-35,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "CNN1D": [
+            0.0,
+            1.6719178752132766e-33,
+            0.0019217073422623798,
+            0.9999998509883881,
+            1.0
+          ],
+          "TabTransformer": [
+            1.5351697690846322e-10,
+            0.0025419340236112475,
+            0.08530037105083466,
+            0.4427589848637581,
+            0.9950374960899353
+          ],
+          "Autoencoder": [
+            0.36984138238996567,
+            0.9999717498262023,
+            0.9999999999999976,
+            1.0,
+            1.0
+          ],
+          "Approach3-RuleAgentChain": [
+            0.05,
+            0.19,
+            0.33,
+            0.61,
+            0.89
+          ]
+        },
+        "rule_trigger_counts": {
+          "MANUAL_PAPER_HIGH_VALUE": 21,
+          "INCOME_RATIO_ELEVATED": 7,
+          "SPECIALTY_AGE_MISMATCH": 9,
+          "INCOME_RATIO_EXTREME": 22,
+          "ROUTINE_BILLING_SPIKE": 15
+        },
+        "out_of_training_range": {
+          "claim_amount": {
+            "count": 46,
+            "total": 50
+          },
+          "patient_income": {
+            "count": 31,
+            "total": 50
+          }
+        }
+      }
+    },
+    "source": "50 pre-existing synthetic India benchmark cases; no accuracy/real-population inference",
+    "interpretation": "Stored dataset-unit amounts mapped to synthetic INR at 83, then divided by the sensitivity factor. This is not a validated FX/PPP mapping."
+  },
+  "training_runs": 0,
+  "new_patient_records_generated": 0,
+  "production_models_modified": false,
+  "limitations": [
+    "The cohort consists of 50 pre-existing synthetic cases, not real patient observations.",
+    "GDP PPP is not a validated medical-claim exchange rate. The source workbook currency remains unknown.",
+    "83 remains the served demo mapping. Agreement and flag-rate changes do not measure fraud accuracy.",
+    "Public repudiation or settlement outcomes are never treated as fraud labels or model features.",
+    "No real-world fraud precision, recall, F1, calibration or state-of-the-art superiority is established."
+  ]
+}

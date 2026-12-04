@@ -23,6 +23,14 @@ const replay=await read('workbook_replay_current');
 const modern=await read('modern_baseline');
 const research=await read('research_verification');
 const documents=await read('document_verification');
+const capacity=await read('capacity_final');
+const major=await read('major_agent_evaluation');
+const publication=await read('publication_study');
+const publicationCheck=await read('publication_study_verification');
+if(publicationCheck.status!=='passed'||publicationCheck.result_sha256!==createHash('sha256').update(await fs.readFile(path.join(root,'submission/results/publication_study.json'))).digest('hex'))throw Error('Verified publication study required.');
+if(major.status!=='passed'||major.cohort.cases!==675)throw Error('Major-agent study required.');
+const loginMisses=3-capacity.target_outcomes.login_repetitions_meeting_target;
+const india=JSON.parse(await fs.readFile(path.join(root,'Approch-1/research/india_v1/results/research.json'),'utf8'));
 if(modern.status!=='completed'||research.status!=='passed') throw Error('Verified experiments required.');
 const metrics=(await read('metrics')).filter(r=>r.split==='test'&&r.policy==='validation_f1');
 const model=n=>replay.metrics.find(r=>r.model===n);
@@ -30,7 +38,7 @@ const display=n=>({GradientBoosting:'HistGB',LogisticRegression:'Logistic Reg.',
 const f=v=>Number(v).toFixed(4);
 const ink='#122447',muted='#445977',teal='#009D8F';
 const slide=n=>deck.slides.items[n-1];
-const authoredNames=new Set(['Subtitle','Selection evidence','Interpretation','Recall interval','TabM protocol','Retained failure','Paired uncertainty scope']);
+const authoredNames=new Set(['Subtitle','Selection evidence','Interpretation','Recall interval','TabM protocol','Retained failure','Paired uncertainty scope','Integrity limits']);
 for(const r of inventory.slice(1))for(const e of r.elements)if(authoredNames.has(e.name))deck.delete(e.id);
 const element=(n,name)=>{const e=inventory[n-1].elements.find(e=>e.name===name);if(!e) throw Error(`${n}: ${name}`);return deck.resolve(e.id);};
 function text(n,name,value,size='14.5pt'){
@@ -63,12 +71,18 @@ function table(n,headers,rows,position,size='12pt'){
  return t;
 }
 async function figure(n,name,position){
- const blob=await fs.readFile(path.join(root,'Approch-1/paper/figures',name));
+ const folder=name==='system_architecture_slide.png'?'submission/figures':'Approch-1/paper/figures';
+ const blob=await fs.readFile(path.join(root,folder,name));
  slide(n).images.add({blob,contentType:'image/png',alt:'Verified checkpoint evidence: '+name,fit:'contain',position});
 }
 function notes(n,cues,sources=[]){slide(n).speakerNotes.text=makeSpeakerNotesParagraphs({cues,sources:[...sources,'submission/results/research_verification.json','submission/results/workbook_replay_current.json','submission/results/modern_baseline.json','submission/results/modern_verification.json']});}
 
-// Cover remains unchanged. Body edits correct unsupported and stale claims.
+// Preserve cover geometry and typography while correcting two legacy labels.
+element(1,'Rounded Rectangle 5').text.replace('4-Stage Agentic AI','Local tool workflow');
+element(1,'Rounded Rectangle 6').text.replace('Respan and Parallel','Local / optional cloud');
+for(const e of inventory[0].elements)if(e.kind==='shape'&&e.text&&/Mini Project/i.test(e.text))deck.resolve(e.id).text.replace(/Mini Project/gi,'Major Project');
+for(const e of inventory[0].elements)if(typeof e.text==='string'&&e.text.includes('A local research platform comparing classical ML, PyTorch, Agent K and structured decision support'))deck.resolve(e.id).text.replace('A local research platform comparing classical ML, PyTorch, Agent K and structured decision support','Major Project: verified evidence agents, explainable ML, PyTorch and structured decision support');
+// Body edits correct unsupported and stale claims.
 title(2,'Research Problem and Evidence Boundaries','A rare-label internal benchmark with explicit limits','CONTEXT');
 text(2,'TextBox 9','Research constraints\n\n• 270 of 4,500 claims carry fraud labels (6%). Always predicting legitimate gives 94% accuracy and zero fraud recall.\n\n• Exclude post-adjudication ClaimStatus, outcome labels and identifiers from model inputs.\n\n• Cluster provenance is unknown. Intake removes it; chronological testing keeps whole dates together.\n\n• A post-hoc depth-two amount/income rule matches all 4,500 labels. This in-sample shortcut limits research claims; it does not prove how labels were generated.');
 remove(2,'image');await figure(2,'verified_intake_pr.png',{left:679,top:190,width:536,height:385});
@@ -76,10 +90,11 @@ text(2,'TextBox 12','Intake PR curves from frozen checkpoint scores; test N = 67
 notes(2,['Do not infer financial savings or compliance certification from internal classification scores.','The historical test partitions have been reviewed previously.']);
 
 title(3,'Architecture and Service Boundaries','Independent ML, neural and agentic runtimes with a review workflow','ARCHITECTURE');
+remove(3,'image');await figure(3,'system_architecture_slide.png',{left:74,top:133,width:1134,height:274});
 text(3,'TextBox 9','29-feature historical contract; 28-feature intake excludes Cluster. No outcome fields or identifiers.','11pt');
 text(3,'TextBox 12','Approach 1: classical ML\n\nSix original estimators.\nLegacy XGBoost F1 0.9877 on 675 internal test rows.','13pt');
 text(3,'TextBox 15','Approach 2: neural ML\n\nFive original networks plus six new TabM checkpoints.\nSeparate training protocols.','13pt');
-text(3,'TextBox 18','Approach 3: Agent K\n\nBounded tool orchestration.\nInternal score F1 0.9756; routing is evaluated separately.','13pt');
+text(3,'TextBox 18','Approach 3: evidence agent\n\nBounded planner and real model tools.\nLegacy Agent K and rule chain retained separately.','13pt');
 text(3,'TextBox 21','Decision support\n\nTyped provider evidence and local rule fallback.\nHuman review remains required.','13pt');
 notes(3,['Preserve microservice boundaries. The modern experiment does not replace deployed RandomForest.']);
 
@@ -105,7 +120,7 @@ text(6,'TextBox 11','Shared intake ranking curves; distinct checkpoint family','
 notes(6,['AP is stepwise average precision, not trapezoidal PR area.','The supplementary 425 in-memory fits are separate from the original checkpoints.']);
 
 title(7,'Thresholds, Errors and Uncertainty','Perfect ranking can coexist with a missed fraud label','UNCERTAINTY');
-remove(7,'image');
+remove(7,'image');remove(7,'table');
 table(7,['Selected intake RF','Predicted legitimate','Predicted fraud'],[['Actual legitimate','635','0'],['Actual fraud','1','39']],{left:70,top:181,width:545,height:180},'13pt');
 addText(7,'Recall interval','Recall: 39 / 40 = 0.9750\nExact 95% interval: [0.8684, 0.9994]\n\nAP = 1.0000 at this score ranking.\nThe validation threshold still misses one positive.',{left:80,top:390,width:520,height:210},'18pt');
 await figure(7,'verified_intake_pr.png',{left:663,top:173,width:552,height:400});
@@ -134,12 +149,12 @@ await figure(10,'verified_regime_f1.png',{left:679,top:181,width:536,height:390}
 text(10,'TextBox 13','Reproduced results from 32 frozen checkpoints','11pt');
 notes(10,['All 128 metric rows reproduce.','Temporal test has 671 cases and 37 fraud labels, not the random split counts.']);
 
-title(11,'Agent K: Bounded Investigation Workflow','Tools provide evidence; generated prose is recorded separately','APPROACH 3');
-text(11,'TextBox 9','Stage 1: validate and profile\n\nSchema checks and amount-to-income ratios. Ratios are heuristic signals, not clinical fraud findings.','17pt');
-text(11,'TextBox 12','Stage 2: local rule evidence\n\nDeterministic amount and age-specialty checks. Rule flags support a human reviewer; no verified loss model.','17pt');
-text(11,'TextBox 15','Stage 3: models and retrieval\n\nReal ML/DL inference and nearest-neighbor context. Held-out evaluation restricts retrieval to training rows.','17pt');
-text(11,'TextBox 18','Stage 4: record a review route\n\nRoutine, manual or SIU referral. Persist tool outcomes, degraded paths and engine provenance.','17pt');
-notes(11,['A full-workbook retrieval demo is not a held-out evaluation.','Agent score F1 and referral-policy F1 measure different outputs.']);
+title(11,'Bounded Evidence Investigator','A separate authenticated planner with actual model tools','MAJOR EXTENSION');
+text(11,'TextBox 9','1: obtain model evidence\n\nStrict ten-field intake; authenticated portal request. Bind claim, checkpoint, preprocessor and audit hashes.','17pt');
+text(11,'TextBox 12','2: verify and reflect\n\nCheck scores, raw-margin TreeSHAP, empirical sets and local rule references. Select rechecks for uncertain or flagged cases.','17pt');
+text(11,'TextBox 15','3: recheck model sensitivity\n\nAt most three model-tool calls. Rescore displayed numerical candidates; retain failed optional rechecks as partial/manual.','17pt');
+text(11,'TextBox 18','4: publish review evidence\n\nStructured rationale references and canonical content digest. Browser verifies before display; all routes require human review.','17pt');
+notes(11,['Deterministic planner, not an LLM ReAct reproduction. Legacy Agent K and independent chain remain available.','Twelve-second elapsed admission budget and five-second socket-I/O timeout are not a hard real-time guarantee against hostile slow streaming.','Authentication revocation or lineage changes abort; unavailable critical evidence yields no score.'],['Approach-3-Agentic-AI/app/services/evidence_agent.py','docs/records/evaluations/2026-12-major-agent-study.md']);
 
 title(12,'TabM: Three Seeds and Predeclared Ensemble','Six checkpoints, train-only embeddings and validation-only thresholds','MODERN RESULTS');
 text(12,'TextBox 9','Measured modern comparison\n\n• Official TabM 0.0.3 and numerical embeddings 0.0.12.\n\n• Seeds 42, 43, 44 were declared before test evaluation.\n\n• Average sigmoid probabilities within each model, then mean the three seeds.\n\n• The ensemble threshold is selected on its validation probabilities.\n\n• Intake N=675; temporal N=671. No test-selected best seed.','17pt');
@@ -152,16 +167,18 @@ text(13,'TextBox 9','Decision Studio\n\n• Typed evidence aggregates model scor
 text(13,'TextBox 12','Review and audit\n\n• Keep model, provider, status and elapsed-time provenance.\n\n• Authenticated local history and dossier views support review.\n\n• User databases, credentials and row-level source derivatives stay outside the shareable archive.\n\n• A recommendation requires human assessment and does not adjudicate fraud.');
 notes(13,['No claim of current cloud availability or compliance certification.','Current API and browser tests use offline fallback.']);
 
-title(14,'Explainability and Review Workload','Attribution describes a score; referrals describe an operational policy','XAI AND REVIEW');
-text(14,'TextBox 9','Explanations and limits\n\nA baseline-deviation feature bar is not automatically SHAP. Correlation and one-hot encodings complicate independent perturbations.\n\nNo measured savings, automatic clinical clearance or legal action follows from these triage routes.','17pt');
+title(14,'Matched Policies and Evidence Integrity','Same model and claims reveal review workload and verifier blind spots','AGENT RESEARCH');
+text(14,'TextBox 9',`675 test cases, 40 source positives\n\nAll eight policies recover those labels.\n675 agent packets and 275 rechecks match the frozen model.\nNo external accuracy established.`,'16pt');
 remove(14,'table');remove(14,'image');
-table(14,['Combined handoff','Cases','Fraud labels'],[['Routine review','456','0'],['Manual review','183','4'],['SIU referral','36','36']],{left:53,top:405,width:576,height:252},'14pt');
-table(14,['Output','TP','FP','FN','F1'],['AgentK','DecisionRules'].map(n=>{const r=model(n),m=r.confusion_matrix;return[n==='DecisionRules'?'Local rules':n,String(m[1][1]),String(m[0][1]),String(m[1][0]),f(r.f1)];}).concat([['Combined referral','40','179','0','0.3089']]),{left:660,top:207,width:556,height:290},'12.5pt');
-text(14,'TextBox 13','219 / 675 cases referred; recall 1.0000, precision 0.1826','11pt');
-notes(14,['Combined handoff refers all40 source fraud labels and179 legitimate rows.','DecisionRules alone has145 false referrals. AgentK scalar score differs from its routing policy.']);
+const policyLabels=[['model_only','Model only'],['full','Full policy'],['without_cost_proxy','No cost proxy'],['without_rules','No rules'],['without_uncertainty','No uncertainty']];
+table(14,['Policy','Referred','Legit. FP','F1'],policyLabels.map(([key,label])=>{const r=publication.analysis.cohorts.test.policies[key];return[label,String(r.referrals),String(r.matrix[0][1]),f(r.f1)];}),{left:53,top:352,width:576,height:305},'12.5pt');
+table(14,['Fault family','Eligible','Full agent'],[['9 inconsistent','216','Reject 216'],['3 coherent','72','Accept 72'],['Timeout','17','Partial 17'],['Lineage change','17','Reject 17'],['False crossing','17','Partial 17']],{left:660,top:173,width:556,height:330},'12.5pt');
+addText(14,'Integrity limits','Balanced attribution, same-ID clause text and coherent score forgery pass every checker.\n\nOnly 17 cases execute optional rechecks.',{left:682,top:519,width:508,height:100},'14pt');
+text(14,'TextBox 13','Full policy: 256 / 675 referrals. All handoffs require review','10.5pt');
+notes(14,['Eight fixed policies use identical evidence on 675 validation and 675 reused test cases. The full policy adds 215 legitimate-labelled test referrals versus model-only without another positive label. Removing rules changes 157, removing uncertainty changes 41, and removing cost proxy changes zero. Overlapping effects are not additive.','Two thousand paired class-stratified bootstraps use seed 20261204 and condition on fixed labels/models. This retrospective protocol cannot undo prior test inspection. No deployment gate was changed.','Fifteen designed fault families reuse 24 balanced cases. Nine single-invariant families yield 216 rejects. Three coherent families yield 72 accepted corruptions under both checked approaches. All 48 clean controls per checker pass. Seventeen cases plan optional tools. Other checkers do not execute those tools and get no defence credit.','The earlier legacy combined referral F1 is 0.3089 under different inputs and routing. It is supporting context rather than a matched ablation.'],['submission/results/publication_study.json','submission/results/publication_study_verification.json','docs/records/plans/2026-12-publication-evaluation.md','submission/results/major_agent_evaluation.json']);
 
 title(15,'Modern Comparison and Paired Uncertainty','TabM does not improve the observed RandomForest F1','PAIRED COMPARISON');
-remove(15,'image');
+remove(15,'image');remove(15,'table');
 for(const e of inventory[14].elements)if(e.kind==='shape'&&e.name.startsWith('Rounded Rectangle'))deck.delete(e.id);
 table(15,['Regime','RF F1','TabM F1','Difference','95% interval'],modern.results.map(r=>{const a=r.seed_ensemble.test.f1,b=r.reference_random_forest.f1,ci=r.paired_ensemble_minus_reference.intervals.delta_f1;return[r.scenario,f(b),f(a),f(a-b),`[${f(ci[0])}, ${f(ci[1])}]`];}),{left:70,top:180,width:1140,height:200},'16pt');
 addText(15,'Paired uncertainty scope','1,000 paired stratified bootstrap replicates; seed 20261201\n\nConditional on observed classes, fixed trained models and validation thresholds.\nRetraining, future shifts and external-domain uncertainty are excluded.\n\nBrier / ECE: intake 0.00790 / 0.01213; temporal 0.00348 / 0.00587.\nThese are diagnostics, not certification of calibration.',{left:94,top:410,width:1090,height:217},'18pt');
@@ -169,9 +186,9 @@ text(15,'TextBox 9','A fixed CPU experiment does not establish state-of-the-art 
 text(15,'TextBox 12','TabPFN and external insurer cohorts remain unmeasured','11pt');
 notes(15,['The intake interval includes zero. The temporal interval ends at zero. Neither establishes superiority.','TabPFN is related work, not an executed baseline.'],['https://arxiv.org/abs/2410.24210','https://doi.org/10.1038/s41586-024-08328-6']);
 
-title(16,'Local Demo and Submission Paths','Use the data-free lab for portable review','LOCAL DEMO');
+title(16,'Local Launch and India Interface','English presentation with an explicit INR boundary','LOCAL DEMO');
 text(16,'TextBox 9',`Portable laboratory\n\npython submission/scripts/serve.py\nOpen http://127.0.0.1:8080\n\n• Saved models and fabricated example inputs.\n\n• Runs without the private workbook or account ledger.\n\n• Current paper: ${documents.pdf_pages} PDF pages; Word companion: ${documents.word_rendered_pages} pages.\n\n• Current project report and 18-slide defense are synchronized.`,'17pt');
-text(16,'TextBox 12','Larger local portal\n\n.\\submission\\START_DEMO.ps1\nPortal: http://127.0.0.1:8001\n\n-IncludeLegacyStack prints the React, gateway and ML service commands. It does not launch those services.\n\nAuthorized private inputs are required for data reproduction and some portal features.\n\nUse :8080 for portable, data-free review.','17pt');
+text(16,'TextBox 12',`Full local platform\n\n.\\submission\\START_PLATFORM.ps1\nOpen http://127.0.0.1:3000\n\n• Launcher supervises the services. Gateway serves the SPA and proxies requests.\n\n• English, INR and IST presentation. Source currency remains unverified.\n\n• Initial scripts: ${(capacity.browser.initial_js_gzip_bytes/1024).toFixed(1)} KiB gzip. Fonts: ${(capacity.browser.font_download_bytes/1024).toFixed(1)} KiB.\n\n• Privacy notice remains draft. Full portal research needs authorized private inputs.`,'17pt');
 notes(16,['Check port ownership before starting services. Do not stop unrelated applications.','submission/SUBMISSION_GUIDE.md gives environment and dependency commands.']);
 
 title(17,'Verification and Release Evidence','Current local checks; historical training runtime remains separately recorded','VERIFICATION');
@@ -180,18 +197,21 @@ table(17,['Check','Verified scope','Result'],[
  ['Shared checkpoint audit','32 checkpoints; 128 metric rows','PASS'],
  ['Modern TabM replay','6 checkpoints; 16 validation/test rows','PASS'],
  ['End-to-end suite','173 passed; zero failed or skipped','PASS'],
- ['Privacy and modern semantic tests','10 passed; no skips','PASS'],
  ['Nine-tab Chrome check','Zero console errors; six APIs HTTP 200','PASS'],
  ['Builds and documentation','Frontend + gateway; freshness + coverage','PASS'],
  ['Protected document integrity','All 148 task-start hashes preserved','PASS'],
+ ['Final capacity hold','100 users, 1000 fixture accounts, local mix','PASS under explicit test admission'],
+ ['50 simultaneous portal logins',`150 HTTP 200; ${loginMisses}/3 latency misses`,`${loginMisses?'MISS':'PASS'}: worst ${(capacity.login_burst.p95_ms/1000).toFixed(2)} s`],
+ ['AI / privacy controls','792 scores, 675 agent cases, 8 TLS','PASS / notice draft'],
+ ['Publication study','1,350 cases, 15 fault families, 9 unit tests','Reproduced / blind spots retained'],
  ['Portable release','No recognized secrets; clean extraction replay','PASS'],
-],{left:53,top:125,width:1174,height:533},'14pt');
-notes(17,['The scanner recognizes configured patterns and private paths; this is not a general security certification.','Current Python3.15 replay does not relabel historical Python3.12 training.'],['tests/e2e/test_results.json','submission/results/security_audit.json','submission/results/browser_submission_check.json','submission/results/portable_package_check.json']);
+],{left:53,top:125,width:1174,height:533},'12.5pt');
+notes(17,['The scanner recognizes configured patterns and private paths; this is not a general security certification.','Current Python3.15 replay does not relabel historical Python3.12 training.','The AI parity audit uses 24 existing balanced heldout cases and independently computed frozen-checkpoint scores. It tests software behavior, not clinical accuracy. Eighteen AI reliability tests reject corrupt model evidence with HTTP 503 and no score. The autoencoder UI distinguishes normalized score from raw reconstruction MSE and the fitted threshold. 24 mounted intake-intelligence cases match checkpoint/calibration and raw TreeSHAP arithmetic. 48 two-decimal grids match, including all 32 displayed crossings. Eight further uncertainty tests and eight operations-script tests pass. The retrospective 675-case diagnostic preserves 64 empty and 611 singleton sets, with 611 true-label inclusions (90.52%). Empty sets require manual review; reused validation supplies no coverage guarantee. Historical filled-set tables remain separate. Score-weighted amounts are unvalidated cost proxies. Grid minimality is not global continuous minimality or clinical validity.','Eight strict HTTPS checks used existing public CPython fixtures, client-local CA trust and a disposable ledger. TLS 1.3, Secure cookies, negative trust/hostname controls and erasure passed. No certificate generation, key copying or OS/browser trust changes; deployment certificates remain unverified.'],['tests/e2e/test_results.json','submission/results/ai_functionality_check.json','submission/results/claim_intelligence_check.json','submission/results/security_audit.json','submission/results/browser_submission_check.json','submission/results/portable_package_check.json','submission/results/tls_transport_check.json']);
 
 title(18,'Conclusions and Next Research Stage','Strong internal evidence with explicit limits on external claims','CONCLUSION');
 text(18,'TextBox 9','Measured conclusions\n\n• Selected intake RandomForest: TP39 FP0 FN1, F1 0.9873, AP 1.0000.\n\n• Official TabM ensemble: intake F1 0.9639; temporal F1 0.9863. No observed F1 improvement over RandomForest.\n\n• Autoencoder failure and review false positives remain visible.\n\n• A post-hoc two-field rule fits every workbook label. High internal scores can reflect this shortcut.','18pt');
-text(18,'TextBox 12','Research still required\n\n• Establish dataset origin, source permissions and label adjudication.\n\n• Evaluate an independent external cohort and an equal-budget benchmark.\n\n• Measure subgroup errors and explanation usefulness with uncertainty.\n\n• Validate clinical workflows, drift and operational security prospectively.\n\nQuestions and local demonstration','18pt');
-notes(18,['Do not claim state-of-the-art superiority, clinical approval, measured savings or external generalization.','New TabM checkpoints are additions; original checkpoints and immutable documentation remain intact.']);
+text(18,'TextBox 12',`India research and next validation\n\n• Six paired 83x scale fits: maximum score difference ${Math.max(...india.paired_training.rows.map(r=>r.maximum_probability_delta)).toExponential(2)}.\n\n• 23 official public observations; zero labelled individual claims. No generated patient records.\n\n• Same 50 synthetic cases: kappa 0.7882 at factor 83; 0.1601 at GDP PPP 20.452242.\n\n• PPP amount / income extrapolation: 46/50 and 31/50. This does not validate PPP or fraud accuracy.`,'17pt');
+notes(18,['Do not claim state-of-the-art superiority, clinical approval, measured savings or external generalization.','The paired India fits use one seed and a previously inspected test partition. They never replace the frozen services.','TabICLv2, TabPFN-3.5 and the 1 December 2026 TabPFN-4 announcement are unmeasured related work.',`All150 current logins succeed; ${loginMisses}/3 miss the proposed five-second p95. Earlier series each had two misses and remain visible. No causal explanation or production readiness is claimed. Privacy notice remains draft. Major-agent evidence verification is distinct from real-world fraud accuracy.`],['submission/results/major_agent_evaluation.json','submission/results/capacity_final.json']);
 
 // All authored text uses explicit whole or half point sizes. The source cover
 // remains unchanged and its typography is checked against the original.

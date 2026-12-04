@@ -4,16 +4,17 @@ from fastapi import APIRouter
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from typing import List, Dict, Any, Optional, Union
 from ..services.xai_service import explainer, log_audit
+from ..money import format_model_money
 
 router = APIRouter(prefix="/predict", tags=["predict"])
 
 
 class ClaimInput(BaseModel):
-    model_config = ConfigDict(extra="allow", populate_by_name=True)
+    model_config = ConfigDict(extra="allow", populate_by_name=True, allow_inf_nan=False)
 
-    claim_amount: float = Field(..., ge=0, description="Claim amount in USD")
+    claim_amount: float = Field(..., ge=0, description="Claim amount in frozen model units; the gateway accepts INR")
     patient_age: int = Field(..., ge=0, le=120, description="Patient age in years")
-    patient_income: float = Field(..., ge=0, description="Patient annual income in USD")
+    patient_income: float = Field(..., ge=0, description="Annual income in frozen model units; the gateway accepts INR")
     claim_type: str = Field(..., description="Type of medical claim")
     provider_specialty: str = Field(..., description="Healthcare provider specialty")
     cluster: Optional[int] = Field(default=None, description="Optional cohort cluster metadata")
@@ -64,8 +65,8 @@ class AgentResponse(BaseModel):
     audit_trail: List[Dict[str, Any]]
 
 
-def _evaluate_clinical_rules(input_data: ClaimInput) -> tuple[float, List[Dict[str, str]]]:
-    findings: List[Dict[str, str]] = []
+def _evaluate_clinical_rules(input_data: ClaimInput) -> tuple[float, List[Dict[str, Any]]]:
+    findings: List[Dict[str, Any]] = []
     income = max(float(input_data.patient_income), 1.0)
     amount = float(input_data.claim_amount)
     ratio_pct = (amount / income) * 100.0
@@ -85,19 +86,19 @@ def _evaluate_clinical_rules(input_data: ClaimInput) -> tuple[float, List[Dict[s
 
     if input_data.claim_type == "Routine" and amount >= 6500.0:
         high_hits += 1
-        findings.append({"rule": "ROUTINE_BILLING_SPIKE", "severity": "HIGH", "detail": f"Routine claim amount (${amount:,.2f}) exceeds $6,500 threshold."})
+        findings.append({"rule": "ROUTINE_BILLING_SPIKE", "severity": "HIGH", "params": {"amount_units": amount, "threshold_units": 6500}, "detail": f"Routine claim amount {format_model_money(amount)} meets or exceeds the {format_model_money(6500)} study threshold."})
 
     if input_data.claim_type == "Emergency" and amount < 200.0:
         med_hits += 1
-        findings.append({"rule": "EMERGENCY_UNDER_BILLING", "severity": "MEDIUM", "detail": f"Emergency claim amount (${amount:,.2f}) unusually below $200."})
+        findings.append({"rule": "EMERGENCY_UNDER_BILLING", "severity": "MEDIUM", "params": {"amount_units": amount, "threshold_units": 200}, "detail": f"Emergency claim amount {format_model_money(amount)} is below the {format_model_money(200)} study threshold."})
 
     if income <= 53000.0 and amount >= 6000.0:
         high_hits += 1
-        findings.append({"rule": "HIGH_VALUE_LOW_INCOME", "severity": "HIGH", "detail": "Claim >=$6,000 paired with annual income <=$53,000."})
+        findings.append({"rule": "HIGH_VALUE_LOW_INCOME", "severity": "HIGH", "params": {"amount_units": amount, "income_units": input_data.patient_income, "threshold_units": 6000, "income_threshold_units": 53000}, "detail": f"Claim at least {format_model_money(6000)} with annual income at most {format_model_money(53000)} triggers a study screening rule."})
 
     if input_data.submission_method == "Paper" and amount >= 8000.0:
         med_hits += 1
-        findings.append({"rule": "MANUAL_PAPER_HIGH_VALUE", "severity": "MEDIUM", "detail": "Manual Paper submission >=$8,000 lacks automated validation."})
+        findings.append({"rule": "MANUAL_PAPER_HIGH_VALUE", "severity": "MEDIUM", "params": {"amount_units": amount, "threshold_units": 8000}, "detail": f"Paper submission at least {format_model_money(8000)} requires source-document review under the study rule."})
 
     score = min(0.05 + high_hits * 0.28 + med_hits * 0.14, 0.96)
     return round(score, 4), findings

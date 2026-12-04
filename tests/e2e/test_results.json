@@ -1,6 +1,6 @@
 {
-  "timestamp_utc": "2026-12-01T11:50:36.382216+00:00",
-  "suite_duration_s": 89.373,
+  "timestamp_utc": "2026-12-05T03:43:53.209039+00:00",
+  "suite_duration_s": 228.654,
   "total_executed": 173,
   "total_passed": 173,
   "total_failed": 0,
@@ -15,7 +15,7 @@
       "passed": 75,
       "failed": 0,
       "skipped": 0,
-      "duration_s": 76.748
+      "duration_s": 215.273
     },
     "2": {
       "name": "Tier 2: Boundary & Corner Cases",
@@ -24,7 +24,7 @@
       "passed": 75,
       "failed": 0,
       "skipped": 0,
-      "duration_s": 6.386
+      "duration_s": 8.791
     },
     "3": {
       "name": "Tier 3: Cross-Feature Interactions",
@@ -33,7 +33,7 @@
       "passed": 15,
       "failed": 0,
       "skipped": 0,
-      "duration_s": 3.274
+      "duration_s": 2.567
     },
     "4": {
       "name": "Tier 4: Clinical Billing Scenarios",
@@ -42,7 +42,7 @@
       "passed": 8,
       "failed": 0,
       "skipped": 0,
-      "duration_s": 0.577
+      "duration_s": 0.762
     }
   },
   "tests": [
@@ -52,7 +52,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F01-01: Verify FILE_INVENTORY.md existence, size, and encoding.",
       "status": "PASS",
-      "duration_ms": 2.39,
+      "duration_ms": 0.94,
       "error": "",
       "reason": ""
     },
@@ -62,7 +62,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F01-02: Verify mandatory table columns in FILE_INVENTORY.md.",
       "status": "PASS",
-      "duration_ms": 0.64,
+      "duration_ms": 0.53,
       "error": "",
       "reason": ""
     },
@@ -72,7 +72,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F01-03: Verify all 10 required classification categories are represented.",
       "status": "PASS",
-      "duration_ms": 0.52,
+      "duration_ms": 0.5,
       "error": "",
       "reason": ""
     },
@@ -80,9 +80,9 @@
       "id": "tests.e2e.test_tier1_baseline.TestTier1Baseline.test_t1_f01_04_inventory_sha256_verification_sample",
       "method": "test_t1_f01_04_inventory_sha256_verification_sample",
       "class": "TestTier1Baseline",
-      "description": "TC-T1-F01-04: Cryptographic SHA-256 verification of 10 sampled files against FILE_INVENTORY.md.",
+      "description": "TC-T1-F01-04: Verify frozen inventory and explicit current-source addendum.",
       "status": "PASS",
-      "duration_ms": 10.52,
+      "duration_ms": 41.86,
       "error": "",
       "reason": ""
     },
@@ -92,7 +92,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F01-05: Verify student and infrastructure owner attributions.",
       "status": "PASS",
-      "duration_ms": 0.6,
+      "duration_ms": 0.68,
       "error": "",
       "reason": ""
     },
@@ -102,7 +102,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F02-01: Verify CONTINUOUS_ENGINEERING_LOG.md exists and is structured.",
       "status": "PASS",
-      "duration_ms": 1.09,
+      "duration_ms": 0.33,
       "error": "",
       "reason": ""
     },
@@ -112,7 +112,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F02-02: Ensure engineering log contains valid UTC timestamp headers.",
       "status": "PASS",
-      "duration_ms": 0.52,
+      "duration_ms": 0.48,
       "error": "",
       "reason": ""
     },
@@ -122,7 +122,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F02-03: Verify commit SHA or baseline snapshot reference in log.",
       "status": "PASS",
-      "duration_ms": 0.13,
+      "duration_ms": 0.16,
       "error": "",
       "reason": ""
     },
@@ -132,7 +132,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F02-04: Confirm log declares invariant anti-leakage and preservation rules.",
       "status": "PASS",
-      "duration_ms": 0.19,
+      "duration_ms": 0.25,
       "error": "",
       "reason": ""
     },
@@ -142,7 +142,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F02-05: Verify command execution trails and continuation sections.",
       "status": "PASS",
-      "duration_ms": 0.12,
+      "duration_ms": 0.15,
       "error": "",
       "reason": ""
     },
@@ -152,7 +152,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F03-01: Execute check-no-deletions.py and verify exit code 0.",
       "status": "PASS",
-      "duration_ms": 713.9,
+      "duration_ms": 99.67,
       "error": "",
       "reason": ""
     },
@@ -162,7 +162,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F03-02: Verify baseline manifest exists and tracks exactly 145 files.",
       "status": "PASS",
-      "duration_ms": 0.36,
+      "duration_ms": 0.59,
       "error": "",
       "reason": ""
     },
@@ -172,7 +172,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F03-03: Verify all 145 tracked files physically exist on disk.",
       "status": "PASS",
-      "duration_ms": 2.08,
+      "duration_ms": 3.08,
       "error": "",
       "reason": ""
     },
@@ -182,7 +182,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F03-04: Confirm guard reports 0 missing or deleted files.",
       "status": "PASS",
-      "duration_ms": 407.6,
+      "duration_ms": 89.95,
       "error": "",
       "reason": ""
     },
@@ -192,7 +192,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F03-05: Ensure check-no-deletions.py outputs structured count summaries.",
       "status": "PASS",
-      "duration_ms": 399.5,
+      "duration_ms": 76.65,
       "error": "",
       "reason": ""
     },
@@ -202,7 +202,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F04-01: Execute doc-freshness.py and assert exit code 0.",
       "status": "PASS",
-      "duration_ms": 464.54,
+      "duration_ms": 88.15,
       "error": "",
       "reason": ""
     },
@@ -212,7 +212,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F04-02: Verify mandatory Di\u00e1taxis front matter keys on production docs.",
       "status": "PASS",
-      "duration_ms": 0.28,
+      "duration_ms": 0.36,
       "error": "",
       "reason": ""
     },
@@ -222,7 +222,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F04-03: Verify quadrant classification adheres to Di\u00e1taxis schema.",
       "status": "PASS",
-      "duration_ms": 0.28,
+      "duration_ms": 0.3,
       "error": "",
       "reason": ""
     },
@@ -232,7 +232,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F04-04: Execute check-config-coverage.py and assert exit code 0.",
       "status": "PASS",
-      "duration_ms": 50884.03,
+      "duration_ms": 166262.49,
       "error": "",
       "reason": ""
     },
@@ -242,7 +242,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F04-05: Verify docs/reference/configuration.md contains variable table.",
       "status": "PASS",
-      "duration_ms": 4.58,
+      "duration_ms": 25.18,
       "error": "",
       "reason": ""
     },
@@ -252,7 +252,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F05-01: Verify preprocessor drops ClaimID, PatientID, ProviderID.",
       "status": "PASS",
-      "duration_ms": 2686.98,
+      "duration_ms": 6187.55,
       "error": "",
       "reason": ""
     },
@@ -262,7 +262,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F05-02: Verify Pydantic Claim schema rejects post-adjudication ClaimStatus.",
       "status": "PASS",
-      "duration_ms": 1478.54,
+      "duration_ms": 1213.36,
       "error": "",
       "reason": ""
     },
@@ -272,7 +272,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F05-03: Verify Pydantic Claim schema rejects ground-truth ClaimLegitimacy.",
       "status": "PASS",
-      "duration_ms": 0.15,
+      "duration_ms": 0.17,
       "error": "",
       "reason": ""
     },
@@ -282,7 +282,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F05-04: Verify high-cardinality codes are excluded from feature vectors.",
       "status": "PASS",
-      "duration_ms": 0.38,
+      "duration_ms": 0.04,
       "error": "",
       "reason": ""
     },
@@ -292,7 +292,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F05-05: Verify config defines LEAKY_COLUMNS explicitly containing ClaimStatus.",
       "status": "PASS",
-      "duration_ms": 0.03,
+      "duration_ms": 0.02,
       "error": "",
       "reason": ""
     },
@@ -302,7 +302,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F06-01: Verify preprocessed output tensor has exact shape (1, 29).",
       "status": "PASS",
-      "duration_ms": 31.35,
+      "duration_ms": 20.01,
       "error": "",
       "reason": ""
     },
@@ -312,7 +312,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F06-02: Verify continuous numeric features are normalized to z-scores.",
       "status": "PASS",
-      "duration_ms": 20.01,
+      "duration_ms": 21.21,
       "error": "",
       "reason": ""
     },
@@ -322,7 +322,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F06-03: Verify 22 one-hot indicators at indices 7..28 sum to exactly 6.0.",
       "status": "PASS",
-      "duration_ms": 17.87,
+      "duration_ms": 18.68,
       "error": "",
       "reason": ""
     },
@@ -332,7 +332,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F06-04: Verify ClaimDate decomposition into Year, Month, DayOfWeek.",
       "status": "PASS",
-      "duration_ms": 5.5,
+      "duration_ms": 5.69,
       "error": "",
       "reason": ""
     },
@@ -342,7 +342,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F06-05: Verify Cluster cohort is placed at feature index 25.",
       "status": "PASS",
-      "duration_ms": 0.04,
+      "duration_ms": 0.05,
       "error": "",
       "reason": ""
     },
@@ -352,7 +352,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F07-01: Verify intake ablation contract defines exactly 28 features.",
       "status": "PASS",
-      "duration_ms": 0.06,
+      "duration_ms": 0.09,
       "error": "",
       "reason": ""
     },
@@ -372,7 +372,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F07-03: Verify submission API rejects Cluster under intake scenario.",
       "status": "PASS",
-      "duration_ms": 340.18,
+      "duration_ms": 525.08,
       "error": "",
       "reason": ""
     },
@@ -382,7 +382,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F07-04: Verify submission predict returns feature_count == 28 for intake.",
       "status": "PASS",
-      "duration_ms": 1003.11,
+      "duration_ms": 3282.89,
       "error": "",
       "reason": ""
     },
@@ -392,7 +392,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F07-05: Verify 28-feature intake aligns with first 25 features of 29-feature baseline.",
       "status": "PASS",
-      "duration_ms": 0.05,
+      "duration_ms": 0.09,
       "error": "",
       "reason": ""
     },
@@ -402,7 +402,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F08-01: Verify PyTorch tensor operations execute on CPU without CUDA.",
       "status": "PASS",
-      "duration_ms": 26.77,
+      "duration_ms": 66.87,
       "error": "",
       "reason": ""
     },
@@ -412,7 +412,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F08-02: Verify torch thread limits can be bounded to 2 threads.",
       "status": "PASS",
-      "duration_ms": 0.19,
+      "duration_ms": 5.18,
       "error": "",
       "reason": ""
     },
@@ -422,7 +422,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F08-03: Verify OMP threads setting logic and bounded threading.",
       "status": "PASS",
-      "duration_ms": 0.03,
+      "duration_ms": 0.09,
       "error": "",
       "reason": ""
     },
@@ -432,7 +432,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F08-04: Verify PyTorch model checkpoint loads with map_location='cpu'.",
       "status": "PASS",
-      "duration_ms": 29.25,
+      "duration_ms": 97.18,
       "error": "",
       "reason": ""
     },
@@ -442,7 +442,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F08-05: Verify scikit-learn models execute CPU inference.",
       "status": "PASS",
-      "duration_ms": 158.88,
+      "duration_ms": 352.95,
       "error": "",
       "reason": ""
     },
@@ -452,7 +452,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F09-01: Verify ClaimDecisionModel._clinical_heuristic_adjudication runs heuristic.",
       "status": "PASS",
-      "duration_ms": 194.45,
+      "duration_ms": 384.63,
       "error": "",
       "reason": ""
     },
@@ -462,7 +462,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F09-02: Verify confidence kind is policy_support_not_calibrated.",
       "status": "PASS",
-      "duration_ms": 0.04,
+      "duration_ms": 0.24,
       "error": "",
       "reason": ""
     },
@@ -472,7 +472,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F09-03: Verify clinical reasoning contains explanatory rationale.",
       "status": "PASS",
-      "duration_ms": 0.02,
+      "duration_ms": 0.19,
       "error": "",
       "reason": ""
     },
@@ -482,7 +482,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F09-04: Verify heuristic adjudication latency is < 5ms.",
       "status": "PASS",
-      "duration_ms": 0.05,
+      "duration_ms": 0.5,
       "error": "",
       "reason": ""
     },
@@ -492,7 +492,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F09-05: Verify verdict belongs to standard triage actions.",
       "status": "PASS",
-      "duration_ms": 0.02,
+      "duration_ms": 0.14,
       "error": "",
       "reason": ""
     },
@@ -502,7 +502,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F10-01: Verify examples.json dataset schema containing fraud and legitimate examples.",
       "status": "PASS",
-      "duration_ms": 0.95,
+      "duration_ms": 6.73,
       "error": "",
       "reason": ""
     },
@@ -512,7 +512,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F10-02: Recompute AUC from predictions.csv and assert match with metrics.csv.",
       "status": "PASS",
-      "duration_ms": 54.36,
+      "duration_ms": 150.51,
       "error": "",
       "reason": ""
     },
@@ -522,7 +522,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F10-03: Recompute average precision from predictions.csv vs metrics.csv.",
       "status": "PASS",
-      "duration_ms": 42.78,
+      "duration_ms": 66.27,
       "error": "",
       "reason": ""
     },
@@ -532,7 +532,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F10-04: Verify final deliverable documents exist and are non-empty.",
       "status": "PASS",
-      "duration_ms": 0.29,
+      "duration_ms": 1.71,
       "error": "",
       "reason": ""
     },
@@ -542,7 +542,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F10-05: Verify Submission_Package.zip integrity and file count.",
       "status": "PASS",
-      "duration_ms": 18.47,
+      "duration_ms": 61.81,
       "error": "",
       "reason": ""
     },
@@ -552,7 +552,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F11-01: Verify frontend/dist/index.html exists and contains root div.",
       "status": "PASS",
-      "duration_ms": 1.08,
+      "duration_ms": 49.65,
       "error": "",
       "reason": ""
     },
@@ -562,7 +562,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F11-02: Verify compiled assets in frontend/dist/assets/.",
       "status": "PASS",
-      "duration_ms": 0.67,
+      "duration_ms": 2.89,
       "error": "",
       "reason": ""
     },
@@ -572,7 +572,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F11-03: Verify backend gateway package.json build script and dist output.",
       "status": "PASS",
-      "duration_ms": 0.64,
+      "duration_ms": 3.75,
       "error": "",
       "reason": ""
     },
@@ -582,7 +582,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F11-04: Verify index.html loads bundled module script.",
       "status": "PASS",
-      "duration_ms": 0.44,
+      "duration_ms": 0.64,
       "error": "",
       "reason": ""
     },
@@ -592,7 +592,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F11-05: Verify server.ts mounts core gateway routes.",
       "status": "PASS",
-      "duration_ms": 1.5,
+      "duration_ms": 53.37,
       "error": "",
       "reason": ""
     },
@@ -602,7 +602,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F12-01: Verify Approch-1/scripts/test_auth_and_chat.py exists.",
       "status": "PASS",
-      "duration_ms": 0.2,
+      "duration_ms": 0.89,
       "error": "",
       "reason": ""
     },
@@ -612,7 +612,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F12-02: Verify Approch-1/scripts/test_webapp_comprehensive.py exists.",
       "status": "PASS",
-      "duration_ms": 0.1,
+      "duration_ms": 0.19,
       "error": "",
       "reason": ""
     },
@@ -622,7 +622,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F12-03: Execute test_auth_and_chat.py and assert 18 tests pass.",
       "status": "PASS",
-      "duration_ms": 16700.6,
+      "duration_ms": 34618.69,
       "error": "",
       "reason": ""
     },
@@ -632,7 +632,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F12-04: Verify auth_and_chat.py masks session token and passwords via _public_user.",
       "status": "PASS",
-      "duration_ms": 1.1,
+      "duration_ms": 2.28,
       "error": "",
       "reason": ""
     },
@@ -642,7 +642,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F12-05: Verify 6-model consensus simulation arithmetic mean logic in ClaimDecisionModel.",
       "status": "PASS",
-      "duration_ms": 0.37,
+      "duration_ms": 1.76,
       "error": "",
       "reason": ""
     },
@@ -652,7 +652,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F13-01: Compile browser_verify_complete_suite.py without syntax errors.",
       "status": "PASS",
-      "duration_ms": 10.47,
+      "duration_ms": 29.38,
       "error": "",
       "reason": ""
     },
@@ -662,7 +662,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F13-02: Verify Google Chrome executable is installed on Windows host.",
       "status": "PASS",
-      "duration_ms": 0.15,
+      "duration_ms": 0.24,
       "error": "",
       "reason": ""
     },
@@ -672,7 +672,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F13-03: Verify browser test suite script defines all 9 tabs.",
       "status": "PASS",
-      "duration_ms": 0.52,
+      "duration_ms": 0.67,
       "error": "",
       "reason": ""
     },
@@ -682,7 +682,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F13-04: Confirm script attaches page.on('console') error listener.",
       "status": "PASS",
-      "duration_ms": 0.35,
+      "duration_ms": 0.3,
       "error": "",
       "reason": ""
     },
@@ -692,7 +692,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F13-05: Verify browser suite script targets 12 PNG screenshots.",
       "status": "PASS",
-      "duration_ms": 2.65,
+      "duration_ms": 2.55,
       "error": "",
       "reason": ""
     },
@@ -702,7 +702,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F14-01: Confirm tests/e2e/run_all_e2e.py entrypoint exists.",
       "status": "PASS",
-      "duration_ms": 0.21,
+      "duration_ms": 2.1,
       "error": "",
       "reason": ""
     },
@@ -712,7 +712,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F14-02: Confirm Tier 1 module is importable.",
       "status": "PASS",
-      "duration_ms": 0.05,
+      "duration_ms": 0.28,
       "error": "",
       "reason": ""
     },
@@ -722,7 +722,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F14-03: Confirm Tier 2 module is importable and defines TestTier2Contracts.",
       "status": "PASS",
-      "duration_ms": 5.59,
+      "duration_ms": 17.27,
       "error": "",
       "reason": ""
     },
@@ -732,7 +732,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F14-04: Confirm Tier 3 module is importable and defines TestTier3Services.",
       "status": "PASS",
-      "duration_ms": 3.74,
+      "duration_ms": 6.8,
       "error": "",
       "reason": ""
     },
@@ -742,7 +742,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F14-05: Confirm Tier 4 module is importable and defines TestTier4Fullstack.",
       "status": "PASS",
-      "duration_ms": 5.37,
+      "duration_ms": 3.42,
       "error": "",
       "reason": ""
     },
@@ -752,7 +752,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F15-01: Verify feature_names.txt strictly excludes ClaimStatus.",
       "status": "PASS",
-      "duration_ms": 1.63,
+      "duration_ms": 1.77,
       "error": "",
       "reason": ""
     },
@@ -762,7 +762,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F15-02: Verify 6 classical joblib model checkpoints exist (>500B).",
       "status": "PASS",
-      "duration_ms": 0.71,
+      "duration_ms": 0.7,
       "error": "",
       "reason": ""
     },
@@ -772,7 +772,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F15-03: Verify grouped mean replacement formula f(x) - f(x_replaced).",
       "status": "PASS",
-      "duration_ms": 961.66,
+      "duration_ms": 1267.53,
       "error": "",
       "reason": ""
     },
@@ -782,7 +782,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F15-04: Verify Agent K fusion weights sum to exactly 1.0.",
       "status": "PASS",
-      "duration_ms": 2.51,
+      "duration_ms": 3.84,
       "error": "",
       "reason": ""
     },
@@ -792,7 +792,7 @@
       "class": "TestTier1Baseline",
       "description": "TC-T1-F15-05: Query SQLite benchmark claims: exactly 50 fraud and 50 legitimate.",
       "status": "PASS",
-      "duration_ms": 35.92,
+      "duration_ms": 30.82,
       "error": "",
       "reason": ""
     },
@@ -802,7 +802,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F01-01: Verify zero-byte files have exact SHA-256 and line count 0.",
       "status": "PASS",
-      "duration_ms": 0.08,
+      "duration_ms": 0.29,
       "error": "",
       "reason": ""
     },
@@ -812,7 +812,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F01-02: Ensure inventory documentation references paths with POSIX slashes.",
       "status": "PASS",
-      "duration_ms": 1.55,
+      "duration_ms": 20.47,
       "error": "",
       "reason": ""
     },
@@ -822,7 +822,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F01-03: Verify sampled inventory paths physically exist relative to root.",
       "status": "PASS",
-      "duration_ms": 0.13,
+      "duration_ms": 0.5,
       "error": "",
       "reason": ""
     },
@@ -832,7 +832,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F01-04: Verify paths with spaces or hyphens are handled.",
       "status": "PASS",
-      "duration_ms": 0.61,
+      "duration_ms": 1.51,
       "error": "",
       "reason": ""
     },
@@ -842,7 +842,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F01-05: Verify large files (>10MB) record positive integer byte size without overflow.",
       "status": "PASS",
-      "duration_ms": 0.07,
+      "duration_ms": 0.19,
       "error": "",
       "reason": ""
     },
@@ -852,7 +852,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F02-01: Verify timestamps in engineering log are chronological.",
       "status": "PASS",
-      "duration_ms": 0.96,
+      "duration_ms": 29.83,
       "error": "",
       "reason": ""
     },
@@ -862,7 +862,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F02-02: Verify git commit SHA or baseline reference tag format.",
       "status": "PASS",
-      "duration_ms": 0.23,
+      "duration_ms": 0.4,
       "error": "",
       "reason": ""
     },
@@ -872,7 +872,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F02-03: Verify log contains initial baseline historical section intact.",
       "status": "PASS",
-      "duration_ms": 0.23,
+      "duration_ms": 0.3,
       "error": "",
       "reason": ""
     },
@@ -882,7 +882,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F02-04: Verify backtick code fences in log are properly paired.",
       "status": "PASS",
-      "duration_ms": 0.21,
+      "duration_ms": 0.26,
       "error": "",
       "reason": ""
     },
@@ -892,7 +892,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F02-05: Verify log sections contain substantial body content.",
       "status": "PASS",
-      "duration_ms": 0.2,
+      "duration_ms": 0.3,
       "error": "",
       "reason": ""
     },
@@ -902,7 +902,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F03-01: Verify missing file in simulated manifest triggers non-zero status in check-no-deletions.",
       "status": "PASS",
-      "duration_ms": 7.72,
+      "duration_ms": 19.22,
       "error": "",
       "reason": ""
     },
@@ -912,7 +912,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F03-02: Verify check-no-deletions returns code 2 if manifest absent.",
       "status": "PASS",
-      "duration_ms": 1.6,
+      "duration_ms": 2.2,
       "error": "",
       "reason": ""
     },
@@ -922,7 +922,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F03-03: Verify empty content produces hash mismatch against non-empty original.",
       "status": "PASS",
-      "duration_ms": 0.03,
+      "duration_ms": 0.07,
       "error": "",
       "reason": ""
     },
@@ -932,7 +932,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F03-04: Verify parser safely strips trailing lines and spaces.",
       "status": "PASS",
-      "duration_ms": 0.01,
+      "duration_ms": 0.04,
       "error": "",
       "reason": ""
     },
@@ -942,7 +942,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F03-05: Verify manifest check aggregates all missing entries.",
       "status": "PASS",
-      "duration_ms": 3.89,
+      "duration_ms": 20.46,
       "error": "",
       "reason": ""
     },
@@ -952,7 +952,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F04-01: Detect overdue date when last_reviewed is beyond 90-day window via doc-freshness.",
       "status": "PASS",
-      "duration_ms": 6.19,
+      "duration_ms": 28.76,
       "error": "",
       "reason": ""
     },
@@ -962,7 +962,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F04-02: Reject invalid Di\u00e1taxis quadrant like 'marketing' via doc-freshness.",
       "status": "PASS",
-      "duration_ms": 15.47,
+      "duration_ms": 21.71,
       "error": "",
       "reason": ""
     },
@@ -972,7 +972,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F04-03: Detect unknown variable not present in reference documentation.",
       "status": "PASS",
-      "duration_ms": 0.27,
+      "duration_ms": 1.6,
       "error": "",
       "reason": ""
     },
@@ -982,7 +982,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F04-04: Verify comment stripping logic for config ignore entries.",
       "status": "PASS",
-      "duration_ms": 0.02,
+      "duration_ms": 0.04,
       "error": "",
       "reason": ""
     },
@@ -992,7 +992,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F04-05: Detect unclosed front matter missing closing delimiter.",
       "status": "PASS",
-      "duration_ms": 0.02,
+      "duration_ms": 0.05,
       "error": "",
       "reason": ""
     },
@@ -1002,7 +1002,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F05-01: Reject case variants like claimstatus, CLAIM_STATUS in strict schema.",
       "status": "PASS",
-      "duration_ms": 0.21,
+      "duration_ms": 1.03,
       "error": "",
       "reason": ""
     },
@@ -1012,7 +1012,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F05-02: Reject nested extra dictionary objects in strict schema.",
       "status": "PASS",
-      "duration_ms": 0.02,
+      "duration_ms": 0.06,
       "error": "",
       "reason": ""
     },
@@ -1022,7 +1022,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F05-03: Preprocessor cleanly drops 5000-character identifiers without error.",
       "status": "PASS",
-      "duration_ms": 10.38,
+      "duration_ms": 55.78,
       "error": "",
       "reason": ""
     },
@@ -1032,7 +1032,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F05-04: Explicit None value for ClaimStatus is forbidden by extra='forbid'.",
       "status": "PASS",
-      "duration_ms": 0.06,
+      "duration_ms": 0.14,
       "error": "",
       "reason": ""
     },
@@ -1042,7 +1042,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F05-05: Preprocessor batch transform strips leaky columns across all rows.",
       "status": "PASS",
-      "duration_ms": 10.04,
+      "duration_ms": 27.19,
       "error": "",
       "reason": ""
     },
@@ -1052,7 +1052,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F06-01: Unseen categorical level encodes cleanly without exception.",
       "status": "PASS",
-      "duration_ms": 8.6,
+      "duration_ms": 22.17,
       "error": "",
       "reason": ""
     },
@@ -1062,7 +1062,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F06-02: Missing numeric values in transform_single_claim are imputed to default.",
       "status": "PASS",
-      "duration_ms": 7.16,
+      "duration_ms": 29.53,
       "error": "",
       "reason": ""
     },
@@ -1072,7 +1072,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F06-03: Verify leap day 2024-02-29 decomposition into Year=2024, Month=2, DayOfWeek=3.",
       "status": "PASS",
-      "duration_ms": 1.97,
+      "duration_ms": 5.0,
       "error": "",
       "reason": ""
     },
@@ -1082,7 +1082,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F06-04: Out-of-bounds Cluster (e.g. 5) is rejected by schema.",
       "status": "PASS",
-      "duration_ms": 0.12,
+      "duration_ms": 0.15,
       "error": "",
       "reason": ""
     },
@@ -1092,7 +1092,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F06-05: Row 0 of batch transformation is identical to single transformation.",
       "status": "PASS",
-      "duration_ms": 22.7,
+      "duration_ms": 42.43,
       "error": "",
       "reason": ""
     },
@@ -1102,7 +1102,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F07-01: Baseline scenario raises 422 if Cluster is None.",
       "status": "PASS",
-      "duration_ms": 9.76,
+      "duration_ms": 34.74,
       "error": "",
       "reason": ""
     },
@@ -1112,7 +1112,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F07-02: Intake scenario raises 422 if Cluster is supplied.",
       "status": "PASS",
-      "duration_ms": 6.1,
+      "duration_ms": 11.37,
       "error": "",
       "reason": ""
     },
@@ -1122,7 +1122,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F07-03: Zero amount and income adjudicate cleanly without divide-by-zero.",
       "status": "PASS",
-      "duration_ms": 70.94,
+      "duration_ms": 174.13,
       "error": "",
       "reason": ""
     },
@@ -1132,7 +1132,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F07-04: Schema succeeds with exact prospective 10 intake fields.",
       "status": "PASS",
-      "duration_ms": 0.05,
+      "duration_ms": 0.08,
       "error": "",
       "reason": ""
     },
@@ -1142,7 +1142,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F07-05: Both prospective and baseline scores lie within [0.0, 1.0].",
       "status": "PASS",
-      "duration_ms": 189.02,
+      "duration_ms": 521.48,
       "error": "",
       "reason": ""
     },
@@ -1152,7 +1152,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F08-01: Verify operations execute with CUDA_VISIBLE_DEVICES=''.",
       "status": "PASS",
-      "duration_ms": 37.74,
+      "duration_ms": 49.06,
       "error": "",
       "reason": ""
     },
@@ -1162,7 +1162,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F08-02: Benchmark 20 classical CPU inferences (mean < 50ms).",
       "status": "PASS",
-      "duration_ms": 7.62,
+      "duration_ms": 15.75,
       "error": "",
       "reason": ""
     },
@@ -1172,7 +1172,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F08-03: Verify model files are compact in storage (< 5MB total).",
       "status": "PASS",
-      "duration_ms": 0.52,
+      "duration_ms": 1.3,
       "error": "",
       "reason": ""
     },
@@ -1182,7 +1182,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F08-04: Verify bounded threading does not raise runtime error.",
       "status": "PASS",
-      "duration_ms": 0.09,
+      "duration_ms": 0.4,
       "error": "",
       "reason": ""
     },
@@ -1192,7 +1192,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F08-05: Ensure CPU mode is active in torch without CUDA hardware dependency.",
       "status": "PASS",
-      "duration_ms": 0.14,
+      "duration_ms": 0.95,
       "error": "",
       "reason": ""
     },
@@ -1202,7 +1202,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F09-01: Fallback executes on network cutoff.",
       "status": "PASS",
-      "duration_ms": 0.04,
+      "duration_ms": 0.3,
       "error": "",
       "reason": ""
     },
@@ -1212,7 +1212,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F09-02: Heuristic executes when API keys are empty strings.",
       "status": "PASS",
-      "duration_ms": 1.36,
+      "duration_ms": 6.54,
       "error": "",
       "reason": ""
     },
@@ -1222,7 +1222,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F09-03: Paid models (e.g. gpt-4) are rejected in free model list.",
       "status": "PASS",
-      "duration_ms": 0.02,
+      "duration_ms": 0.07,
       "error": "",
       "reason": ""
     },
@@ -1232,7 +1232,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F09-04: Malformed model string falls back cleanly to heuristic.",
       "status": "PASS",
-      "duration_ms": 0.02,
+      "duration_ms": 0.23,
       "error": "",
       "reason": ""
     },
@@ -1242,7 +1242,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F09-05: 100 evaluations of identical claim produce 100% identical verdicts.",
       "status": "PASS",
-      "duration_ms": 0.17,
+      "duration_ms": 4.07,
       "error": "",
       "reason": ""
     },
@@ -1252,7 +1252,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F10-01: Detect syntax error in malformed JSON.",
       "status": "PASS",
-      "duration_ms": 0.04,
+      "duration_ms": 0.18,
       "error": "",
       "reason": ""
     },
@@ -1262,7 +1262,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F10-02: Tolerance atol=1e-10 with rtol=0 rejects deviation of 1e-9.",
       "status": "PASS",
-      "duration_ms": 0.51,
+      "duration_ms": 0.19,
       "error": "",
       "reason": ""
     },
@@ -1272,7 +1272,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F10-03: PatientAge=-1 raises ValidationError.",
       "status": "PASS",
-      "duration_ms": 0.06,
+      "duration_ms": 0.19,
       "error": "",
       "reason": ""
     },
@@ -1282,7 +1282,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F10-04: Non-existent date 2026-02-30 raises ValidationError.",
       "status": "PASS",
-      "duration_ms": 0.03,
+      "duration_ms": 1.15,
       "error": "",
       "reason": ""
     },
@@ -1292,7 +1292,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F10-05: ClaimAmount=-50.0 raises ValidationError.",
       "status": "PASS",
-      "duration_ms": 0.02,
+      "duration_ms": 0.11,
       "error": "",
       "reason": ""
     },
@@ -1302,7 +1302,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F11-01: Verify tsconfig.json has strict compiler options.",
       "status": "PASS",
-      "duration_ms": 0.07,
+      "duration_ms": 0.49,
       "error": "",
       "reason": ""
     },
@@ -1312,7 +1312,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F11-02: Ensure no single production JS chunk exceeds 2.5MB.",
       "status": "PASS",
-      "duration_ms": 0.33,
+      "duration_ms": 7.05,
       "error": "",
       "reason": ""
     },
@@ -1322,7 +1322,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F11-03: Verify package-lock.json exists for frontend and backend.",
       "status": "PASS",
-      "duration_ms": 0.06,
+      "duration_ms": 0.23,
       "error": "",
       "reason": ""
     },
@@ -1332,7 +1332,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F11-04: Scan frontend dist assets for leaked backend secret keywords.",
       "status": "PASS",
-      "duration_ms": 5.23,
+      "duration_ms": 1779.53,
       "error": "",
       "reason": ""
     },
@@ -1342,7 +1342,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F11-05: Verify asset filenames contain hash suffixes for cache busting.",
       "status": "PASS",
-      "duration_ms": 0.38,
+      "duration_ms": 0.99,
       "error": "",
       "reason": ""
     },
@@ -1352,7 +1352,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F12-01: Verify temp database isolation pattern creates temporary snapshot.",
       "status": "PASS",
-      "duration_ms": 16.96,
+      "duration_ms": 23.95,
       "error": "",
       "reason": ""
     },
@@ -1362,7 +1362,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F12-02: Unauthenticated history endpoint request returns 401.",
       "status": "PASS",
-      "duration_ms": 407.22,
+      "duration_ms": 935.71,
       "error": "",
       "reason": ""
     },
@@ -1372,7 +1372,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F12-03: Reject NaN and Infinity in Claim schema.",
       "status": "PASS",
-      "duration_ms": 0.14,
+      "duration_ms": 0.28,
       "error": "",
       "reason": ""
     },
@@ -1382,7 +1382,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F12-04: Verify benchmark bill PDF begins with %PDF- header.",
       "status": "PASS",
-      "duration_ms": 3.12,
+      "duration_ms": 23.67,
       "error": "",
       "reason": ""
     },
@@ -1392,7 +1392,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F12-05: Verify login failures map tracks failed attempts.",
       "status": "PASS",
-      "duration_ms": 0.04,
+      "duration_ms": 0.06,
       "error": "",
       "reason": ""
     },
@@ -1402,7 +1402,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F13-01: Verify browser script configures standard desktop viewport.",
       "status": "PASS",
-      "duration_ms": 0.42,
+      "duration_ms": 0.66,
       "error": "",
       "reason": ""
     },
@@ -1412,7 +1412,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F13-02: Verify browser script enforces bounded wait timeouts.",
       "status": "PASS",
-      "duration_ms": 0.25,
+      "duration_ms": 0.46,
       "error": "",
       "reason": ""
     },
@@ -1422,7 +1422,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F13-03: Verify console error listener filters favicon 404s.",
       "status": "PASS",
-      "duration_ms": 0.29,
+      "duration_ms": 0.41,
       "error": "",
       "reason": ""
     },
@@ -1432,7 +1432,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F13-04: Verify evidence output directory resolution.",
       "status": "PASS",
-      "duration_ms": 0.53,
+      "duration_ms": 0.37,
       "error": "",
       "reason": ""
     },
@@ -1442,7 +1442,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F13-05: Verify headless Chromium launch args (--disable-gpu).",
       "status": "PASS",
-      "duration_ms": 2.28,
+      "duration_ms": 0.45,
       "error": "",
       "reason": ""
     },
@@ -1452,7 +1452,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F14-01: Verify runner defines --tier, --verbose, --fail-fast, --json.",
       "status": "PASS",
-      "duration_ms": 1.06,
+      "duration_ms": 33.31,
       "error": "",
       "reason": ""
     },
@@ -1462,7 +1462,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F14-02: Reject invalid tier specification like --tier 99.",
       "status": "PASS",
-      "duration_ms": 5369.43,
+      "duration_ms": 4748.84,
       "error": "",
       "reason": ""
     },
@@ -1472,7 +1472,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F14-03: Verify JSON report contains summary, tiers, and tests keys.",
       "status": "PASS",
-      "duration_ms": 4.17,
+      "duration_ms": 12.85,
       "error": "",
       "reason": ""
     },
@@ -1482,7 +1482,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F14-04: Confirm runner defines minimum test count target 173.",
       "status": "PASS",
-      "duration_ms": 0.62,
+      "duration_ms": 0.29,
       "error": "",
       "reason": ""
     },
@@ -1492,7 +1492,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F14-05: Verify exit code convention (0 on pass, 1 on fail).",
       "status": "PASS",
-      "duration_ms": 0.44,
+      "duration_ms": 0.23,
       "error": "",
       "reason": ""
     },
@@ -1502,7 +1502,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F15-01: Scan inference code for hardcoded prediction bypasses.",
       "status": "PASS",
-      "duration_ms": 0.4,
+      "duration_ms": 0.78,
       "error": "",
       "reason": ""
     },
@@ -1512,7 +1512,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F15-02: Ensure disjoint train/test indices if split files present.",
       "status": "PASS",
-      "duration_ms": 8.07,
+      "duration_ms": 24.08,
       "error": "",
       "reason": ""
     },
@@ -1522,7 +1522,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F15-03: Ensure tracked files do not leak live cloud API keys.",
       "status": "PASS",
-      "duration_ms": 1.07,
+      "duration_ms": 19.4,
       "error": "",
       "reason": ""
     },
@@ -1532,7 +1532,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F15-04: Autoencoder honestly reports low metrics in metrics.csv.",
       "status": "PASS",
-      "duration_ms": 8.71,
+      "duration_ms": 12.32,
       "error": "",
       "reason": ""
     },
@@ -1542,7 +1542,7 @@
       "class": "TestTier2Contracts",
       "description": "TC-T2-F15-05: train_test_split with random_state=42 is 100% deterministic.",
       "status": "PASS",
-      "duration_ms": 127.17,
+      "duration_ms": 6.71,
       "error": "",
       "reason": ""
     },
@@ -1552,7 +1552,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-01: Preprocessor -> Classical ML -> Local XAI Waterfall Flow.",
       "status": "PASS",
-      "duration_ms": 636.07,
+      "duration_ms": 209.15,
       "error": "",
       "reason": ""
     },
@@ -1562,7 +1562,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-02: Target Leakage Firewall with 28-Feature Intake Schema Rejection.",
       "status": "PASS",
-      "duration_ms": 0.22,
+      "duration_ms": 0.1,
       "error": "",
       "reason": ""
     },
@@ -1572,7 +1572,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-03: User Session to Prospective Claim Persistence in SQLite.",
       "status": "PASS",
-      "duration_ms": 3.68,
+      "duration_ms": 1.33,
       "error": "",
       "reason": ""
     },
@@ -1582,7 +1582,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-04: Multi-Model Consensus Evaluation across Classical ML Classifiers.",
       "status": "PASS",
-      "duration_ms": 503.25,
+      "duration_ms": 240.11,
       "error": "",
       "reason": ""
     },
@@ -1592,7 +1592,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-05: Submission Server Evaluates both Intake (28) and Baseline (29) Scenarios.",
       "status": "PASS",
-      "duration_ms": 216.15,
+      "duration_ms": 140.64,
       "error": "",
       "reason": ""
     },
@@ -1602,7 +1602,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-06: Browser Suite Tab Route Coverage Maps to Registered Webapp Handlers.",
       "status": "PASS",
-      "duration_ms": 0.56,
+      "duration_ms": 0.43,
       "error": "",
       "reason": ""
     },
@@ -1612,7 +1612,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-07: Heuristic Circuit Breaker Activation during Offline LLM Cutoff.",
       "status": "PASS",
-      "duration_ms": 0.07,
+      "duration_ms": 0.12,
       "error": "",
       "reason": ""
     },
@@ -1622,7 +1622,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-08: Sequential Co-Verification of Documentation Guard & Freshness Checker.",
       "status": "PASS",
-      "duration_ms": 1562.97,
+      "duration_ms": 1696.3,
       "error": "",
       "reason": ""
     },
@@ -1632,7 +1632,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-09: Batch Portfolio Triage Equivalence with Single Model Evaluations.",
       "status": "PASS",
-      "duration_ms": 314.37,
+      "duration_ms": 243.83,
       "error": "",
       "reason": ""
     },
@@ -1642,7 +1642,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-10: Hospital Billing PDF Benchmark Directory Structure and Metadata Contract.",
       "status": "PASS",
-      "duration_ms": 1.49,
+      "duration_ms": 1.25,
       "error": "",
       "reason": ""
     },
@@ -1652,7 +1652,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-11: Bounded CPU Threading under Concurrent PyTorch Tensor Execution.",
       "status": "PASS",
-      "duration_ms": 24.43,
+      "duration_ms": 22.79,
       "error": "",
       "reason": ""
     },
@@ -1662,7 +1662,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-12: Decision Audit State Mutation Conflict Guard Logic in claims_decision.db.",
       "status": "PASS",
-      "duration_ms": 8.07,
+      "duration_ms": 8.37,
       "error": "",
       "reason": ""
     },
@@ -1672,7 +1672,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-13: Agent K Signal Fusion Renormalization when PyTorch DL is Missing.",
       "status": "PASS",
-      "duration_ms": 0.13,
+      "duration_ms": 0.08,
       "error": "",
       "reason": ""
     },
@@ -1682,7 +1682,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-14: Production Frontend HTML References Bundled Assets on Disk.",
       "status": "PASS",
-      "duration_ms": 0.99,
+      "duration_ms": 1.32,
       "error": "",
       "reason": ""
     },
@@ -1692,7 +1692,7 @@
       "class": "TestTier3Services",
       "description": "TC-T3-INT-15: Baseline Manifest and Engineering Log Snapshot Consistency.",
       "status": "PASS",
-      "duration_ms": 1.19,
+      "duration_ms": 0.67,
       "error": "",
       "reason": ""
     },
@@ -1702,7 +1702,7 @@
       "class": "TestTier4Fullstack",
       "description": "TC-T4-CLIN-01: Pediatric Adult Demographic Specialty Mismatch (Phantom Invoicing).",
       "status": "PASS",
-      "duration_ms": 11.71,
+      "duration_ms": 4.82,
       "error": "",
       "reason": ""
     },
@@ -1712,7 +1712,7 @@
       "class": "TestTier4Fullstack",
       "description": "TC-T4-CLIN-02: High-Value Inpatient Surgery Phantom Billing ($24,500 on $28,000 income).",
       "status": "PASS",
-      "duration_ms": 191.38,
+      "duration_ms": 186.31,
       "error": "",
       "reason": ""
     },
@@ -1722,7 +1722,7 @@
       "class": "TestTier4Fullstack",
       "description": "TC-T4-CLIN-03: Routine Outpatient Wellness Checkup (True Negative Control).",
       "status": "PASS",
-      "duration_ms": 141.61,
+      "duration_ms": 177.3,
       "error": "",
       "reason": ""
     },
@@ -1732,7 +1732,7 @@
       "class": "TestTier4Fullstack",
       "description": "TC-T4-CLIN-04: Repetitive Routine Claim Excessive Cost Ratio.",
       "status": "PASS",
-      "duration_ms": 0.04,
+      "duration_ms": 0.15,
       "error": "",
       "reason": ""
     },
@@ -1742,7 +1742,7 @@
       "class": "TestTier4Fullstack",
       "description": "TC-T4-CLIN-05: Catastrophic Out-of-Envelope Outlier ($950,000 claim).",
       "status": "PASS",
-      "duration_ms": 9.48,
+      "duration_ms": 10.98,
       "error": "",
       "reason": ""
     },
@@ -1752,7 +1752,7 @@
       "class": "TestTier4Fullstack",
       "description": "TC-T4-CLIN-06: Low-Income Disproportionate Inpatient Diagnostics (74% of income).",
       "status": "PASS",
-      "duration_ms": 0.03,
+      "duration_ms": 0.07,
       "error": "",
       "reason": ""
     },
@@ -1762,7 +1762,7 @@
       "class": "TestTier4Fullstack",
       "description": "TC-T4-CLIN-07: Upcoded Routine Orthopedics Claim ($7,800 billed for routine visit).",
       "status": "PASS",
-      "duration_ms": 122.32,
+      "duration_ms": 173.04,
       "error": "",
       "reason": ""
     },
@@ -1772,7 +1772,7 @@
       "class": "TestTier4Fullstack",
       "description": "TC-T4-CLIN-08: Elderly Urgent Cardiac Emergency (True Negative / Legitimate Care).",
       "status": "PASS",
-      "duration_ms": 100.11,
+      "duration_ms": 209.01,
       "error": "",
       "reason": ""
     }

@@ -1,0 +1,37 @@
+{
+  "fixture_scope": "Shape observed from a local fabricated request; all primitive values replaced; not benchmark evidence.",
+  "route": "/api/benchmark/bills/BENCH-1001",
+  "response": {
+    "claim_id": 0.25,
+    "claim_reference": "FIXTURE",
+    "hospital_name": "FIXTURE",
+    "patient_name": "FIXTURE",
+    "admission_date": "FIXTURE",
+    "discharge_date": "FIXTURE",
+    "diagnosis_primary": "FIXTURE",
+    "icd10_code": "FIXTURE",
+    "line_items": [
+      {
+        "cpt_code": "FIXTURE",
+        "description": "FIXTURE",
+        "quantity": 0.25,
+        "unit_price": 100.25,
+        "total": 100.25
+      },
+      {
+        "cpt_code": "FIXTURE",
+        "description": "FIXTURE",
+        "quantity": 0.25,
+        "unit_price": 100.25,
+        "total": 100.25
+      }
+    ],
+    "total_billed": 100.25,
+    "tamper_hash": "FIXTURE",
+    "is_flagged": false,
+    "anomaly_notes": [
+      "FIXTURE",
+      "FIXTURE"
+    ]
+  }
+}

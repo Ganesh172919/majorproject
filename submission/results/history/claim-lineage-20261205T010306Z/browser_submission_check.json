@@ -1,0 +1,16 @@
+{
+  "verified_at_utc": "2026-12-04T12:40:36.890071+00:00",
+  "status": "passed",
+  "tabs_visited": 9,
+  "console_errors": [],
+  "api_statuses": {
+    "login": 200,
+    "classical_ml": 200,
+    "deep_learning": 200,
+    "agent_k": 200,
+    "decision": 200,
+    "batch": 200
+  },
+  "screenshots": 15,
+  "scope": "Local browser execution; provider availability and clinical accuracy are separate checks."
+}

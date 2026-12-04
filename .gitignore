@@ -87,7 +87,9 @@ submission/.build/
 auth-state*.json
 storage-state*.json
 storage_state*.json
+*.load-users.json
 cookies*.json
+major-investigation-*.json
 *.har
 
 # Claims provenance/redistribution has not been established. Keep source and
@@ -113,6 +115,7 @@ private/
 /submission/deliverables/Submission_Package*.zip
 /MiniProjectTemplate.zip
 /Approch-1/logs/
+/Approch-1/database/benchmark_bills_inr/
 /Approch-2-DL/logs/
 
 # Local-only root scripts and policy/test notes

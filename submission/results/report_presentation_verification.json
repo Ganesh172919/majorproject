@@ -1,8 +1,8 @@
 {
   "status": "passed",
-  "verified_at_utc": "2026-12-01T10:49:33.146688+00:00",
-  "report_pages": 19,
-  "report_tables": 6,
+  "verified_at_utc": "2026-12-04T05:28:04.294796+00:00",
+  "report_pages": 24,
+  "report_tables": 11,
   "defense_slides": 18,
   "native_table_slides": [
     6,
@@ -21,42 +21,54 @@
   "shared_slide_rows_matched": 6,
   "paired_slide_rows_matched": 2,
   "all_pages_and_slides_visually_reviewed": true,
+  "public_sensitivity_sha256": "84540946a17b4af3d693994a47aacb79ede97094950755543b742afb71ca518a",
+  "publication_study_sha256": "f951b8d62b99aab08b0d933c7749d4f033bf6fe499d086ff105910786e612651",
+  "publication_policy_rows_matched": 8,
   "evidence": {
     "workbook_replay_current.json": "ef4af3a653ecce92ef52d8ef92969af9af95279f4c9cd3fc268b91b7a6fedc96",
     "research_verification.json": "9dbc2a51adf243930762058dbb894eb008e159c59310e865a52e0e60a033c00f",
     "modern_baseline.json": "2ce9b278ea716a0fa73ab06d3bea85387ab919e8c03e918dcbd506f3ea97ab7a",
     "modern_verification.json": "c836a5e8f1be2414e5a5d4a6d548072dbf9c908894edccf5e80123e53642f644",
     "research_audit.json": "32dce35d4e387f41a9e3a4f1d4de527f0684f9da557d47f177d56b49ff86823a",
-    "research_supplement_verification.json": "8cad07d89eebaba7722d76038172c1ca26a44ab3238701e84a9b978d56bd896f"
+    "research_supplement_verification.json": "8cad07d89eebaba7722d76038172c1ca26a44ab3238701e84a9b978d56bd896f",
+    "capacity_final.json": "6478577c6546ee0164d93fdc9272e905594fcde733746c46ccf3f526ea539d9f",
+    "tls_transport_check.json": "5a53cc0f610b3f2109add9149a26e0f34858a27e57078bf79a9ff2620ff42d15",
+    "ai_functionality_check.json": "8c33922e19049fa91c4b84000382dc66e4468361b1c72f38deccc83e9d5666c5",
+    "claim_intelligence_check.json": "979bf268d01eaed301553a18a79b8f56b1c725201708d6520741563a4da7ba5a",
+    "major_agent_evaluation.json": "c3535d3c8bca0d44033ee0782f8650fc9d1a0f0917716b8a1d40382a945ce006",
+    "major_browser_check.json": "0210644c2d050dbe7c861b907e0b45a0145b4189a68b624f75517fcbad5c85cd",
+    "publication_study.json": "f951b8d62b99aab08b0d933c7749d4f033bf6fe499d086ff105910786e612651",
+    "publication_study_verification.json": "9f4ea0817b0f9dd26041f390bfb17a2e2aaf90ac01db675fdd9a485faf15d086",
+    "publication_browser_check.json": "8b8eb915ca81023f8ba2d411da4cd45cdc5c59e6feb6ac8dc15b4a6cc42d700d"
   },
   "files": {
     "submission/deliverables/Project_Report.docx": {
-      "sha256": "4f000d2122870e5e7565afe7e5187d64e5d2c7e3146ae2aacba02a8a5723c509",
-      "bytes": 334884
+      "sha256": "d076bf8123f77e8f0ce7d678a36ba3ca6b712db8c8d2bf1eefcf8f768e92cfa8",
+      "bytes": 367321
     },
     "submission/deliverables/PROJECT_REPORT.pdf": {
-      "sha256": "40d975edbb09e492f4baa83d35798e2f8c1d1a956139b227b9bb6c46bffd8476",
-      "bytes": 514746
+      "sha256": "ea93082914275bd09c46b619cbc89d44e0d88a84084ea108c37e59a85fa9d99a",
+      "bytes": 645871
     },
     "submission/deliverables/Defense_Presentation.pptx": {
-      "sha256": "bb64a7fc6c3e282337964e66c86512b4efdcf7415ab7952b7d9aa58c0d173e5c",
-      "bytes": 673132
+      "sha256": "008be37c9dba257228399a6ad7a9418de0f4fa855333f06bbd4ba89da6271ed8",
+      "bytes": 636479
     },
     "submission/deliverables/previews/defense/manifest.json": {
-      "sha256": "b44d383e6b72fcfd9c1de47ec8311b1f72f9b49f11c6083fbbecc7f7c5674c17",
+      "sha256": "e621a45396e996c97f04e49c8dc755ba7e8d8e223b02b478cc6aedca1afc5f18",
       "bytes": 98
     },
     "submission/deliverables/previews/defense/1.png": {
-      "sha256": "cc5bbbbedd7ddb83e505fc0f8f562f79a2c34245dd8ad7ad4d5b729c4fa336e7",
-      "bytes": 43768
+      "sha256": "2eeaef600f538ed48ce379a39147b203f399a5f8c716874dc3f919b8b3de3b2f",
+      "bytes": 43632
     },
     "submission/deliverables/previews/defense/2.png": {
       "sha256": "7bdbcfc9dbdfb6fc5e6dd9e1ca91c73440abca14403fec39024de6a2a91f34e8",
       "bytes": 77788
     },
     "submission/deliverables/previews/defense/3.png": {
-      "sha256": "f893ebb3f2cf1a7b986bde54dcc5309bf0078433b9f82f3816a26faa0d442427",
-      "bytes": 69373
+      "sha256": "b650fab36d336d340d8d8794f67691fe00ff9933c62e55ecc02c47db23d7a336",
+      "bytes": 99240
     },
     "submission/deliverables/previews/defense/4.png": {
       "sha256": "7aa33e1d30f64a03c4e3fe584c2e06164051c422790873124ec4d48ad764962c",
@@ -71,8 +83,8 @@
       "bytes": 70449
     },
     "submission/deliverables/previews/defense/7.png": {
-      "sha256": "e8b6f6252a1dda2c089541dd810da23cecefbbcfb7f96ff63274c3b58de6bc50",
-      "bytes": 72477
+      "sha256": "4e84b2c63f8db07e13154ff292d13dcdfc2482654a2ee72009b675b2b01903d6",
+      "bytes": 72476
     },
     "submission/deliverables/previews/defense/8.png": {
       "sha256": "3982375fa133663e0b9621796f4e90c4d054f644d0425bc3a2c0c56516af248c",
@@ -87,8 +99,8 @@
       "bytes": 69902
     },
     "submission/deliverables/previews/defense/11.png": {
-      "sha256": "fa0cc6252129dbcc22762880b9e95f97a16f16869f7d47c5a1081ccd79e074d5",
-      "bytes": 57701
+      "sha256": "7f16bcc772a2b43af163b41f959e3aad550ca32102505f073853f6503e9c89e7",
+      "bytes": 60175
     },
     "submission/deliverables/previews/defense/12.png": {
       "sha256": "bc9535852329fc6a697ed0b8bf064846b8dce082e25246b9b292d3a3609725e1",
@@ -99,24 +111,24 @@
       "bytes": 62678
     },
     "submission/deliverables/previews/defense/14.png": {
-      "sha256": "cf39a641381ec4057f50233c749255edb4f318868e092fb51c1bfa7043ab5030",
-      "bytes": 65710
+      "sha256": "dd4c36198e829b12147ba30815d447189b6ee8856bd216238ea40be0f6eabb0e",
+      "bytes": 68107
     },
     "submission/deliverables/previews/defense/15.png": {
-      "sha256": "ec5f6ef6a2a1e931722ce490b8773335af795421150554175be0ea7231d0aedb",
+      "sha256": "8d0d10097fa3ffb470ebb01f208d67efd39ee662d8eeaae4f286ae81d7389003",
       "bytes": 50939
     },
     "submission/deliverables/previews/defense/16.png": {
-      "sha256": "c9fd95dc6fdef3da5602373a468a346ed9d93bc5bb9e3dfbe28786b3f65c3928",
-      "bytes": 65194
+      "sha256": "fd4ef9fdd1d7212201ef2a5990e9a5c54f100efb2c6f237f14d6d7c2edbb7200",
+      "bytes": 68032
     },
     "submission/deliverables/previews/defense/17.png": {
-      "sha256": "a416eb52844f7ad395a38f6dac507387087a3a64fda6f4bf8581103178b567ac",
-      "bytes": 48547
+      "sha256": "19094cbc79c638fc9957ffe61d09413b7ec6b34cecbe79723aed4fc6a98019ee",
+      "bytes": 55284
     },
     "submission/deliverables/previews/defense/18.png": {
-      "sha256": "8a0d5340a99917256f66ea9ebe7a9c9463dee0088d758d48071f8cb09472d193",
-      "bytes": 73468
+      "sha256": "59e760d071f424ed1688c2f569b67bc5ad4fcaefe4aa029d86b0bbd6987d7736",
+      "bytes": 76026
     }
   }
 }

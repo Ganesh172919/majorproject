@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from src import auth_and_chat as auth
+from src import database as db, runtime_state
 from webapp import app as web
 
 USER = {"id": 99999, "username": "fixture", "full_name": "Fixture Student", "role": "Analyst",
@@ -33,11 +34,14 @@ class AuthenticationChatTests(unittest.TestCase):
         self.client = TestClient(self.app)
         self.temp = tempfile.TemporaryDirectory()
         self.ledger = Path(self.temp.name) / "chat.sqlite"
+        self.path_patch = patch.object(db, 'DATABASE_PATH', str(self.ledger))
+        self.path_patch.start()
+        db.init_db()
         with sqlite3.connect(self.ledger) as conn:
             conn.execute("CREATE TABLE user_chat_logs (id INTEGER PRIMARY KEY, user_id INTEGER, target_scope TEXT, "
                          "user_message TEXT, claim_id INTEGER, responses_json TEXT)")
         conn.close()
-        self.db_patch = patch.object(auth, "get_connection", side_effect=lambda: sqlite3.connect(self.ledger))
+        self.db_patch = patch.object(auth, "get_connection", side_effect=db.get_connection)
         self.db_patch.start()
         self.user_patch = patch.object(auth, "resolve_current_user", return_value=None)
         self.user_patch.start()
@@ -45,12 +49,13 @@ class AuthenticationChatTests(unittest.TestCase):
     def tearDown(self):
         self.user_patch.stop()
         self.db_patch.stop()
+        self.path_patch.stop()
         self.client.close()
         self.temp.cleanup()
 
     def test_register_hides_token_and_sets_httponly(self):
         with patch.object(auth, "create_user_account", return_value=USER):
-            response = self.client.post("/api/auth/register", json={"username": "fixture", "full_name": "Fixture Student",
+            response = self.client.post("/api/auth/register", json={"consent_account": True, "adult_confirmed": True, "notice_version": auth.PRIVACY_NOTICE_VERSION, "username": "fixture", "full_name": "Fixture Student",
                 "email": "fixture@example.test", "password": "fixture-password"})
         self.assertEqual(response.status_code, 200)
         self.assertIn("HttpOnly", response.headers["set-cookie"])
@@ -130,21 +135,22 @@ class AuthenticationChatTests(unittest.TestCase):
 
     def test_guest_cannot_run_models_through_chat(self):
         with patch.object(web, "get_loaded_resources") as resources:
-            response = self.client.post("/api/chat", json={"message": "Review", "claim_data": {"ClaimAmount": 900}})
+            claim = {"ClaimAmount":900,"ClaimDate":"2024-03-15","PatientAge":45,"PatientGender":"F",
+                     "PatientIncome":55000,"PatientMaritalStatus":"Married","PatientEmploymentStatus":"Employed",
+                     "ProviderSpecialty":"Cardiology","ClaimType":"Inpatient","ClaimSubmissionMethod":"Online","Cluster":0}
+            response = self.client.post("/api/chat", json={"message": "Review", "claim_data": claim})
         self.assertEqual(response.status_code, 401)
         resources.assert_not_called()
 
     def test_repeated_bad_logins_are_throttled(self):
-        auth._login_failures.clear()
         with patch.object(auth, "authenticate_user", return_value=None):
             codes = [self.client.post("/api/auth/login", json={"identifier": "victim", "password": "guess"}).status_code
                      for _ in range(auth.LOGIN_FAILURE_LIMIT + 1)]
         self.assertEqual(codes[:-1], [401] * auth.LOGIN_FAILURE_LIMIT)
         self.assertEqual(codes[-1], 429)
-        auth._login_failures.clear()
 
     def test_short_registration_password_rejected(self):
-        response = self.client.post("/api/auth/register", json={"username": "fixture", "full_name": "Fixture Student",
+        response = self.client.post("/api/auth/register", json={"consent_account": True, "adult_confirmed": True, "notice_version": auth.PRIVACY_NOTICE_VERSION, "username": "fixture", "full_name": "Fixture Student",
                                                                 "email": "fixture@example.test", "password": "short7!"})
         self.assertEqual(response.status_code, 422)
 

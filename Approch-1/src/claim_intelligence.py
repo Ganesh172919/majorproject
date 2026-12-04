@@ -7,9 +7,9 @@ platform, using only validated artifacts:
 * calibration, conformal quantiles and the F1 threshold fitted on the
   validation split by ``submission/scripts/research_audit.py``;
 * exact TreeSHAP attributions (XGBoost ``pred_contribs``) summed per intake field;
-* example-dependent cost: review when p x ClaimAmount >= investigation cost;
-* class-conditional split-conformal prediction sets (ambiguous -> human);
-* nearest counterfactuals on ClaimAmount and PatientIncome (Wachter et al., 2017);
+* an unvalidated score-weighted amount proxy with an assumed review cost;
+* empirical class-conditional prediction sets (empty or ambiguous -> human);
+* nearest crossings among tested two-decimal grids for amount and income;
 * the declarative rules engine and cited policy clauses (hybrid BM25/TF-IDF RAG);
 * a reviewer explanation and a member letter that cite clause ids.
 
@@ -19,6 +19,7 @@ The output is a recommendation for a human reviewer, never an automatic denial
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import time
 from functools import lru_cache
@@ -27,6 +28,10 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 import requests
+from .provider_runtime import provider_post, accept_response, LANGUAGE, cloud_allowed
+from .money import units_to_inr
+from .config import INR_PER_MODEL_UNIT
+from .inference_integrity import InferenceIntegrityError, classifier_scores
 from xgboost import DMatrix
 
 from .agentic_engine import build_intake_frame, get_intake_resources, get_intake_thresholds
@@ -85,13 +90,15 @@ def serving_config() -> Dict[str, Any]:
                               "f1_threshold": float(get_intake_thresholds().get("XGBoost", 0.5)),
                               "shortcut": None}
     try:
-        audit = json.loads(AUDIT_PATH.read_text(encoding="utf-8"))
+        audit_bytes = AUDIT_PATH.read_bytes()
+        audit = json.loads(audit_bytes)
         serving = audit["serving"]
         config.update(source=f"{audit['script']} ({audit['generated_utc']})",
                       calibration_served=serving.get("calibration_served", "raw"),
                       isotonic=serving.get("isotonic"), conformal=serving.get("conformal"),
                       f1_threshold=float(serving.get("f1_threshold", config["f1_threshold"])),
                       shortcut=audit.get("shortcut_audit", {}).get("finding"))
+        config['audit_sha256'] = hashlib.sha256(audit_bytes).hexdigest()
         if "INVESTIGATION_COST_UNITS" not in os.environ:
             config["investigation_cost"] = float(serving.get("investigation_cost", cost))
     except (OSError, KeyError, ValueError, TypeError) as exc:
@@ -100,27 +107,51 @@ def serving_config() -> Dict[str, Any]:
 
 
 def _calibrate(raw: np.ndarray, config: Dict[str, Any]) -> np.ndarray:
-    iso = config.get("isotonic")
-    if config.get("calibration_served") == "isotonic" and iso and iso.get("x"):
-        return np.interp(raw, iso["x"], iso["y"])
+    if not np.isfinite(raw).all() or np.any(raw<0) or np.any(raw>1):
+        raise InferenceIntegrityError('Invalid calibration input')
+    method=config.get('calibration_served','raw')
+    if method not in ('raw','isotonic'):
+        raise InferenceIntegrityError('Unsupported calibration method')
+    if method == 'isotonic':
+        try:
+            iso=config['isotonic']
+            x=np.asarray(iso['x'],dtype=float);y=np.asarray(iso['y'],dtype=float)
+            valid=(x.ndim==y.ndim==1 and len(x)>=2 and x.shape==y.shape
+                   and np.isfinite(x).all() and np.isfinite(y).all()
+                   and np.all((x>=0)&(x<=1)) and np.all((y>=0)&(y<=1))
+                   and np.all(np.diff(x)>0) and np.all(np.diff(y)>=0))
+            if not valid:raise ValueError('Invalid mapping')
+        except (KeyError,TypeError,ValueError) as exc:
+            raise InferenceIntegrityError('Fitted isotonic mapping is unavailable or invalid') from exc
+        calibrated=np.interp(raw,x,y)
+        if not np.isfinite(calibrated).all() or np.any(calibrated<0) or np.any(calibrated>1):
+            raise InferenceIntegrityError('Invalid calibration output')
+        return calibrated
     return raw
 
 
 def conformal_set(p: float, config: Dict[str, Any]) -> Dict[str, Any]:
+    if not np.isfinite(p) or not 0<=p<=1:
+        raise InferenceIntegrityError('Invalid prediction-set score')
     conformal = config.get("conformal") or {}
     q = conformal.get("quantiles")
     if not q:
-        return {"available": False, "labels": [], "alpha": None}
-    fraud = (1.0 - p) <= q["1"]
-    legit = p <= q["0"]
-    filled = not (fraud or legit)
-    if filled:
-        fraud, legit = p >= 0.5, p < 0.5
+        return {"available": False, "labels": [], "alpha": None, "ambiguous": True, "empty": None,
+                "coverage_guarantee": False, "filled_from_argmax": False}
+    try:
+        alpha=float(conformal['alpha']);q0=float(q['0']);q1=float(q['1'])
+        if not (np.isfinite([alpha,q0,q1]).all() and 0<alpha<1 and 0<=q0<=1 and 0<=q1<=1):
+            raise ValueError('Invalid set parameters')
+    except (KeyError,TypeError,ValueError) as exc:
+        raise InferenceIntegrityError('Empirical prediction-set parameters are invalid') from exc
+    fraud = (1.0 - p) <= q1
+    legit = p <= q0
     labels = [name for name, keep in (("Legitimate", legit), ("Fraud", fraud)) if keep]
-    return {"available": True, "alpha": conformal.get("alpha"), "coverage_target": 1 - float(conformal.get("alpha", 0.1)),
+    return {"available": True, "alpha": alpha, "coverage_target": 1-alpha,
             "coverage_guarantee": False,
             "limitation": "Empirical diagnostic on reused validation data; no independent-calibration or external coverage guarantee.",
-            "labels": labels, "ambiguous": len(labels) == 2, "filled_from_argmax": filled, "quantiles": q}
+            "labels": labels, "ambiguous": len(labels)!=1, "empty": not labels,
+            "filled_from_argmax": False, "quantiles": q}
 
 
 def _field_of(feature: str) -> str:
@@ -131,6 +162,8 @@ def _field_of(feature: str) -> str:
 def treeshap(model, features: np.ndarray, names: List[str], claim: Dict[str, Any]) -> Dict[str, Any]:
     contribs = model.get_booster().predict(DMatrix(features), pred_contribs=True)[0]
     margin = float(model.get_booster().predict(DMatrix(features), output_margin=True)[0])
+    if not np.isfinite(contribs).all() or not np.isfinite(margin):
+        raise InferenceIntegrityError('Invalid explanation output')
     per_field: Dict[str, float] = {}
     for j, name in enumerate(names):
         field = _field_of(name)
@@ -150,27 +183,32 @@ def treeshap(model, features: np.ndarray, names: List[str], claim: Dict[str, Any
 
 
 def counterfactuals(model, prep, claim: Dict[str, Any], threshold: float, config: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Smallest single-field change on ClaimAmount or PatientIncome that crosses the threshold."""
+    """Nearest crossing among tested two-decimal grid values; not a causal intervention."""
+    if not np.isfinite(threshold) or not 0<=threshold<=1:
+        raise InferenceIntegrityError('Invalid counterfactual operating threshold')
     out = []
     base = build_intake_frame(claim)
-    current = float(_calibrate(model.predict_proba(prep.transform(base))[:, 1], config)[0])
+    current = float(_calibrate(classifier_scores(model,prep.transform(base)), config)[0])
     flagged = current >= threshold
     for field, upper in (("ClaimAmount", max(20000.0, 2.0 * float(base.iloc[0]["ClaimAmount"]))),
                          ("PatientIncome", max(160000.0, 2.0 * float(base.iloc[0]["PatientIncome"])))):
-        grid = np.linspace(0.0, upper, 401)
+        grid = np.unique(np.round(np.linspace(0.0,upper,401),2))
         frame = base.loc[base.index.repeat(len(grid))].reset_index(drop=True)
         frame[field] = grid
-        probs = _calibrate(model.predict_proba(prep.transform(frame))[:, 1], config)
+        probs = _calibrate(classifier_scores(model,prep.transform(frame)), config)
         crossing = (probs < threshold) if flagged else (probs >= threshold)
         if not crossing.any():
             out.append({"field": field, "label": FIELD_LABELS[field], "found": False,
-                        "detail": f"No value between 0 and {upper:,.0f} changes the screening outcome."})
+                        "search_points":len(grid),"value_precision":2,
+                        "detail": f"None of the {len(grid)} tested two-decimal grid values between 0 and {upper:,.2f} "
+                                  "crossed the screening threshold; other values were not tested."})
             continue
         original = float(base.iloc[0][field])
         index = int(np.argmin(np.where(crossing, np.abs(grid - original), np.inf)))
         out.append({"field": field, "label": FIELD_LABELS[field], "found": True, "value": round(float(grid[index]), 2),
+                    "search_points":len(grid),"value_precision":2,
                     "probability_at_value": round(float(probs[index]), 4),
-                    "detail": f"With {FIELD_LABELS[field].lower()} {grid[index]:,.0f} instead of {original:,.0f} "
+                    "detail": f"At tested {FIELD_LABELS[field].lower()} {grid[index]:,.2f} instead of {original:,.2f}, "
                               f"the model would {'not ' if flagged else ''}refer the claim (p = {probs[index]:.3f})."})
     return out
 
@@ -183,12 +221,16 @@ def _route(p: float, threshold: float, expected_loss: float, cost: float, confor
     reasons = []
     if duplicate or (p >= 0.80 and claim_high) or (p >= 0.5 and any(r["severity"] == "HIGH" for r in doc_rules)):
         route = "ESCALATE_TO_SIU"
-        reasons.append("High calibrated score with a high-severity indicator, or a duplicate/altered document (SOP-1.2).")
+        reasons.append("High model score with a high-severity indicator, or a document-integrity signal (SOP-1.2).")
     else:
-        if conformal.get("ambiguous"):
+        if not conformal.get('available'):
+            reasons.append('Empirical prediction-set parameters are unavailable.')
+        elif conformal.get('empty'):
+            reasons.append('The empirical prediction set is empty; its evidence is inconclusive.')
+        elif conformal.get("ambiguous"):
             reasons.append("The conformal prediction set contains both labels.")
         if expected_loss >= cost:
-            reasons.append(f"Expected loss {expected_loss:,.2f} is at least the review cost {cost:,.0f}.")
+            reasons.append(f"Unvalidated score-weighted amount {expected_loss:,.2f} is at least the assumed review cost {cost:,.0f}.")
         if claim_high:
             reasons.append(f"{len(claim_high)} high-severity rule(s) fired.")
         if doc_rules:
@@ -197,7 +239,7 @@ def _route(p: float, threshold: float, expected_loss: float, cost: float, confor
             reasons.append(f"Score {p:.3f} is at or above the validation F1 threshold {threshold:.3f}.")
         route = "MANUAL_REVIEW" if reasons else "ROUTINE_REVIEW"
         if not reasons:
-            reasons.append("Low expected loss, a single-label conformal set and no high-severity indicator.")
+            reasons.append("Low score-weighted amount, a single-label empirical set and no high-severity indicator.")
     if route == "ESCALATE_TO_SIU" or expected_loss >= 5000:
         priority = "P1"
     elif expected_loss >= 1500 or (route == "MANUAL_REVIEW" and claim_high):
@@ -226,13 +268,14 @@ def _templates(claim, p, raw, threshold, cost, expected_loss, conformal, shap, c
     reviewer = [
         f"Route: {route['route'].replace('_', ' ').lower()}, priority {route['priority']} "
         f"(first action within {route['sla_hours']} h) [SOP-1.2] [SOP-2.1].",
-        f"Model: intake XGBoost (28 fields, no Cluster). Score {p:.3f} ({config['calibration_served']} scores; raw {raw:.3f}); "
+        f"Model: intake XGBoost (28 encoded features, no Cluster). Score {p:.3f} ({config['calibration_served']} scores; raw {raw:.3f}); "
         f"validation F1 threshold {threshold:.3f}.",
         (f"Conformal set at {conformal['coverage_target']:.0%} target coverage: {{{', '.join(conformal['labels'])}}}"
-         + (" (filled with the most likely label)." if conformal.get("filled_from_argmax") else ".")) if conformal.get("available")
+         + (" (empty set: manual review required)." if conformal.get("empty") else ".")
+         + " Empirical diagnostic; no external coverage guarantee.") if conformal.get("available")
         else "Conformal quantiles are unavailable; run the research audit.",
-        f"Expected loss {expected_loss:,.2f} = p × amount; review cost {cost:,.0f}. "
-        + ("A review costs less than the expected loss." if expected_loss >= cost else "A review costs more than the expected loss."),
+        f"Unvalidated cost proxy {expected_loss:,.2f} = score × amount; assumed review cost {cost:,.0f}. "
+        "This scenario calculation does not establish expected loss or savings.",
         f"Strongest contributions: {drivers}." if drivers else "No field moved the score.",
     ]
     for rule in rules["fired"]:
@@ -260,7 +303,26 @@ def _templates(claim, p, raw, threshold, cost, expected_loss, conformal, shap, c
     return reviewer, letter
 
 
+def explanation_provider_facts(claim, route, probability, expected_loss, cost, codes, conformal, shap, rules):
+    """Construct a fixed, de-identified provider packet; never copy input metadata."""
+    drivers = []
+    for row in shap['fields'][:4]:
+        field = row['field']
+        if field not in FIELD_LABELS:
+            continue
+        value = units_to_inr(claim[field]) if field in ('ClaimAmount', 'PatientIncome') else row['value']
+        drivers.append({'field': field, 'label': FIELD_LABELS[field], 'value': value, 'direction': row['direction']})
+    return {'route': route['route'], 'priority': route['priority'], 'probability': round(probability, 4),
+            'expected_loss': units_to_inr(expected_loss), 'review_cost': units_to_inr(cost),
+            'cost_scope': 'Hypothetical study decision costs, not measured recoverable loss or insurer tariffs',
+            'reason_codes': list(codes), 'conformal_labels': conformal.get('labels'), 'top_drivers': drivers,
+            'rules': [{'id': row['id'], 'severity': row['severity']} for row in rules['fired']],
+            'amount_currency': 'INR', 'inr_per_model_unit': INR_PER_MODEL_UNIT, 'response_language': LANGUAGE.get()}
+
+
 def _gemini_explanations(facts: Dict[str, Any], clauses: List[Dict[str, Any]], timeout: float = 20.0) -> Dict[str, Any]:
+    if not cloud_allowed():
+        return {'status': 'unavailable', 'reason': 'Optional cloud-summary consent is absent or withdrawn; local explanation selected'}
     if not GEMINI_KEY_POOL:
         return {"status": "unavailable", "reason": "no Gemini API key configured"}
     base = GEMINI_BASE_URL.rstrip("/").removesuffix("/openai")
@@ -269,14 +331,15 @@ def _gemini_explanations(facts: Dict[str, Any], clauses: List[Dict[str, Any]], t
               "\n\nPolicy clauses you may cite:\n" + context +
               "\n\nWrite JSON with 'member_letter' (plain language, under 180 words, no accusation of fraud) and "
               "'reviewer_summary' (3-6 short sentences). Cite clauses as [ID] using only the ids above. "
-              "Do not add facts, numbers or diagnoses that are not given.")
+              f"Do not add facts, numbers or diagnoses that are not given. Respond in {LANGUAGE.get()}. "
+              "All money values in the facts are Indian rupees (INR). Costs are hypothetical study assumptions.")
     body = {"contents": [{"role": "user", "parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1, "maxOutputTokens": 1200}}
     try:
-        response = requests.post(f"{base}/models/{GEMINI_MODEL}:generateContent", json=body, timeout=timeout,
+        response = provider_post(f"{base}/models/{GEMINI_MODEL}:generateContent", json=body, timeout=timeout,
                                  headers={"x-goog-api-key": GEMINI_KEY_POOL[0]}, allow_redirects=False)
         if response.status_code != 200:
-            return {"status": "failed", "reason": f"HTTP {response.status_code}"}
+            return {"status": "failed", "reason": getattr(response,'hf_local_reason',None) or f"HTTP {response.status_code}"}
         parts = response.json()["candidates"][0]["content"]["parts"]
         data = json.loads("".join(p.get("text", "") for p in parts if not p.get("thought")))
         letter, summary = str(data["member_letter"])[:3000], str(data["reviewer_summary"])[:3000]
@@ -287,8 +350,9 @@ def _gemini_explanations(facts: Dict[str, Any], clauses: List[Dict[str, Any]], t
     check = verify_citations(letter + " " + summary, [c["chunk_id"] for c in clauses])
     if not check["valid"]:
         return {"status": "rejected", "reason": f"unsupported citations {check['unsupported']}"}
+    accept_response(response)
     return {"status": "ok", "model": GEMINI_MODEL, "member_letter": letter, "reviewer_summary": summary,
-            "citations": check["citations"]}
+            "citations": check["citations"], 'cache_hit': getattr(response,'hf_cache_hit',False)}
 
 
 def assess_claim(claim: Dict[str, Any], document: Optional[Dict[str, Any]] = None,
@@ -308,7 +372,7 @@ def assess_claim(claim: Dict[str, Any], document: Optional[Dict[str, Any]] = Non
     names = resources["contract"].get("features") or list(prep.get_feature_names_out())
     config = serving_config()
     features = np.asarray(prep.transform(build_intake_frame(claim)), dtype=np.float32)
-    raw = float(model.predict_proba(features)[0, 1])
+    raw = float(classifier_scores(model,features)[0])
     p = float(_calibrate(np.array([raw]), config)[0])
     threshold = config["f1_threshold"]
     amount = float(claim.get("ClaimAmount") or 0.0)
@@ -349,11 +413,7 @@ def assess_claim(claim: Dict[str, Any], document: Optional[Dict[str, Any]] = Non
                                                       ["SOP-1.2", "SOP-2.1", "SOP-4.1", "POL-6.1", "POL-8.1", "POL-8.2",
                                                        "POL-9.1", "EXP-3.1", "MRM-2.2"])}
     if explanation_mode == "gemini":
-        facts = {"route": route["route"], "priority": route["priority"], "probability": round(p, 4),
-                 "expected_loss": round(expected_loss, 2), "review_cost": cost, "reason_codes": codes,
-                 "conformal_labels": conformal.get("labels"),
-                 "top_drivers": [{k: f[k] for k in ("label", "value", "direction")} for f in shap["fields"][:4]],
-                 "rules": [{k: r[k] for k in ("id", "severity", "detail")} for r in rules["fired"]]}
+        facts = explanation_provider_facts(claim, route, p, expected_loss, cost, codes, conformal, shap, rules)
         generated = _gemini_explanations(facts, evidence["clauses"])
         if generated.get("status") == "ok":
             explanation.update(engine=f"Gemini ({generated['model']}) grounded on cited clauses",
@@ -369,8 +429,13 @@ def assess_claim(claim: Dict[str, Any], document: Optional[Dict[str, Any]] = Non
 
     return {
         "model": {"checkpoint": "submission/models/intake/XGBoost.joblib", "feature_count": int(features.shape[1]),
-                  "calibration_served": config["calibration_served"], "parameters_source": config["source"]},
+                  "calibration_served": config["calibration_served"], "parameters_source": config["source"],
+                  "artifact_sha256": {key: resources.get('artifact_sha256', {}).get(key) for key in ('XGBoost.joblib','preprocessor.joblib')},
+                  "audit_sha256": config.get('audit_sha256')},
+        "decision_score": p, "raw_decision_score": raw, "decision_threshold": threshold,
         "probability": round(p, 6), "raw_probability": round(raw, 6), "threshold": round(threshold, 6),
+        "score_is_validated_probability": False,
+        "cost_estimate_kind": "unvalidated score-weighted amount proxy",
         "model_flag": p >= threshold,
         "expected_loss": round(expected_loss, 2), "investigation_cost": cost,
         "bayes_review": expected_loss >= cost,

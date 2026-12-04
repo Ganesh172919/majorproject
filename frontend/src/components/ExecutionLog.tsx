@@ -1,5 +1,10 @@
+import { apiFetch as fetch } from "../lib/api"
+import { modelClaimToInr } from "../lib/format"
+import { usePlatformConfig } from "../lib/platform"
+import { formatFixed, formatTime } from "../lib/format"
 import { useEffect, useState } from 'react'
 import { markSignedOut } from '../lib/auth'
+import { detectParadigm, isInferenceRoute, summariseInference, type LogStage, type Paradigm } from '../lib/inferenceLog'
 
 /**
  * Execution-log boxes for the dashboard.
@@ -9,55 +14,14 @@ import { markSignedOut } from '../lib/auth'
  * which service answered), so the box shows the real result, not just a status.
  * Request bodies, cookies and credentials are never recorded.
  */
-type Stage = { agent: string; status: string; latency_ms?: number }
 type Entry = {
   id: number; time: string; method: string; path: string; status: string; ms: number
-  summary?: string; stages?: Stage[]; paradigm?: 'ML' | 'DL' | 'AGENT' | 'DECISION' | 'SYS'
+  summary?: string; stages?: LogStage[]; paradigm?: Paradigm
 }
-const entries: Entry[] = []
+type LoggedFetch = typeof window.fetch & { __executionLog?: boolean; __executionLogStore?: { entries: Entry[]; sequence: number } }
+const store = (window.fetch as LoggedFetch).__executionLogStore ?? { entries: [], sequence: 0 }
+const entries: Entry[] = store.entries
 const fetchOriginal = window.fetch.bind(window)
-let sequence = 0
-const MODEL_ROUTES = ['/api/ml/predict', '/api/dl/predict', '/agentic/predict', '/api/chat', '/api/decision/custom']
-
-function detectParadigm(path: string): Entry['paradigm'] {
-  if (path.includes('/api/ml/predict')) return 'ML'
-  if (path.includes('/api/dl/predict')) return 'DL'
-  if (path.includes('/agentic/predict')) return 'AGENT'
-  if (path.includes('/api/decision/custom')) return 'DECISION'
-  return 'SYS'
-}
-
-function summarise(path: string, data: any): Pick<Entry, 'summary' | 'stages' | 'paradigm'> {
-  const paradigm = detectParadigm(path)
-  if (!data || typeof data !== 'object') return { paradigm }
-  if (path === '/agentic/predict' && Array.isArray(data.audit_trail)) {
-    return {
-      paradigm: 'AGENT',
-      summary: `${data.prediction} · score ${Number(data.fraud_score).toFixed(3)} · ${data.model_name} · ${data.served_by ?? 'agentic service'}`,
-      stages: data.audit_trail.map((s: any) => ({ agent: s.agent, status: s.status, latency_ms: s.latency_ms })),
-    }
-  }
-  if (path === '/api/chat') {
-    return { paradigm: 'SYS', summary: `${Object.keys(data.responses ?? {}).length} answer card(s) · source ${data.source ?? 'n/a'}` }
-  }
-  if (path === '/api/decision/custom' && data.decision_audit) {
-    const decision = data.decision_audit
-    const source = decision.decision_source === 'live_decisions' ? 'Live decision model' : decision.requested_provider === 'heuristic' ? 'Local rules' : 'Local fallback'
-    return {
-      paradigm: 'DECISION',
-      summary: `${source} · ${decision.verdict.replaceAll('_', ' ')}${decision.provider_fallback_reason && source === 'Local fallback' ? ' · ' + decision.provider_fallback_reason : ''}`,
-      stages: (data.telemetry?.stages ?? []).map((stage: {stage: string; status: string; latency_ms: number}) => ({agent: stage.stage, status: stage.status, latency_ms: stage.latency_ms})),
-    }
-  }
-  if (typeof data.fraud_score === 'number') {
-    return {
-      paradigm,
-      summary: `${data.model_name} → ${data.prediction} · score ${data.fraud_score.toFixed(4)} · ${data.feature_count} features${data.score_is_calibrated ? '' : ' · uncalibrated'}`
-    }
-  }
-  if (typeof data.detail === 'string') return { paradigm, summary: data.detail }
-  return { paradigm }
-}
 
 function publish(entry: Entry) {
   entries.push(entry)
@@ -72,8 +36,8 @@ if (!(window.fetch as any).__executionLog) {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, location.href)
     const method = init?.method || 'GET'
     const base: Entry = {
-      id: ++sequence,
-      time: new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour12: false }),
+      id: ++store.sequence,
+      time: formatTime(new Date()),
       method,
       path: url.pathname,
       status: 'NETWORK ERROR',
@@ -85,8 +49,10 @@ if (!(window.fetch as any).__executionLog) {
       base.status = String(response.status)
       base.ms = Math.round(performance.now() - start)
       if (response.status === 401 && !url.pathname.startsWith('/api/auth/')) markSignedOut()
-      if (MODEL_ROUTES.includes(url.pathname) && (response.headers.get('content-type') || '').includes('json')) {
-        response.clone().json().then(data => publish({ ...base, ...summarise(url.pathname, data) })).catch(() => publish(base))
+      if (isInferenceRoute(url.pathname) && (response.headers.get('content-type') || '').includes('json')) {
+        response.clone().json().then(data => {
+          for (const summary of summariseInference(url.pathname, data)) publish({ ...base, ...summary, id: ++store.sequence })
+        }).catch(() => publish(base))
       } else {
         publish(base)
       }
@@ -98,6 +64,7 @@ if (!(window.fetch as any).__executionLog) {
     }
   }
   ;(wrapped as any).__executionLog = true
+  ;(wrapped as LoggedFetch).__executionLogStore = store
   window.fetch = wrapped as typeof window.fetch
 }
 
@@ -105,6 +72,7 @@ const statusClass = (status: string) =>
   status.startsWith('2') ? 'ok' : status.startsWith('4') ? 'warn' : 'bad'
 
 export function ExecutionLog() {
+  const { inr_per_model_unit: rate } = usePlatformConfig()
   const [rows, setRows] = useState<Entry[]>([...entries])
   const [filter, setFilter] = useState<'all' | 'models' | 'system'>('all')
   const [runningDemo, setRunningDemo] = useState(false)
@@ -116,7 +84,7 @@ export function ExecutionLog() {
   }, [])
 
   const modelRows = rows.filter(row => row.paradigm !== 'SYS').slice(-12).reverse()
-  const otherRows = rows.filter(row => !MODEL_ROUTES.includes(row.path)).slice(-8)
+  const otherRows = rows.filter(row => row.paradigm === 'SYS').slice(-8)
 
   const handleClear = () => {
     entries.length = 0
@@ -144,25 +112,25 @@ export function ExecutionLog() {
         fetch('/api/ml/predict?model=XGBoost', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(sampleClaim),
+          body: JSON.stringify(modelClaimToInr(sampleClaim, rate)),
           credentials: 'include',
         }),
         fetch('/api/dl/predict?model=TabTransformer', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(sampleClaim),
+          body: JSON.stringify(modelClaimToInr(sampleClaim, rate)),
           credentials: 'include',
         }),
         fetch('/agentic/predict', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(sampleClaim),
+          body: JSON.stringify(modelClaimToInr(sampleClaim, rate)),
           credentials: 'include',
         }),
         fetch('/api/decision/custom', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...sampleClaim, decision_provider: 'heuristic' }),
+          body: JSON.stringify({ ...modelClaimToInr(sampleClaim, rate), decision_provider: 'heuristic' }),
           credentials: 'include',
         }),
       ])
@@ -183,7 +151,7 @@ export function ExecutionLog() {
             </span>
           </h2>
           <p style={{ margin: '0.2rem 0 0', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            Request timings, checkpoint scores, agent stages and Decision Model outcomes.
+            Latest model outputs and gateway events. HTTP timing includes transport; model timing is reported by the server.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
@@ -220,7 +188,7 @@ export function ExecutionLog() {
           style={{ padding: '0.25rem 0.6rem', fontSize: '0.75rem' }}
           onClick={() => setFilter('models')}
         >
-          Model Inferences ({modelRows.length})
+          Model Requests ({modelRows.length})
         </button>
         <button
           className={`inner-tab ${filter === 'system' ? 'active' : ''}`}
@@ -251,7 +219,7 @@ export function ExecutionLog() {
                   )}
                   <code>{row.method} {row.path}</code>
                 </span>
-                <span>{row.status} · {row.ms} ms</span>
+                <span>HTTP {row.status} · {row.ms} ms</span>
               </div>
               {row.summary && <div className="log-box__summary">{row.summary}</div>}
               {row.stages && (
@@ -259,12 +227,12 @@ export function ExecutionLog() {
                   {row.stages.map((stage, index) => (
                     <li key={index}>
                       <strong>{stage.agent}:</strong> {stage.status}
-                      {typeof stage.latency_ms === 'number' ? ` · ${stage.latency_ms.toFixed(2)} ms` : ''}
+                      {typeof stage.latency_ms === 'number' ? ` · ${formatFixed(stage.latency_ms, 2)} ms` : ''}
                     </li>
                   ))}
                 </ol>
               )}
-              <div className="log-box__time">{row.time} IST</div>
+              <div className="log-box__time">{row.time}</div>
             </div>
           )) : (
             <div className="log-box log-box--idle">

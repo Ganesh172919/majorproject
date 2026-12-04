@@ -8,6 +8,7 @@ import argparse
 from datetime import datetime,timezone
 import hashlib
 import json
+import re
 from pathlib import Path
 
 from docx import Document
@@ -37,6 +38,32 @@ def main():
     paper=ROOT/'Approch-1/paper/IEEE_RESEARCH_PAPER.pdf'
     mirror=ROOT/'submission/deliverables/IEEE_RESEARCH_PAPER.pdf'
     if paper.read_bytes()!=mirror.read_bytes():raise ValueError('Research PDF mirrors differ')
+    study_path=ROOT/'submission/results/publication_study.json'
+    study=json.loads(study_path.read_text());sv=json.loads((study_path.parent/'publication_study_verification.json').read_text())
+    study_hash=hashlib.sha256(study_path.read_bytes()).hexdigest()
+    if sv['status']!='passed' or sv['result_sha256']!=study_hash:raise ValueError('Publication study is unverified')
+    names=['model_only','high_rules_only','model_or_high_rule','model_or_uncertainty','full','without_cost_proxy','without_rules','without_uncertainty']
+    source_table=next(b for b in canonical['blocks'] if b['kind']=='table')
+    for key,row in zip(names,source_table['rows'],strict=True):
+        v=study['analysis']['cohorts']['validation']['policies'][key];t=study['analysis']['cohorts']['test']['policies'][key]
+        if row[1:]!=[str(v['referrals']),f"{v['f1']:.4f}",str(t['referrals']),str(t['matrix'][0][1]),f"{t['f1']:.4f}"]:
+            raise ValueError('Canonical policy table differs from checked evidence')
+    abstract=next(b['text'] for b in canonical['blocks'] if b['kind']=='abstract').removeprefix('Abstract - ')
+    abstract_words=len(abstract.split())
+    if not 150<=abstract_words<=250:raise ValueError('Abstract must contain 150-250 words')
+    figure_receipt=json.loads((study_path.parent/'publication_figures.json').read_text())
+    if figure_receipt['source_sha256']!=study_hash:raise ValueError('Publication figures are stale')
+    for name,digest in figure_receipt['figure_sha256'].items():
+        if hashlib.sha256((ROOT/'Approch-1/paper/figures'/name).read_bytes()).hexdigest()!=digest:raise ValueError('Figure changed: '+name)
+    tex=(ROOT/'Approch-1/paper/ieee_paper.tex').read_text()
+    if canonical['title'] not in tex or r'\begin{abstract}' not in tex or tex.count(r'\bibitem{')!=8 or '.png}' in tex:
+        raise ValueError('IEEEtran source must preserve canonical title, abstract, eight references and vector figures')
+    font_records=[]
+    with pymupdf.open(paper) as pdf:
+        for xref in sorted({f[0] for p in pdf for f in p.get_fonts()}):
+            name,extension,kind,data=pdf.extract_font(xref)
+            if not data or kind=='Type3':raise ValueError('Conference PDF contains unembedded/Type3 font: '+name)
+            font_records.append({'name':name,'type':kind,'embedded':True})
     page_counts=[]
     for path in [paper,args.word_pdf]:
         with pymupdf.open(path) as pdf:
@@ -54,6 +81,45 @@ def main():
                 pdf_pages=page_counts[0],word_rendered_pages=page_counts[1],word_tables=table_count,word_figures=figure_count,
                 canonical_blocks_matched=len(canonical['blocks']),all_pages_visually_reviewed=args.reviewed,
                 renderers=['ReportLab','native Microsoft Word','bundled Poppler'],files=files)
+    report.update(publication_study_sha256=study_hash,abstract_words=abstract_words,embedded_fonts=font_records,
+                  ieee_preflight_scope='Local content, geometry and embedded-font checks; no venue-specific or IEEE PDF eXpress certification.')
+    capacity_path=ROOT/'submission/results/capacity_final.json'
+    capacity=json.loads(capacity_path.read_text())
+    if not capacity['target_outcomes']['login_latency_target_passed']:
+        if f"{capacity['target_outcomes']['login_repetitions_meeting_target']} of three repetitions" not in text or f"{capacity['login_burst']['p95_ms']/1000:.2f} seconds" not in text:
+            raise ValueError('Paper must disclose the current observed login latency miss')
+    report['capacity_sha256']=hashlib.sha256(capacity_path.read_bytes()).hexdigest()
+    ai_path=ROOT/'submission/results/ai_functionality_check.json'
+    ai=json.loads(ai_path.read_text())
+    if ai['status']!='passed' or ai['checkpoint_score_comparisons']!=792 or '792 scores' not in text:
+        raise ValueError('Paper omits independently verified AI functionality')
+    report['ai_functionality_sha256']=hashlib.sha256(ai_path.read_bytes()).hexdigest()
+    intelligence_path=ROOT/'submission/results/claim_intelligence_check.json'
+    intelligence=json.loads(intelligence_path.read_text())
+    if intelligence['status']!='passed' or '48 two-decimal counterfactual grids' not in text or '64 empty and 611 singleton sets' not in text:
+        raise ValueError('Paper omits checked intake intelligence scope')
+    report['claim_intelligence_sha256']=hashlib.sha256(intelligence_path.read_bytes()).hexdigest()
+    major_path=ROOT/'submission/results/major_agent_evaluation.json'
+    major=json.loads(major_path.read_text())
+    if major['status']!='passed' or major['cohort']['cases']!=675 or '275' not in text or '216' not in text or '0.2703' not in text:
+        raise ValueError('Paper omits verified major-agent workload and its limits')
+    report['major_agent_sha256']=hashlib.sha256(major_path.read_bytes()).hexdigest()
+    tls=ROOT/'submission/results/tls_transport_check.json'
+    tls_check=json.loads(tls.read_text())
+    if tls_check['status']!='passed' or len(tls_check['checks'])!=8 or not all(c['passed'] for c in tls_check['checks']):
+        raise ValueError('Eight completed HTTPS checks required')
+    if 'Eight loopback HTTPS checks passed' not in text:
+        raise ValueError('Paper omits the verified TLS scope')
+    report['tls_transport_sha256']=hashlib.sha256(tls.read_bytes()).hexdigest()
+    report['india_research_sha256']=hashlib.sha256((ROOT/'Approch-1/research/india_v1/results/research.json').read_bytes()).hexdigest()
+    public_path=ROOT/'Approch-1/research/india_v1/results/public_sensitivity.json'
+    public=json.loads(public_path.read_text())
+    public_check=json.loads((public_path.parent/'public_sensitivity_verification.json').read_text())
+    if public_check['status']!='passed' or public_check['result_sha256']!=hashlib.sha256(public_path.read_bytes()).hexdigest():
+        raise ValueError('Public sensitivity evidence changed since independent replay')
+    if '23 national observations' not in text or f"{public['ppp_reference']['value']:.6f}" not in text:
+        raise ValueError('Paper omits fetched public observations or current PPP vintage')
+    report['public_sensitivity_sha256']=hashlib.sha256(public_path.read_bytes()).hexdigest()
     (ROOT/'submission/results/document_verification.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     with pymupdf.open(paper) as pdf:
         geometry=[]

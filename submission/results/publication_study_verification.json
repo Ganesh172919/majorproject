@@ -1,0 +1,14 @@
+{
+  "recorded_utc": "2026-12-04T05:27:33.278322+00:00",
+  "status": "passed",
+  "checks": {
+    "cohort_cases": 1350,
+    "policies_per_cohort": 8,
+    "paired_contrasts": 6,
+    "fault_families": 15,
+    "fault_checker_rows": 51,
+    "scope": "Arithmetic and measurement-lineage checks, including accepted corruptions; not a defence success or clinical-validation certificate."
+  },
+  "result_sha256": "f951b8d62b99aab08b0d933c7749d4f033bf6fe499d086ff105910786e612651",
+  "verifier_sha256": "f3e5f443b8fe7d179e7c9c95c255086388118d58a4ffa27abcadc6a07157e61b"
+}

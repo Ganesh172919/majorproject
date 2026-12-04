@@ -1,0 +1,180 @@
+{
+  "recorded_utc": "2026-12-04T05:37:42.591071+00:00",
+  "status": "verified_with_limitations",
+  "checks": {
+    "publication-unit": {
+      "passed": 9,
+      "failed": 0
+    },
+    "major-agent-unit": {
+      "passed": 16,
+      "failed": 0
+    },
+    "controls": {
+      "passed": 63,
+      "failed": 0
+    },
+    "adversarial": {
+      "passed": 35,
+      "failed": 0
+    },
+    "release-privacy": {
+      "passed": 5,
+      "failed": 0
+    },
+    "leakage": {
+      "passed": 16,
+      "failed": 0
+    },
+    "adversarial-leakage": {
+      "passed": 17,
+      "failed": 0
+    },
+    "e2e": {
+      "passed": 173,
+      "failed": 0
+    },
+    "portal": {
+      "passed": 55,
+      "failed": 0
+    },
+    "gateway": {
+      "passed": 15,
+      "failed": 0
+    },
+    "frontend": {
+      "passed": 19,
+      "failed": 0
+    },
+    "publication-matched-policy-cases": {
+      "passed": 1350,
+      "failed": 0
+    },
+    "publication-fault-families-executed": {
+      "passed": 15,
+      "failed": 0,
+      "interpretation": "Designed study coverage; coherent corruptions remain accepted."
+    },
+    "publication-website": {
+      "passed": 4,
+      "failed": 0
+    },
+    "tls": {
+      "passed": 8,
+      "failed": 0
+    },
+    "major-agent-https": {
+      "passed": 1,
+      "failed": 0
+    },
+    "major-agent-evidence": {
+      "passed": 675,
+      "failed": 0
+    },
+    "major-counterfactual-rechecks": {
+      "passed": 275,
+      "failed": 0
+    },
+    "major-website": {
+      "passed": 10,
+      "failed": 0
+    },
+    "website-additional": {
+      "passed": 7,
+      "failed": 0
+    },
+    "ai-checkpoint-score-parity": {
+      "passed": 792,
+      "failed": 0
+    },
+    "ai-rule-boundary-http": {
+      "passed": 32,
+      "failed": 0
+    },
+    "ai-gateway-fallback-boundaries": {
+      "passed": 16,
+      "failed": 0
+    },
+    "claim-intelligence-ai": {
+      "passed": 24,
+      "failed": 0
+    },
+    "claim-intelligence-counterfactual-grids": {
+      "passed": 48,
+      "failed": 0
+    },
+    "operations-script-state": {
+      "passed": 8,
+      "failed": 0
+    },
+    "reproduction-negative-controls": {
+      "passed": 2,
+      "failed": 0
+    }
+  },
+  "reviewed_document_pages": 35,
+  "reviewed_defense_slides": 18,
+  "runtime_and_frozen_hashes_unchanged": 410,
+  "protected_task_start_files_unchanged": 148,
+  "frozen_model_and_bill_artifacts_unchanged": 204,
+  "browser_evidence": "Fresh nine-tab dev suite; ten-page 360px English sweep; seven targeted shipped-website scenarios; built-in browser hands-on model and research flows. Deliberate asset failure isolated from happy-path errors.",
+  "capacity_version_note": "Retained dated capacity observation; current changes display twelve existing attribution groups and add a checked aggregate research view, its validator/tests/data and compiled assets. Backend, routing and frozen model bytes match the measured version. Fresh functional/mobile checks cover this revision; no new sustained performance measurement is claimed.",
+  "measured_target_outcomes": {
+    "sustained_hold_passed": true,
+    "login_latency_target_passed": true,
+    "login_repetitions_meeting_target": 3,
+    "production_ready": false,
+    "scope": "Observed local research demonstration; failed proposed targets remain failures and preclude readiness claims."
+  },
+  "runtime_cleanup": {
+    "load_fixture": {
+      "service_roots": 8,
+      "graceful_exit_zero": 8,
+      "not_graceful_before_deadline": 0
+    },
+    "verification_fixture": {
+      "service_roots": 8,
+      "graceful_exit_zero": 8,
+      "not_graceful_before_deadline": 0
+    },
+    "publication_fixture": {
+      "service_roots": 8,
+      "graceful_exit_zero": 8,
+      "not_graceful_before_deadline": 0
+    }
+  },
+  "pytest_command": "Unavailable dependency; the adversarial unittest module ran all 35 checks directly without installing it.",
+  "remaining": [
+    "Grievance contact and actual faculty approval of the draft privacy notice.",
+    "Deployment identity validation; tested TLS uses existing public loopback fixtures.",
+    "Independent labelled external claims and source provenance are required for real-world fraud accuracy or SOTA superiority.",
+    "Sustained cloud-provider and batch/PDF capacity are unmeasured.",
+    "Original ledger legacy reconciliation, backups and institutional signatures remain operator responsibilities.",
+    "These observed shutdowns do not guarantee future teardown. Earlier six-worker deadline misses remain in submission/results/history/2026-12-03-runtime-cleanup.json; the shared grace is now 30 seconds. No causal diagnosis or production readiness guarantee follows."
+  ],
+  "configuration_checker_sha256": "d10d4a530741b38bdc0ed9bc163b1250c75fb38ec9fde71b9bf9e6bfb17e3dd3",
+  "evidence_sha256": {
+    "submission/results/capacity_final.json": "6478577c6546ee0164d93fdc9272e905594fcde733746c46ccf3f526ea539d9f",
+    "submission/results/tls_transport_check.json": "5a53cc0f610b3f2109add9149a26e0f34858a27e57078bf79a9ff2620ff42d15",
+    "submission/results/document_verification.json": "a8ae6f7739ff463bd538d69cc73f496ff6bde4c6c543739cd4bfb0777059596c",
+    "submission/results/report_presentation_verification.json": "ffb9a48e8a35eb7c895de5053fd95662cdacd4df42d8d78dbc73ef8fddfc9527",
+    "submission/results/security_audit.json": "8113899f15f3c5a180675683a4244a67f3d9c74ec1923eeb76886c5bde88295f",
+    "submission/results/browser_submission_check.json": "d0f35d5460af43a3304dc609cde3b273470e236781f76884397db8898b9d1eae",
+    "submission/results/english_browser_check.json": "1f27664c18be4e9aab99007012ec7b81743908990fdb47db6aa50af3d21e1c92",
+    "submission/results/website_functional_check.json": "99ae2099451c1ca0f978a4a4291b3c426910b5359121e6a3726398f279527107",
+    "tests/e2e/test_results.json": "3443f6700e5dd31888a32e9c8516f061d8b30188a19b50b74da328f9bc9fa8e4",
+    "Approch-1/research/india_v1/results/research.json": "b11e284a519794b05044d1ae08bbefa69b6a4cb8879f2012f95838d9ea66d39a",
+    "Approch-1/research/india_v1/results/verification.json": "d8c5fa82afe72b211fa4a0d179350fbc5a7933f3f0a186513d8bfa4d7784d398",
+    "Approch-1/research/india_v1/results/public_sensitivity.json": "84540946a17b4af3d693994a47aacb79ede97094950755543b742afb71ca518a",
+    "Approch-1/research/india_v1/results/public_sensitivity_verification.json": "f83ead25dee06bbbd2a83c959701d5afa51d870ac548babc7ab8804bcce38452",
+    "submission/results/version_scope_check.json": "f98e4bf2ccea314a5ddaa56d9e4a0c3c7d46cc606a3163fd0f860994ac390df5",
+    "submission/results/ai_functionality_check.json": "8c33922e19049fa91c4b84000382dc66e4468361b1c72f38deccc83e9d5666c5",
+    "submission/results/claim_intelligence_check.json": "979bf268d01eaed301553a18a79b8f56b1c725201708d6520741563a4da7ba5a",
+    "submission/results/major_agent_evaluation.json": "c3535d3c8bca0d44033ee0782f8650fc9d1a0f0917716b8a1d40382a945ce006",
+    "submission/results/major_browser_check.json": "0210644c2d050dbe7c861b907e0b45a0145b4189a68b624f75517fcbad5c85cd",
+    "submission/results/publication_study.json": "f951b8d62b99aab08b0d933c7749d4f033bf6fe499d086ff105910786e612651",
+    "submission/results/publication_study_verification.json": "9f4ea0817b0f9dd26041f390bfb17a2e2aaf90ac01db675fdd9a485faf15d086",
+    "submission/results/publication_browser_check.json": "8b8eb915ca81023f8ba2d411da4cd45cdc5c59e6feb6ac8dc15b4a6cc42d700d",
+    "submission/results/runtime_cleanup_check.json": "4ee9023694de3f92fa709c42609572a98bb799847928c83057de2c8b003182da"
+  }
+}

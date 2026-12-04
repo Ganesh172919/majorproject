@@ -1,0 +1,37 @@
+{
+  "recorded_utc": "2026-12-04T11:54:39.809785+00:00",
+  "status": "passed",
+  "service_roots": 8,
+  "shutdown_order": [
+    "gateway",
+    "agentic",
+    "portal-4",
+    "portal-3",
+    "portal-2",
+    "portal-1",
+    "ml-2",
+    "ml-1"
+  ],
+  "all_graceful": true,
+  "all_exit_codes_zero": true,
+  "accepted_investigation_completed_during_stop": true,
+  "shutdown_elapsed_seconds": 13.062,
+  "shared_grace_budget_seconds": 60,
+  "per_service_drain_seconds": {
+    "ml-1": 1.372,
+    "ml-2": 1.696,
+    "portal-1": 2.107,
+    "portal-2": 2.241,
+    "portal-3": 1.58,
+    "portal-4": 2.861,
+    "agentic": 0.554,
+    "gateway": 0.188
+  },
+  "scope": "Owned disposable localhost fixture after real model work; not a sustained-load or production certification.",
+  "source_sha256": {
+    "submission/scripts/platform_launcher.py": "3891b8039f165b4b51f18e2c4d22f62ecfa2d8daa4d6ad029b0d5da73aa55bb0",
+    "submission/scripts/run_platform_uvicorn.py": "2a1d984661706e1d4f28d884795f78b7b34863c748d90b32d017bb44befcd4a1",
+    "scripts/verify/verify_ordered_shutdown.py": "cd1a96a006737e72c9308824afca2e4949532e4c9ae24a339c150e9d00f79b48"
+  },
+  "private_lifecycle_sha256": "334331bee99cd4364a0fa74cd9e77ac4d20547b7cfb1088cfb108793dbee96f7"
+}

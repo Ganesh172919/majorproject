@@ -1,0 +1,202 @@
+{
+  "fixture_scope": "Shape observed from a local fabricated request; all primitive values replaced; not benchmark evidence.",
+  "route": "/api/decision/custom",
+  "response": {
+    "success": false,
+    "request_id": "FIXTURE",
+    "saved_to_claim_id": null,
+    "evidence_scope": "FIXTURE",
+    "additional_evidence": null,
+    "ml_evaluations": {
+      "LogisticRegression": {
+        "probability": 0.25,
+        "prediction": 0.25,
+        "verdict": "FIXTURE",
+        "threshold": 0.25,
+        "latency_ms": 0.25,
+        "category": "FIXTURE",
+        "model_version": "FIXTURE",
+        "feature_count": 0.25
+      },
+      "RandomForest": {
+        "probability": 0.25,
+        "prediction": 0.25,
+        "verdict": "FIXTURE",
+        "threshold": 0.25,
+        "latency_ms": 0.25,
+        "category": "FIXTURE",
+        "model_version": "FIXTURE",
+        "feature_count": 0.25
+      },
+      "XGBoost": {
+        "probability": 0.25,
+        "prediction": 0.25,
+        "verdict": "FIXTURE",
+        "threshold": 0.25,
+        "latency_ms": 0.25,
+        "category": "FIXTURE",
+        "model_version": "FIXTURE",
+        "feature_count": 0.25
+      },
+      "SVM": {
+        "probability": 0.25,
+        "prediction": 0.25,
+        "verdict": "FIXTURE",
+        "threshold": 0.25,
+        "latency_ms": 0.25,
+        "category": "FIXTURE",
+        "model_version": "FIXTURE",
+        "feature_count": 0.25
+      },
+      "GradientBoosting": {
+        "probability": 0.25,
+        "prediction": 0.25,
+        "verdict": "FIXTURE",
+        "threshold": 0.25,
+        "latency_ms": 0.25,
+        "category": "FIXTURE",
+        "model_version": "FIXTURE",
+        "feature_count": 0.25
+      },
+      "DenseMLP": {
+        "probability": 0.25,
+        "prediction": 0.25,
+        "verdict": "FIXTURE",
+        "threshold": 0.25,
+        "latency_ms": 0.25,
+        "category": "FIXTURE",
+        "model_version": "FIXTURE",
+        "feature_count": 0.25
+      }
+    },
+    "xai_explanation": {
+      "method": "FIXTURE",
+      "model_name": "FIXTURE",
+      "score": 0.25,
+      "baseline_score": 0.25,
+      "is_additive": false,
+      "is_causal": false,
+      "interaction_residual": 0.25,
+      "limitation": "FIXTURE",
+      "attributions": [
+        {
+          "feature": "FIXTURE",
+          "impact_score": 0.25,
+          "normalized_importance": 0.25,
+          "replacement_score": 0.25,
+          "direction": "FIXTURE"
+        },
+        {
+          "feature": "FIXTURE",
+          "impact_score": 0.25,
+          "normalized_importance": 0.25,
+          "replacement_score": 0.25,
+          "direction": "FIXTURE"
+        }
+      ],
+      "all_attributions": [
+        {
+          "feature": "FIXTURE",
+          "impact_score": 0.25,
+          "normalized_importance": 0.25,
+          "replacement_score": 0.25,
+          "direction": "FIXTURE"
+        },
+        {
+          "feature": "FIXTURE",
+          "impact_score": 0.25,
+          "normalized_importance": 0.25,
+          "replacement_score": 0.25,
+          "direction": "FIXTURE"
+        }
+      ],
+      "top_risk_factors": [
+        {
+          "feature": "FIXTURE",
+          "impact_score": 0.25,
+          "normalized_importance": 0.25,
+          "replacement_score": 0.25,
+          "direction": "FIXTURE"
+        },
+        {
+          "feature": "FIXTURE",
+          "impact_score": 0.25,
+          "normalized_importance": 0.25,
+          "replacement_score": 0.25,
+          "direction": "FIXTURE"
+        }
+      ],
+      "top_protective_factors": [
+        {
+          "feature": "FIXTURE",
+          "impact_score": 0.25,
+          "normalized_importance": 0.25,
+          "replacement_score": 0.25,
+          "direction": "FIXTURE"
+        },
+        {
+          "feature": "FIXTURE",
+          "impact_score": 0.25,
+          "normalized_importance": 0.25,
+          "replacement_score": 0.25,
+          "direction": "FIXTURE"
+        }
+      ],
+      "tree_shap": {
+        "available": false,
+        "reason": "FIXTURE"
+      }
+    },
+    "decision_audit": {
+      "success": false,
+      "engine": "FIXTURE",
+      "provider": "FIXTURE",
+      "verdict": "FIXTURE",
+      "adjudication_decision": "FIXTURE",
+      "confidence_score": 0.25,
+      "confidence_kind": "FIXTURE",
+      "consensus_ml_risk": 0.25,
+      "clinical_reasoning": "FIXTURE",
+      "financial_risk_assessment": "FIXTURE",
+      "flagged_indicators": [],
+      "recommended_actions": [
+        "FIXTURE",
+        "FIXTURE"
+      ],
+      "model_used": "FIXTURE",
+      "requires_human_review": false,
+      "decision_source": "FIXTURE",
+      "requested_provider": "FIXTURE",
+      "provider_attempts": [],
+      "custom_model_requested": null,
+      "decision_focus": "FIXTURE",
+      "latency_seconds": 0.25
+    },
+    "review_handoff": {
+      "route": "FIXTURE",
+      "reason": "FIXTURE",
+      "agent_route": null,
+      "decision_route": "FIXTURE",
+      "checks": []
+    },
+    "telemetry": {
+      "run_type": "FIXTURE",
+      "stages": [
+        {
+          "stage": "FIXTURE",
+          "status": "FIXTURE",
+          "latency_ms": 0.25,
+          "detail": "FIXTURE"
+        },
+        {
+          "stage": "FIXTURE",
+          "status": "FIXTURE",
+          "latency_ms": 0.25,
+          "detail": "FIXTURE"
+        }
+      ],
+      "total_latency_ms": 0.25,
+      "decision_source": "FIXTURE"
+    }
+  }
+}

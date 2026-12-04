@@ -7,6 +7,7 @@ Run from any directory with the repository's Python environment.
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import sqlite3
 import sys
@@ -20,15 +21,27 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+# Explicit fictional fixture. These values previously came from demo schema
+# defaults; production intake must now reject missing patient evidence.
+CONTROL = {'PatientAge':45,'PatientGender':'F','PatientIncome':55000.,'PatientMaritalStatus':'Married',
+           'PatientEmploymentStatus':'Employed','ProviderSpecialty':'Cardiology','ClaimType':'Inpatient',
+           'ClaimSubmissionMethod':'Online','ClaimAmount':12500.,'ClaimDate':'2024-03-15','Cluster':1}
+
 
 def main() -> int:
+    # Explicit shell values win over dotenv. This suite must never use live keys.
+    for provider in ('OPENROUTER', 'GROQ', 'GEMINI', 'FIREWORKS', 'GOOGLE', 'OPENAI'):
+        for suffix in ('API_KEY', 'FALLBACK_KEY', 'KEY_POOL', 'API_KEYS'):
+            os.environ[f'{provider}_{suffix}'] = ''
+    for variable in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'TORCH_NUM_THREADS'):
+        os.environ[variable] = '1'
     results = []
     started = time.perf_counter()
     report_path = ROOT / 'evaluation' / 'webapp_validation.json'
     with tempfile.TemporaryDirectory(prefix='claim-fraud-tests-') as temporary:
         snapshot = Path(temporary) / 'test.db'
         source = ROOT / 'database' / 'claims_decision.db'
-        with closing(sqlite3.connect(source)) as src, closing(sqlite3.connect(snapshot)) as dst:
+        with closing(sqlite3.connect(source.as_uri()+'?mode=ro',uri=True)) as src, closing(sqlite3.connect(snapshot)) as dst:
             src.backup(dst)
         os.environ['DATABASE_PATH'] = str(snapshot)
         from fastapi.testclient import TestClient
@@ -69,7 +82,10 @@ def main() -> int:
                 check(f'GET {path}', lambda path=path: require(client.get(path).status_code == 200, path))
 
             def library_previews():
-                for key, expected in [('paper', 10), ('presentation', 18), ('report', None), ('technical', None), ('statement', None)]:
+                receipt=json.loads((ROOT.parent/'submission/results/document_verification.json').read_text())
+                paper=ROOT/'paper/IEEE_RESEARCH_PAPER.pdf'
+                require(receipt['files']['Approch-1/paper/IEEE_RESEARCH_PAPER.pdf']['sha256']==hashlib.sha256(paper.read_bytes()).hexdigest(), 'Paper receipt hash is stale')
+                for key, expected in [('paper', receipt['pdf_pages']), ('presentation', 18), ('report', None), ('technical', None), ('statement', None)]:
                     info = get_json(f'/api/library/{key}')
                     pages = info['pages']
                     require(pages == expected if expected else pages > 0, f'{key} page count: {pages}')
@@ -90,11 +106,11 @@ def main() -> int:
             # Guests may browse evidence but cannot run models or read private data.
             def guest_boundaries():
                 for path in ['/api/evaluate', '/api/agentic/investigate', '/api/simulate', '/api/decision/custom']:
-                    require(client.post(path, json={'ClaimAmount': 500}).status_code == 401, f'{path} open to guests')
+                    require(client.post(path, json={**CONTROL,'ClaimAmount':500}).status_code == 401, f'{path} open to guests')
                 require(client.post('/api/batch/evaluate', json={'claims': [{'ClaimAmount': 1}]}).status_code == 401, 'Batch open to guests')
                 for path in ['/api/claims/recent', '/api/users', '/api/diagnostics/requests', '/api/claims/my-history']:
                     require(client.get(path).status_code == 401, f'{path} open to guests')
-                require(client.post('/api/chat', json={'message': 'Explain this', 'claim_data': {'ClaimAmount': 900}}).status_code == 401, 'Model chat open to guests')
+                require(client.post('/api/chat', json={'message': 'Explain this', 'claim_data': {**CONTROL,'ClaimAmount':900}}).status_code == 401, 'Model chat open to guests')
                 require(client.post('/api/chat', json={'message': 'Why PR-AUC?'}).status_code == 200, 'Public project guide blocked')
                 require(client.get('/api/figures/..%2F..%2F.env').status_code == 404, 'Figure path traversal')
             check('Guest boundaries: model routes and private data need sign-in', guest_boundaries)
@@ -114,10 +130,10 @@ def main() -> int:
                 require({item['id'] for item in data['openrouter_free_models']} ==
                         {'respan/span-01-lite:free', 'parallel/decisions-fast:free'}, 'Unexpected decision models')
                 require(all('key' not in k or isinstance(v, (int, bool)) for p in data['providers'].values() for k, v in p.items()), 'Key material exposed')
-                require(client.post('/api/decision/custom', json={'ClaimAmount': 900, 'decision_provider': 'openrouter', 'decision_model_id': 'openai/gpt-5'}).status_code == 422, 'Paid model accepted')
-                require(client.post('/api/decision/custom', json={'ClaimAmount': 900, 'decision_provider': 'openrouter', 'decision_model_id': 'bad model id'}).status_code == 422, 'Malformed model id accepted')
-                require(client.post('/api/decision/custom', json={'decision_provider': 'gemini'}).status_code == 422, 'Legacy decision provider accepted')
-                local = client.post('/api/decision/custom', json={'ClaimAmount': 900, 'decision_provider': 'heuristic'})
+                require(client.post('/api/decision/custom', json={**CONTROL,'ClaimAmount':900,'decision_provider':'openrouter','decision_model_id':'openai/gpt-5'}).status_code == 422, 'Paid model accepted')
+                require(client.post('/api/decision/custom', json={**CONTROL,'ClaimAmount':900,'decision_provider':'openrouter','decision_model_id':'bad model id'}).status_code == 422, 'Malformed model id accepted')
+                require(client.post('/api/decision/custom', json={**CONTROL,'decision_provider':'gemini'}).status_code == 422, 'Legacy decision provider accepted')
+                local = client.post('/api/decision/custom', json={**CONTROL,'ClaimAmount':900,'decision_provider':'heuristic'})
                 require(local.status_code == 200 and local.json()['decision_audit']['decision_source'] == 'local_policy', local.text[:300])
                 decision_stage = next(s for s in local.json()['telemetry']['stages'] if s['stage'] == 'Decision model')
                 require(decision_stage['status'] == 'LOCAL', 'Local decision mislabelled as cloud PASS')
@@ -148,6 +164,7 @@ def main() -> int:
                 {'PatientAge': 45, 'ClaimAmount': 0, 'PatientIncome': 0, 'Cluster': 3},
                 {'PatientAge': 120, 'ClaimAmount': 1000000, 'PatientIncome': 10000, 'ClaimSubmissionMethod': 'Phone', 'Cluster': 2},
             ]
+            cases = [{**CONTROL,**case} for case in cases]
             for index, fields in enumerate(cases):
                 def evaluate(fields=fields):
                     response = client.post('/api/evaluate', json={**fields, 'decision_provider': 'heuristic'})
@@ -175,16 +192,16 @@ def main() -> int:
                 check(f'Diverse claim {index+1}: ML, DL, Agent K, decision, XAI, persistence and timings', evaluate)
 
             for fields in [{'PatientAge':-1}, {'PatientAge':121}, {'ClaimAmount':-1}, {'PatientGender':'invalid'}, {'ProviderSpecialty':'Unknown'}, {'ClaimDate':'2024-02-30'}, {'ClaimDate':'yesterday'}, {'Cluster':4}, {'decision_provider':'typo'}, {'feature_track':'typo'}, {'ClaimStatus':'Denied'}, {'ClaimLegitimacy':'Fraud'}]:
-                check(f'Reject malformed input {next(iter(fields))}={next(iter(fields.values()))}', lambda fields=fields: require(client.post('/api/evaluate', json=fields).status_code == 422, 'Malformed input accepted'))
-            check('Reject nonfinite amount', lambda: require(client.post('/api/evaluate', content='{"ClaimAmount": Infinity}', headers={'Content-Type':'application/json'}).status_code == 422, 'Nonfinite input accepted'))
+                check(f'Reject malformed input {next(iter(fields))}={next(iter(fields.values()))}', lambda fields=fields: require(client.post('/api/evaluate', json={**CONTROL,**fields}).status_code == 422, 'Malformed input accepted'))
+            check('Reject nonfinite amount', lambda: require(client.post('/api/evaluate', content=json.dumps({**CONTROL,'ClaimAmount':float('inf')}), headers={'Content-Type':'application/json'}).status_code == 422, 'Nonfinite input accepted'))
 
             def simulate():
-                data = client.post('/api/simulate', json={'ClaimAmount':5000}).json()
+                data = client.post('/api/simulate', json={**CONTROL,'ClaimAmount':5000}).json()
                 require(data['method'] == 'six_model_inference', 'Not actual inference')
                 require(abs(data['consensus_risk'] - np.mean(list(data['model_scores'].values()))) < 1e-10, 'Consensus mismatch')
             check('What-if slider runs real read-only model inference', simulate)
             check('Empty batch rejected', lambda: require(client.post('/api/batch/evaluate',json={'claims':[]}).status_code==400, 'Empty batch accepted'))
-            check('Invalid batch row rejected', lambda: require(client.post('/api/batch/evaluate',json={'claims':[{'PatientAge':-10}]}).status_code==422, 'Invalid batch accepted'))
+            check('Invalid batch row rejected', lambda: require(client.post('/api/batch/evaluate',json={'claims':[{**CONTROL,'PatientAge':-10}]}).status_code==422, 'Invalid batch accepted'))
             def batch():
                 portfolio = get_json('/api/batch/sample-portfolio')
                 saved = {row['id']: row for row in get_all_benchmark_claims(include_indian=False)}
@@ -316,6 +333,8 @@ def main() -> int:
             check('Private claims and dossiers are owner-only; benchmark claims stay public', private_claims)
             def authentication():
                 payload={'username':'integration_test','full_name':'Synthetic Test Student','email':'integration@example.invalid','password':'SyntheticDemoOnly123!'}
+                from src.privacy import PRIVACY_NOTICE_VERSION
+                payload.update(consent_account=True, adult_confirmed=True, notice_version=PRIVACY_NOTICE_VERSION)
                 registered=client.post('/api/auth/register',json=payload)
                 require(registered.status_code==200, registered.text)
                 require('httponly' in registered.headers.get('set-cookie','').lower(),'Session cookie is readable from JavaScript')
@@ -328,9 +347,11 @@ def main() -> int:
                 require(client.get('/api/claims/my-history').status_code==200,'Signed-in history unavailable')
                 from src.database import get_connection
                 with closing(get_connection()) as conn:
-                    row = conn.execute("SELECT password_hash, session_token FROM users WHERE username='integration_test'").fetchone()
+                    from src.database import hash_session_token
+                    row = conn.execute("SELECT u.password_hash, u.session_token, s.token_hash FROM users u JOIN user_sessions s ON s.user_id=u.id WHERE u.username='integration_test' AND s.token_hash=?",
+                                       (hash_session_token(client.cookies.get('hf_session')),)).fetchone()
                 require(row['password_hash'].startswith('pbkdf2_sha256$600000$'), 'Password not hashed with 600k PBKDF2')
-                require(len(row['session_token']) == 64 and client.cookies.get('hf_session') != row['session_token'], 'Session token stored in plaintext')
+                require(row['session_token'] is None and len(row['token_hash']) == 64 and client.cookies.get('hf_session') != row['token_hash'], 'Session digest contract violated')
                 for _ in range(5):
                     client.post('/api/auth/login', json={'identifier': 'throttle_probe', 'password': 'wrong-password'})
                 require(client.post('/api/auth/login', json={'identifier': 'throttle_probe', 'password': 'wrong-password'}).status_code == 429, 'Brute-force throttle missing')
@@ -347,10 +368,12 @@ def main() -> int:
                             'Seeded credential accepted in service mode')
                     body = {'username':'integration_gate','full_name':'Synthetic Gate Student',
                             'email':'integration-gate@example.invalid','password':'SyntheticGateOnly123!', 'sign_in':False}
+                    from src.privacy import PRIVACY_NOTICE_VERSION
+                    body.update(consent_account=True, adult_confirmed=True, notice_version=PRIVACY_NOTICE_VERSION)
                     created = client.post('/api/auth/register', json=body)
                     require(created.status_code == 200 and 'set-cookie' not in created.headers, 'Registration started a session')
                     require(not get_json('/api/auth/me')['authenticated'], 'New account signed in before login')
-                    require(client.post('/api/evaluate', json={}).status_code == 401, 'Account gate allowed a guest evaluation')
+                    require(client.post('/api/evaluate', json=CONTROL).status_code == 401, 'Account gate allowed a guest evaluation')
                     require(client.post('/api/auth/login', json={'identifier':body['username'], 'password':body['password']}).status_code == 200,
                             'New account could not sign in')
                     require('id="portalWorkspace" class="min-h-screen flex flex-col" hidden' not in client.get('/').text,
@@ -360,7 +383,7 @@ def main() -> int:
                     require('/api/evaluate' not in paths, 'Request logs included another account')
             check('Account creation precedes login and service mode blocks seeded access', account_entry)
             def chat():
-                response=client.post('/api/chat',json={'message':'Explain model risk for this synthetic claim','target':'all','claim_data':{'ClaimAmount':380,'PatientIncome':62000,'PatientAge':8,'ProviderSpecialty':'Pediatrics','ClaimType':'Routine','Cluster':0}})
+                response=client.post('/api/chat',json={'message':'Explain model risk for this synthetic claim','target':'all','claim_data':cases[0]})
                 require(response.status_code==200, response.text[:500])
                 require(len(response.json().get('responses',{}))==4,'Expected four grounded responses')
             check('All four model-chat answers from synthetic claim context', chat)

@@ -2,11 +2,12 @@
     <div class="study-intro">
         <div>
             <h2 id="intel-heading">Claim Intelligence</h2>
-            <p>Calibrated score, conformal set, cost rule, TreeSHAP reasons, counterfactuals, rules and cited policy clauses for one claim.</p>
+            <p>Model score, empirical conformal set, cost simulation, TreeSHAP reasons, counterfactuals, rules and cited study clauses for one claim. These support human review.</p>
         </div>
         <a href="#runLogPanel" class="study-button study-secondary">Execution logs</a>
     </div>
     <form id="intel-form" class="study-card" novalidate>
+        <p>Research demo on synthetic data. Do not enter real patient information. <a href="/privacy">Privacy notice (draft)</a>.</p>
         <fieldset id="intel-fields" class="study-fields">
             <label>Start from a scenario<select id="intel-scenario"></select></label>
             <label>Claim amount<input id="intel-ClaimAmount" type="number" min="0" step="0.01" required></label>
@@ -26,7 +27,7 @@
             <div class="study-fields">
                 <label>Document<input id="intel-file" type="file" accept="application/pdf,image/png,image/jpeg"></label>
             </div>
-            <label class="study-backup"><input type="checkbox" id="intel-cloud"> Allow cloud reading of scanned pages (sends the image to Gemini)</label>
+            <label class="study-backup"><input type="checkbox" id="intel-cloud" disabled> Document images stay local; cloud image extraction is disabled.</label>
             <button type="button" id="intel-analyze-doc" class="study-button study-secondary">Analyse document</button>
             <p id="intel-doc-status" class="study-status" role="status"></p>
             <div id="intel-doc-result" hidden>
@@ -49,9 +50,9 @@
     <div id="intel-results" hidden>
         <div class="study-cards">
             <article class="study-card"><h3>Route</h3><p id="intel-route" class="intel-big"></p><p id="intel-route-detail" class="study-muted"></p></article>
-            <article class="study-card"><h3>Fraud probability</h3><p id="intel-prob" class="intel-big"></p><p id="intel-prob-detail" class="study-muted"></p></article>
-            <article class="study-card"><h3>Conformal set</h3><p id="intel-conformal" class="intel-big"></p><p id="intel-conformal-detail" class="study-muted"></p></article>
-            <article class="study-card"><h3>Expected loss vs review cost</h3><p id="intel-cost" class="intel-big"></p><p id="intel-cost-detail" class="study-muted"></p></article>
+            <article class="study-card"><h3>Model score</h3><p id="intel-prob" class="intel-big"></p><p id="intel-prob-detail" class="study-muted"></p></article>
+            <article class="study-card"><h3>Empirical prediction set</h3><p id="intel-conformal" class="intel-big"></p><p id="intel-conformal-detail" class="study-muted"></p></article>
+            <article class="study-card"><h3>Score-weighted amount vs assumed review cost</h3><p id="intel-cost" class="intel-big"></p><p id="intel-cost-detail" class="study-muted"></p></article>
         </div>
         <p id="intel-limit" class="study-card intel-limit"></p>
         <div class="intel-grid">
@@ -110,7 +111,7 @@
     <div class="study-cards intel-kpis">
         <article class="study-card"><h3>Open</h3><p id="cases-open" class="intel-big">–</p><p id="cases-priority" class="study-muted"></p></article>
         <article class="study-card"><h3>SLA breached</h3><p id="cases-sla" class="intel-big">–</p><p class="study-muted">Open cases past their due time</p></article>
-        <article class="study-card"><h3>Expected loss open</h3><p id="cases-risk" class="intel-big">–</p><p class="study-muted">Sum of p × amount</p></article>
+        <article class="study-card"><h3>Open score-weighted amount</h3><p id="cases-risk" class="intel-big">–</p><p class="study-muted">Unvalidated sum of score × amount</p></article>
         <article class="study-card"><h3>Referral precision</h3><p id="cases-precision" class="intel-big">–</p><p id="cases-closed" class="study-muted"></p></article>
     </div>
     <div class="study-card study-scroll">
@@ -172,12 +173,14 @@
     </section>
     <section class="study-card study-scroll">
         <h3>Repeated stratified 5×5 cross-validation <span id="research-cv-design" class="study-muted"></span></h3>
+        <p class="study-muted">Retrospective workbook diagnostics. Savings columns use assumed study costs and unvalidated score-weighted amounts; they do not measure insurer savings. Subgroup differences do not certify fairness.</p>
         <table class="study-table"><thead><tr><th scope="col">Feature set</th><th scope="col">Model</th><th scope="col">AP [95% CI]</th><th scope="col">ROC-AUC</th><th scope="col">F1</th><th scope="col">ECE raw → isotonic</th><th scope="col">Savings, Bayes</th><th scope="col">Savings, amount only</th></tr></thead><tbody id="research-cv"></tbody></table>
     </section>
     <div id="research-figures" class="intel-figures"></div>
     <div class="intel-grid">
         <section class="study-card study-scroll">
-            <h3>Conformal triage (validation-calibrated)</h3>
+            <h3>Empirical prediction-set diagnostic</h3>
+            <p class="study-muted">Historical audit tables below fill empty sets with the highest-score label. Current Claim Intelligence preserves empty sets and requires manual review. Validation was reused; these tables establish no independent coverage guarantee.</p>
             <table class="study-table"><thead><tr><th scope="col">Model</th><th scope="col">α</th><th scope="col">Fraud cov.</th><th scope="col">Legit cov.</th><th scope="col">Ambiguous</th></tr></thead><tbody id="research-conformal"></tbody></table>
         </section>
         <section class="study-card study-scroll">

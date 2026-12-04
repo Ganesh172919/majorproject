@@ -1,0 +1,113 @@
+{
+  "recorded_utc": "2026-12-04T00:09:50.506205+00:00",
+  "status": "passed",
+  "checks": [
+    {
+      "name": "Verified live gateway TLS identity",
+      "passed": true,
+      "detail": {
+        "protocol": "TLSv1.3",
+        "hostname_verified": true
+      }
+    },
+    {
+      "name": "Default trust rejects the public test CA",
+      "passed": true,
+      "detail": {
+        "certificate_verification_rejected_connection": true
+      }
+    },
+    {
+      "name": "Trusted CA still rejects a mismatched hostname",
+      "passed": true,
+      "detail": {
+        "certificate_verification_rejected_connection": true
+      }
+    },
+    {
+      "name": "HTTPS port does not serve the app over plaintext",
+      "passed": true,
+      "detail": {
+        "plaintext_did_not_serve_application": true
+      }
+    },
+    {
+      "name": "HTTPS readiness, SPA and API boundary",
+      "passed": true,
+      "detail": {
+        "readiness": 200,
+        "spa": 200,
+        "unknown_api": 404,
+        "csp": "self"
+      }
+    },
+    {
+      "name": "Registration and login forward Secure session cookies",
+      "passed": true,
+      "detail": {
+        "independent_sessions": 2,
+        "secure": true,
+        "httponly": true,
+        "same_site": "lax"
+      }
+    },
+    {
+      "name": "HTTPS consent fallback and safe export",
+      "passed": true,
+      "detail": {
+        "optional_cloud_consent": false,
+        "labelled_local_fallback": true,
+        "export_no_store": true
+      }
+    },
+    {
+      "name": "HTTPS erasure revokes both sessions",
+      "passed": true,
+      "detail": {
+        "synthetic_account_erased": true,
+        "other_session_revoked": true,
+        "benchmarks_unchanged": true
+      }
+    }
+  ],
+  "scope": "Real loopback gateway HTTPS using existing public CPython fixtures and a disposable ledger; not deployment certificate validation.",
+  "new_certificates_generated": false,
+  "keys_copied": false,
+  "system_or_browser_trust_changed": false,
+  "certificate_verification": "CERT_REQUIRED; hostname and validity checked; default strict flags retained",
+  "cloud_calls": 0,
+  "tls_version": "TLSv1.3",
+  "certificate_sha256": "157ad69ec0b2a8cbc32f5431b24a2388b9a69bd10650d05337b6de75821ffcd1",
+  "synthetic_account_created": true,
+  "synthetic_account_erased": true,
+  "public_certificate_fixture": "CPython Lib/test/certdata/allsans.pem; pycacert.pem CA",
+  "deployment_certificate_verified": false,
+  "lifecycle": {
+    "ready": true,
+    "service_processes": 8,
+    "graceful_zero_exit_codes": 8
+  },
+  "runtime_source_sha256": {
+    "backend/node-api/src/server.ts": "beaf7e8cdb894db8ccc0545edb27db2b00afb9e1ddcf0051628cfda4351533c1",
+    "backend/node-api/src/routes/auth.ts": "6d3719b95424ca8069dedbdbade2d7a3a0298d5927ff78c264e20520da8ce5e5",
+    "backend/node-api/src/routes/health.ts": "20b79f40b4a748578d3ca3d4ce6c342b2268edcf2a29b2c171b85bb29b1a96a1",
+    "backend/node-api/src/shared/upstream.ts": "6ceba3298eb26c7256791a448281b217368b421b60b8d69af5c6943fbc705efe",
+    "Approch-1/src/auth_and_chat.py": "d777205ef110f64ccf00bf7aa8f37df32905dbb67bd86c179fc699df626e9fe1",
+    "Approch-1/src/database.py": "c256ef9324b336fefd066cd174df156273a53032f84b103c71f5ba01a0fc66ee",
+    "submission/scripts/platform_launcher.py": "5aef05d30c9c956c4226bc4892f5d1f6a5d52817e9ae802c9222e984018783d7",
+    "scripts/load/start_test_platform.py": "a707f666aee8b075c70442269e1648838aa98b2abffe86f2ce275976a0001ca3",
+    "Approach-3-Agentic-AI/app/api/evidence.py": "e7f58ce835e01b735637d32aa456e3d35c7a7b3188467e8300b8cc6ddaa60f22",
+    "Approach-3-Agentic-AI/app/services/evidence_agent.py": "8a367eb7cb4da3a3768ce2835914729bbb31b5a5c08a4060a8816eb551670346",
+    "Approch-1/src/claim_intelligence.py": "90efc646c310f8f600a9dca1c1bfce4a74f5910111714980177f2035fd5adb20",
+    "backend/node-api/src/routes/ml.ts": "1b57102cd90981af155350ab6ffa7abcbf91030106bf7bfe173069670cadea5d"
+  },
+  "source_binding": "Current launcher and model-evidence route bytes stayed fixed through this owned TLS verification.",
+  "major_agent_https_check": {
+    "status": "passed",
+    "verified_content_digest": true,
+    "authenticated_https": true,
+    "model_features": 28,
+    "cloud_calls": 0
+  },
+  "verifier_sha256": "5a688973c64eae671e5ad10f23fbe68c6fb2e994e6b6b448a94db43c7a0dc415"
+}

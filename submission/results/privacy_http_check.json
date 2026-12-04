@@ -1,0 +1,17 @@
+{
+  "recorded_utc": "2026-12-03T03:06:24.793439+00:00",
+  "passed": true,
+  "checks": [
+    "Registration records explicit choices and an HttpOnly session",
+    "Missing optional consent selects labelled local decision support",
+    "Owned saved claim and metadata export without authentication hashes",
+    "Grant/withdrawal is shared across portal instances and sessions",
+    "Correction invalidates gateway profile caches for other sessions",
+    "Password-confirmed erasure revokes other cached sessions and preserves all benchmarks"
+  ],
+  "synthetic_accounts_created": 1,
+  "synthetic_accounts_erased": 1,
+  "cloud_calls": 0,
+  "benchmark_rows_unchanged": 150,
+  "scope": "Owned disposable localhost platform, HTTP only"
+}

@@ -1,0 +1,10 @@
+{
+  "recorded_utc": "2026-12-02T15:35:12.700920+00:00",
+  "status": "passed",
+  "result_sha256": "84540946a17b4af3d693994a47aacb79ede97094950755543b742afb71ca518a",
+  "published_observations_checked": 23,
+  "independent_wdi_responses_matched": 2,
+  "sensitivity_rates_recomputed": 2,
+  "model_case_scores_checked": 1200,
+  "scope": "Public national aggregates and agreement replay on existing synthetic cases; no external fraud accuracy."
+}

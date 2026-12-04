@@ -14,12 +14,13 @@ from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+import publication_report
 
 ROOT=Path(__file__).resolve().parents[2]
 OUT=ROOT/'submission'
 DEST=OUT/'deliverables'
-TITLE='Health Insurance Fraud Detection Project Report'
-DATE='1 December 2026'
+TITLE='Health Insurance Fraud Intelligence: Major Project Report'
+DATE='4 December 2026'
 AUTHORS=[('J. Ganesh','23BDS024','Classical ML, feature engineering, XAI and manuscript'),('M. Jagadeshwar','23BDS033','Deep learning, API services and website integration'),('B. Varshith','23BDS011','Agentic workflow, tool orchestration and audit traces')]
 
 
@@ -30,6 +31,40 @@ def read(path, default=None):
 def recorded_rows():
     rows=list(csv.DictReader((OUT/'results/metrics.csv').open(encoding='utf-8')))
     return [r for r in rows if r['split']=='test' and r['policy']=='validation_f1']
+
+
+def india_chapter():
+    research=read(ROOT/'Approch-1/research/india_v1/results/research.json')
+    capacity=read(OUT/'results/capacity_final.json')
+    public=read(ROOT/'Approch-1/research/india_v1/results/public_sensitivity.json')
+    cohort=research['synthetic_cohort']['rates']['83.0']
+    maximum=max(row['maximum_probability_delta'] for row in research['paired_training']['rows'])
+    return ('10 India Interface, Privacy and Capacity',[
+        '24 additional live Claim Intelligence cases verify the 28-feature checkpoint, calibration and raw TreeSHAP margins. 48 two-decimal counterfactual grids match independent arithmetic; all 32 displayed crossings are rechecked. Eight new uncertainty tests preserve empty sets, reject malformed calibration and prevent rounding-induced false crossings; eight operations-script tests cover stale output, late or failed requests and accurate uncertainty/cost labels. A separate retrospective diagnostic preserves 64 empty and 611 singleton sets on 675 reused holdout cases, with 611 true-label inclusions (90.52%). Empty sets require manual review. Reused validation quantiles establish no independent coverage guarantee; historical filled-set tables remain labelled separately. Scores and score-weighted amounts are unvalidated probability/cost proxies. No clinical counterfactual validity or global continuous minimality is established.',
+        'The interface is English only (en-IN), with Indian digit grouping, INR inputs, IST timestamps and a self-hosted Noto Sans font. The owner removed multilingual requirements. A fixed factor of 83 INR per model unit preserves frozen model inputs. It is a demonstration mapping, not a verified exchange rate. The source workbook currency remains unknown. Valid out-of-range values produce warnings and are not clamped.',
+        f'A 100-case live INR round-trip check reproduced all 1,100 frozen-model scores exactly despite mutations of excluded identifiers and India metadata. Separate paired fits of all six classical models used the same saved partitions, seed 42 and canonical hyperparameters after multiplying both money columns by 83. The maximum probability difference was {maximum:.2e}, and average precision stayed unchanged to floating-point precision.',
+        'A separate authenticated AI audit exactly reconstructs 24 saved heldout vectors and checks 792 single/compare scores against independent frozen-checkpoint calculations within 1e-9, including excluded metadata mutations. Sixteen hand-calculated study-rule boundaries pass 32 HTTP checks. Eighteen AI reliability tests reject invalid probabilities, non-finite margins/logits, invalid reconstruction errors and absent or invalid fitted anomaly thresholds with HTTP 503 and no score or verdict. Guards also cover portal/batch scoring, explanations, calibration and the portable laboratory. The balanced selection tests software parity, not accuracy. The website distinguishes normalized anomaly score from raw MSE and its fitted threshold.',
+        f'The synthetic metadata ablation adds claim mode, policy type, network status and six zones to produce 43 features. Generated metadata is independent of labels and augments 4,500 existing rows without adding independent observations. Results vary by model and cannot establish Indian fraud accuracy. On 50 existing synthetic India cases, eleven frozen models plus the standalone chain have mean pairwise agreement {cohort["mean_pairwise_agreement"]:.4f} and Fleiss kappa {cohort["fleiss_kappa"]:.4f} at factor 83.',
+        'The owner subsequently authorized public-source retrieval. PowerShell downloaded World Bank WDI, RBI/NSO, Ministry of Health/PIB and Parliament/IRDAI publications; Node normalized 23 attributed observations. No Python program generated patient records. These national aggregates contain no complete individual claim inputs or independent fraud labels. Settlement, repudiation and outstanding status are not fraud labels. External precision, recall, F1, calibration and individual score distributions cannot be measured from them.',
+        f'The World Bank 2024 GDP PPP value is {public["ppp_reference"]["value"]:.6f} INR per international dollar, API vintage {public["ppp_reference"]["source_last_updated"]}. A separate no-fit replay of the same 50 existing synthetic cases produced pairwise agreement 0.6145 and Fleiss kappa 0.1601; claim amounts were outside training range for 46/50 cases and income for 31/50. The factor-83 values were 0.8948, 0.7882 and zero out-of-range cases. This sensitivity does not validate PPP for medical claims or establish accuracy. Runtime factor remains 83. National income is not patient income, and a ratio of rounded PM-JAY totals is not an individual claim distribution.',
+        f'The final capacity observation used 1,000 registered fixture accounts, {capacity["load"]["vus"]} active users, a 120-second ramp and a full 600-second hold after login completion. It issued {capacity["load"]["http_requests"]} HTTP requests with {capacity["load"]["http_errors"]} errors. Peak sampled service working set was {capacity["load"]["peak_service_working_set_bytes"]/1024**3:.3f} GiB. The test raised one-IP admission limits explicitly, preserved per-user controls, varied synthetic INR packets and used local decisions. Static latency covers SPA shells. No live LLM, batch/PDF sustained workload or 1,000-concurrent-user claim follows.',
+        f'Harness v4 adds stochastic bounded evidence investigations. All {capacity["load"]["major_agent_evidence_checks"]["all_responses"].get("verified",0)} successful investigator responses pass independent content/claim-binding checks, including {capacity["load"]["major_agent_evidence_checks"]["hold_responses"].get("verified",0)} in the hold at p95 {capacity["load"]["hold_routes"]["evidence_agent"]["p95_ms"]:.2f} ms. There are no partial or invalid agent packets in this run. V4 cannot establish a speedup over earlier different mixes. This concurrent evidence check is distinct from the full 675-case model and explanation study.',
+        f'Three latest simultaneous-login runs each succeeded for all 50 accounts; worst p95 was {capacity["login_burst"]["p95_ms"]/1000:.2f} seconds. The latest series met the proposed 5-second target in {capacity["target_outcomes"]["login_repetitions_meeting_target"]} of three repetitions. Earlier series each had two target misses, including p95 5.37 and 7.35 seconds in one series and 6.64 and 5.13 seconds in another; all 150 attempts in each series succeeded. No causal explanation or production readiness is established. The password work factor remains 600,000 rounds, with four portal processes and one hash slot per process. Lookup readers close before hashing and session creation atomically rechecks credentials. Initial Overview scripts measured {capacity["browser"]["initial_js_gzip_bytes"]:,} bytes gzip and fonts {capacity["browser"]["font_download_bytes"]:,} bytes. The mobile sweep passed all nine tabs and the privacy page at 360 pixels without console errors.',
+        'Registration records explicit account/history consent and an adult declaration. Optional cloud consent starts off and can be withdrawn in the profile. Export, profile correction and password-confirmed active-account erasure were tested across sessions. Provider admission checks current consent before cache/network use, and raw document images are blocked. Notices remain draft pending owner grievance contact and faculty approval. These controls do not establish DPDP compliance. Eight loopback HTTPS checks passed with an existing public test certificate and client-local trust, including Secure cookies and hostname/trust rejection. No certificate was generated or installed; deployment certificates remain unverified.',
+        'The original ledger already contained 155 broken claim-child references in the earliest backup. A backup-first migration preserves all 130 evaluation and 25 audit records losslessly in private quarantine on disposable test copies. Active foreign keys then pass. The real ledger remains unmigrated. Unassigned historical records and filesystem backups require operator reconciliation and are not silently represented as erased.',
+        'Evidence: submission/results/capacity_final.json, submission/results/inr_equivalence.json, Approch-1/research/india_v1/results/research.json and verification.json. Protocols and limitations: docs/records/evaluations/india-v1-research.md and docs/explanation/architecture/single-host-capacity.md. These observations support an academic submission with explicit limits on external and state-of-the-art claims.'])
+
+
+def major_chapter():
+    study=read(OUT/'results/major_agent_evaluation.json');c=study['cohort']
+    return ('11 Major-Project Evidence Investigator and XAI',[
+      'The extension adds a separate authenticated Approach 3 investigator. It obtains actual intake-model evidence from Approach 1, validates it, reflects on uncertainty, model flags and study rules, and conditionally rescores displayed counterfactual candidates. Agent K and the original chain remain separate. This deterministic model-tool planner makes no LLM call and does not present hidden chain of thought as evidence.',
+      'An investigation admits at most three model-tool requests within twelve elapsed seconds, with five-second socket-I/O timeouts. These are not hard real-time guarantees against hostile slow streaming. Authentication revocation or changed lineage aborts; invalid critical evidence returns HTTP 503 without a score. Failed optional rechecks remain unverified and produce partial manual review. All routes require human review.',
+      'Evidence includes full-precision raw/decision scores, a validation threshold, the 28-feature intake contract, model/preprocessor/audit hashes, grouped raw-margin TreeSHAP and local study-clause references. Checks reconstruct the margin and raw-score sigmoid relationship. Attributions describe model behavior, not causation. Empty empirical sets remain empty and require review; reused validation quantiles provide no independent coverage guarantee.',
+      f'All {c["cases"]} reused holdout cases passed live gateway-agent-model verification, with maximum independent checkpoint score delta {study["maximum_score_difference"]}. Reflection was selected for {c["reflection_selected"]} cases; all {c["counterfactual_rechecks_verified"]} displayed candidate rechecks reproduced. Twenty-four excluded-metadata mutations preserved model evidence. No new patient records or served weights were created. Table 4 records the substantial review workload.',
+      'Counting non-routine routes as referrals yields 216 legitimate-labelled referrals and policy F1 0.27027. Broad caution creates false referrals; this does not improve classifier accuracy. The legacy combined policy uses different evidence and is not a controlled planning ablation. Previously inspected source labels cannot establish external fraud accuracy.',
+      'The website exposes structured rationale references, XAI, empirical sets, actual rechecks, study clauses, executed tools and private JSON export. It checks the original canonical payload bytes and parsed content before display. An unkeyed SHA-256 digest detects corruption or mixing, not signed server identity or explanation truth. Edits clear stale output; late and tampered responses are rejected. Sixteen major-agent/load-contract units and ten browser scenarios cover these boundaries, authentication, lineage and 360px layout.',
+      'The predeclared study uses the existing 675-case holdout plus 24 balanced mutation cases. Unknown label/currency provenance, a perfect post-hoc two-field shortcut and test reuse limit interpretation. Independent external data, clinician-rated explanations and subgroup fairness evidence are absent. SHAP (Lundberg and Lee, 2017), ReAct (Yao et al., 2023) and saliency sanity checks (Adebayo et al., 2018) provide context; we reproduce neither LLM ReAct nor model-randomization experiments. No state-of-the-art superiority is established.'])
 
 
 def report_chapters():
@@ -76,7 +111,7 @@ def report_chapters():
       ('9 Lessons Learned and Future Work',[
         'The most useful lessons were methodological: excluding ClaimStatus does not eliminate every leakage risk, a balanced example set cannot estimate natural-prevalence precision, and attractive generated explanations do not independently establish clinical correctness. The Autoencoder failure shows why negative results belong in a defensible submission.',
         'The project remains a local educational prototype with substantial internal benchmark evidence. Unknown data origin, repeated retrospective test use, sensitive demographic variables and absent clinical review limit external conclusions. No subgroup fairness, privacy certification, prospective savings or real-world safety claim is made.',
-        'The next research stage should document source permissions and label construction, isolate an external test cohort, measure subgroup errors with uncertainty and evaluate explanation quality with blinded human reviewers. Operational work would additionally require access control review, data retention policy, load testing on representative hardware and independent security assessment.'])]
+        'The next research stage should document source permissions and label construction, isolate an external test cohort, measure subgroup errors with uncertainty and evaluate explanation quality with blinded human reviewers. Operational work would additionally require access control review, reviewed privacy policy, representative hardware capacity validation and independent security assessment.']),india_chapter(),major_chapter(),publication_report.chapter(ROOT)]
 
 
 def base():
@@ -126,6 +161,7 @@ def table(d,headers,rows):
 def figure(d,name,caption):
     p=OUT/'figures'/name
     if not p.exists():p=ROOT/'Approch-1/paper/figures'/name
+    if not p.exists():raise FileNotFoundError('Required report figure: '+name)
     if p.exists():
         d.add_picture(str(p),width=Inches(6.35))
         q=paragraph(d,caption);q.paragraph_format.space_after=Pt(9)
@@ -138,7 +174,7 @@ def project_report():
     paragraph(d,'INDIAN INSTITUTE OF INFORMATION TECHNOLOGY DHARWAD')
     paragraph(d,TITLE,'Title')
     paragraph(d,'BTech in Data Science and Artificial Intelligence')
-    paragraph(d,'Mini Project 2 student submission')
+    paragraph(d,'Major Project student submission')
     paragraph(d,DATE)
     table(d,['Student','Roll number'],[[a,b] for a,b,_ in AUTHORS])
     paragraph(d,'Faculty adviser: Prof. Ramesh Athe')
@@ -162,19 +198,31 @@ def project_report():
     heading(d,'Executive Abstract',True)
     paragraph(d,'The project connects classical ML, five deep-learning architectures, a bounded agentic investigation workflow and decision support in one local website. The workbook contains 4,500 claims with 6% fraud labels. Shared retrospective model experiments evaluate baseline, intake, no-amount and chronological regimes. Tree ensembles perform strongly internally while an Autoencoder provides a retained negative result. The current 675-case original-checkpoint replay separates classifier scores from referral workloads. Six official TabM checkpoints add a three-seed modern comparison on intake and chronological regimes, without improving the observed RandomForest F1. The system records engine provenance and supports offline fallback. Dataset provenance, retrospective test reuse and lack of clinical validation limit external conclusions.')
     heading(d,'Contents')
-    for title,_ in report_chapters():paragraph(d,title)
-    paragraph(d,'Appendix A  Reproducibility commands and evidence paths')
-    paragraph(d,'Appendix B  Current measured execution results')
-    paragraph(d,'Appendix C  Team ownership and viva material')
-    paragraph(d,'Appendix D  Modern TabM experiment and paired uncertainty')
+    def contents_entry(value):
+        q=paragraph(d,value);q.paragraph_format.space_after=Pt(0)
+        for run in q.runs:run.font.size=Pt(10.5)
+    for title,_ in report_chapters():contents_entry(title)
+    contents_entry('Appendix A  Reproducibility commands and evidence paths')
+    contents_entry('Appendix B  Current measured execution results')
+    contents_entry('Appendix C  Team ownership and viva material')
+    contents_entry('Appendix D  Modern TabM experiment and paired uncertainty')
+    contents_entry('Appendix E  Matched policy and evidence-fault study')
     heading(d,'List of Figures and Tables')
-    paragraph(d,'Figure 1  Verified intake precision-recall curves\nFigure 2  System architecture\nFigure 3  Verified four-regime performance\nTable 1  Shared baseline test metrics\nTable 2  Four-regime F1 comparison\nTable 3  Current workbook replay\nTable 4  Proposed student ownership\nTable 5  Modern TabM seed and ensemble results')
+    paragraph(d,'Figure 1  Verified intake precision-recall curves\nFigure 2  Current service boundaries\nFigure 3  Verified four-regime performance\nTable 1  Shared baseline test metrics\nTable 2  Four-regime F1 comparison\nTable 3  Synthetic India metadata ablation\nTable 4  Major-agent evidence and review workload\nTable 5  Final hold-window HTTP latency\nTable 6  Current workbook replay\nTable 7  Proposed student ownership\nTable 8  Modern TabM seed and ensemble results\nTable 9  Same-model matched routing policies\nTable 10  Controlled evidence-fault outcomes')
     rows=recorded_rows()
     for title,paras in report_chapters():
         heading(d,title,True)
         for text in paras:paragraph(d,text)
+        if title.startswith('10 '):
+            india=read(ROOT/'Approch-1/research/india_v1/results/research.json')
+            caption=paragraph(d,'Table 3. Synthetic metadata ablation at one seed. Historical test reused; no external accuracy inference.')
+            caption.paragraph_format.keep_with_next=True
+            paired_table=table(d,['Model','Base F1','India F1','AP delta'],[[r['model'],f"{r['baseline_f1']:.4f}",f"{r['india_v1_f1']:.4f}",f"{r['india_v1_ap_delta']:+.4f}"] for r in india['paired_training']['rows']])
+            for row in paired_table.rows[:-1]:
+                for cell in row.cells:
+                    for paragraph_in_cell in cell.paragraphs:paragraph_in_cell.paragraph_format.keep_with_next=True
         if title.startswith('3 '):figure(d,'verified_intake_pr.png','Figure 1. Intake precision-recall curves from frozen checkpoint predictions. Prevalence and threshold policy are stated in the accompanying manuscript.')
-        if title.startswith('6 '):figure(d,'system_architecture.png','Figure 2. Project architecture. The live verification report is authoritative for currently running services.')
+        if title.startswith('6 '):figure(d,'system_architecture_current.png','Figure 2. Current independent service boundaries and default localhost ports. The portable lab is a separate entry point.')
         if title.startswith('8 '):
             paragraph(d,'Table 1. Shared historical baseline test metrics at validation-selected F1 thresholds.')
             vals=[r for r in rows if r['scenario']=='baseline']
@@ -182,28 +230,41 @@ def project_report():
             paragraph(d,'Table 2. Test F1 across the stored four regimes. These are retrospective internal results.')
             table(d,['Model','Baseline','Intake','No amount','Temporal'],[[n,*[f"{float(next(r for r in rows if r['scenario']==s and r['model']==n)['f1']):.4f}" for s in ['baseline','intake','no_amount','temporal']]] for n in [r['model'] for r in vals]])
             figure(d,'verified_regime_f1.png','Figure 3. Reproduced four-regime test F1 at validation-selected thresholds. Sensitivity is not causality.')
+        if title.startswith('11 '):
+            major=read(OUT/'results/major_agent_evaluation.json');mc=major['cohort']
+            caption=paragraph(d,'Table 4. Verified major-agent evidence and review workload. Reused internal labels; policy metrics are separate from model accuracy.')
+            caption.paragraph_format.keep_with_next=True
+            table(d,['Quantity','Observed'],[['Cases / source positives',f"{mc['cases']} / {mc['source_positive_labels']}"],['Routine / manual / SIU',f"{mc['routes']['ROUTINE_REVIEW']} / {mc['routes']['MANUAL_REVIEW']} / {mc['routes']['ESCALATE_TO_SIU']}"],['Verified candidate rechecks',str(mc['counterfactual_rechecks_verified'])],['Referral TP / FP / FN / TN','40 / 216 / 0 / 419'],['Referral precision / recall / F1',f"{mc['referral_precision']:.5f} / {mc['referral_recall']:.4f} / {mc['referral_f1']:.5f}"]])
     heading(d,'Appendix A Reproducibility and Evidence',True)
     manifest=read(OUT/'results/run_manifest.json')
     paragraph(d,'Historical training run: '+manifest.get('generated_utc','not recorded')+'; Python '+manifest.get('python','not recorded')+'. Current inference runtime is recorded separately by the new verification report.')
-    for command in ['python submission/scripts/restore_private_inputs.py --legacy','python submission/scripts/audit_research_results.py','python Approch-2-DL/scripts/train_modern_baseline.py --verify-only','python submission/scripts/verify.py','python tests/e2e/run_all_e2e.py','python submission/scripts/audit_release_security.py','python Approch-1/scripts/generate_paper_pdf.py','npm --prefix frontend run build','npm --prefix backend/node-api run build']:
+    for command in ['python submission/scripts/restore_private_inputs.py --legacy','python submission/scripts/audit_research_results.py','python scripts/verify/verify_major_agent.py --offline','python Approch-2-DL/scripts/train_modern_baseline.py --verify-only','python submission/scripts/verify.py','python tests/e2e/run_all_e2e.py','python submission/scripts/audit_release_security.py','python Approch-1/scripts/generate_verified_paper.py','npm --prefix frontend run build','npm --prefix backend/node-api run build']:
         paragraph(d,command)
     paragraph(d,'See the repository runbook for the exact interpreter, launch commands and latest browser report. A command listed here is a reproduction instruction, not evidence that it passed in this document build.')
+    capacity=read(OUT/'results/capacity_final.json')
+    capacity_caption=paragraph(d,'Table 5. Final 100-user hold-window HTTP latency. Targets are proposed.')
+    capacity_caption.paragraph_format.keep_with_next=True
+    capacity_table=table(d,['Route','Requests','p95 ms','Target ms'],[[name,str(row['requests']),str(row['p95_ms']),str(capacity['load']['proposed_hold_checks'].get(name,{}).get('target_p95_ms_below','—'))] for name,row in capacity['load']['hold_routes'].items()])
+    for row in capacity_table.rows[:-1]:
+        for cell in row.cells:
+            for paragraph_in_cell in cell.paragraphs:paragraph_in_cell.paragraph_format.keep_with_next=True
     heading(d,'Appendix B Current Execution Results',True)
     current=read(OUT/'results/workbook_replay_current.json')
     if current:
         paragraph(d,'Source: submission/results/workbook_replay_current.json. All 675 test claims preserve natural source prevalence (40 fraud labels). These original checkpoint operating points differ from validation-selected shared models. DecisionRules measures a referral policy, not a calibrated fraud classifier.')
+        paragraph(d,'Table 6. Original checkpoint and policy replay at historical operating points.')
         table(d,['Model','Precision','Recall','F1','TP / FP / FN'],[[r['model'],*[f'{r[k]:.4f}' for k in ['precision','recall','f1']],f"{r['confusion_matrix'][1][1]} / {r['confusion_matrix'][0][1]} / {r['confusion_matrix'][1][0]}"] for r in current['metrics']])
         paragraph(d,'The combined review handoff refers 219 of 675 cases: 40 fraud labels and 179 legitimate rows. It has recall 1.0000 but referral F1 0.3089. The classifier, rules and combined handoff are distinct tasks. No measured monetary savings or clinical finding follows from these referrals.')
         paragraph(d,'The local full replay median is 191.626 ms and p95 332.628 ms while other jobs shared the workstation. This observation is not isolated HTTP latency, a load-test guarantee or a batch-amortized model benchmark. Cloud outcomes in earlier telemetry are dated records, not evidence of current provider availability.')
     else:paragraph(d,'The current measured execution report was not available at build time. No completion rate or new model metrics are invented. Rebuild this report after the verification script completes.')
     heading(d,'Appendix C Student Ownership and Viva Preparation',True)
-    paragraph(d,'Table 4. Proposed responsibility matrix from the project brief. Confirm actual contributions with each student.')
+    paragraph(d,'Table 7. Proposed responsibility matrix from the project brief. Confirm actual contributions with each student.')
     table(d,['Student','Roll','Proposed responsibility'],AUTHORS)
     paragraph(d,'The accompanying VIVA_VOCE_PREPARATION_GUIDE.md contains more than fifty technical questions and concise answers. PROJECT_LOGBOOK.md distinguishes the proposed September-November schedule from observed verification work. Genuine historical entries must be supplied by the team.')
     heading(d,'Appendix D Modern TabM Results',True)
     modern=read(OUT/'results/modern_baseline.json')
     if modern.get('status')!='completed':raise ValueError('A completed modern experiment is required for the current project report')
-    paragraph(d,'Table 5. Independent seeds and the predeclared three-seed probability mean. Every threshold uses validation labels only. Intake test N=675 (40 fraud labels); chronological test N=671 (37). Whole-day chronological boundaries produce unequal partition sizes.')
+    paragraph(d,'Table 8. Independent seeds and the predeclared three-seed probability mean. Every threshold uses validation labels only. Intake test N=675 (40 fraud labels); chronological test N=671 (37). Whole-day chronological boundaries produce unequal partition sizes.')
     vals=[]
     for regime in modern['results']:
         for run in regime['seed_results']:
@@ -222,12 +283,21 @@ def project_report():
     for name in ['intake','no_amount','no_income','no_amount_no_income']:
         row=next(r for r in cv if r['feature_set']==name and r['model']=='RandomForest')
         paragraph(d,f"RandomForest {name}: mean AP {row['ap']['mean']:.4f}, corrected 95% interval [{row['ap']['ci95'][0]:.4f}, {row['ap']['ci95'][1]:.4f}].")
-    paragraph(d,'RESEARCH_AUDIT.md contains all fold-level summaries, calibration and subgroup diagnostics. Its cost reductions assume a review cost and prevention of fraudulent payment; they are not measured savings. Conformal-style coverage is empirical after validation reuse. The Claim Intelligence/operations extension is not mounted by the current webapp and does not replace deployed selection.')
+    paragraph(d,'RESEARCH_AUDIT.md contains all fold-level summaries, calibration and subgroup diagnostics. Its cost reductions assume a review cost and prevention of fraudulent payment; they are not measured savings. Conformal-style coverage is empirical after validation reuse. The Claim Intelligence/operations extension is mounted by the current webapp; it remains distinct from deployed model selection and the new bounded Approach 3 investigator.')
+    publication_report.appendix(ROOT,d,heading,paragraph,table)
     heading(d,'References',True)
     refs=[('XGBoost','https://arxiv.org/abs/1603.02754'),('Tree and neural tabular benchmarks','https://arxiv.org/abs/2207.08815'),('TabTransformer','https://arxiv.org/abs/2012.06678'),('SHAP','https://arxiv.org/abs/1705.07874'),('ReAct','https://arxiv.org/abs/2210.03629'),('Average precision API','https://scikit-learn.org/stable/modules/generated/sklearn.metrics.average_precision_score.html'),('Leakage prevention','https://scikit-learn.org/stable/common_pitfalls.html'),('Weighted neural loss','https://docs.pytorch.org/docs/stable/generated/torch.nn.BCEWithLogitsLoss.html')]
     for i,(label,url) in enumerate(refs,1):paragraph(d,f'[{i}] {label}. {url}')
     paragraph(d,'[9] TabM: Advancing Tabular Deep Learning with Parameter-Efficient Ensembling (ICLR 2025). https://arxiv.org/abs/2410.24210. Official implementation: https://github.com/yandex-research/tabm')
     paragraph(d,'[10] Accurate predictions on small data with a tabular foundation model (Nature, 2025). https://doi.org/10.1038/s41586-024-08328-6. Related work only; TabPFN was not measured here.')
+    paragraph(d,'[11] World Bank WDI, India GDP PPP, PA.NUS.PPP, vintage 11 November 2026. https://api.worldbank.org/v2/country/IND/indicator/PA.NUS.PPP?format=json&date=2024. Retrieved 2 December 2026; CC BY 4.0 and additional terms.')
+    paragraph(d,'[12] RBI / NSO, Current-price macroeconomic aggregates, table 1, 31 July 2026. https://www.rbi.org.in/scripts/PublicationsView.aspx?Id=23826. Base-year and estimate distinctions retained.')
+    paragraph(d,'[13] Ministry of Health and Family Welfare, Update on AB PM-JAY, PIB, 4 August 2026, release 2294278. https://www.pib.gov.in/PressReleasePage.aspx?PRID=2294278. Rounded cumulative national totals.')
+    paragraph(d,'[14] Ministry of Finance / IRDAI, Rajya Sabha question 2473, annex I, page 2, 17 December 2024. https://sansad.in/getFile/annex/266/AU2473_BlHU8I.pdf?source=pqars. Settlement outcomes are not fraud labels.')
+    paragraph(d,'[15] Adebayo et al., Sanity Checks for Saliency Maps, NeurIPS 2018. https://arxiv.org/abs/1810.03292. Related explanation-validation context; no model-randomization replication is claimed.')
+    paragraph(d,'[16] Yao et al., tau-bench: A benchmark for tool-agent-user interaction in real-world domains, 2024. https://arxiv.org/abs/2406.12045. Related work; no matched comparison is claimed.')
+    paragraph(d,'[17] Zhu et al., Establishing best practices for building rigorous agentic benchmarks, arXiv:2507.02825v5, 2025. https://arxiv.org/abs/2507.02825.')
+    paragraph(d,'[18] Collins et al., TRIPOD+AI statement, BMJ 385:e078378, 2024. https://doi.org/10.1136/bmj-2023-078378. Transparency guidance; no complete clinical reporting assessment is asserted.')
     paragraph(d,'Project evidence: submission/results/research_verification.json, workbook_replay_current.json, modern_protocol.json, modern_baseline.json, modern_verification.json and security_audit.json. The source workbook and per-row arrays are private, ignored and excluded from the shareable archive.')
     d.save(DEST/'Project_Report.docx')
     return DEST/'Project_Report.docx'
@@ -307,14 +377,23 @@ def viva_material():
     ('What remains before real-world deployment','Independent data, clinical review, fairness assessment, privacy and security evaluation, representative load tests and institutional oversight.'),
     ('Are project history and signatures verified','No historical hours or signatures are invented. The logbook labels the proposed schedule and leaves actual confirmation to the students and adviser.'),
     ('What is the strongest defensible conclusion','The project provides a reproducible local comparison and audit workflow on an internal workbook, with clear model failures and limits.'),
+    ('What makes the major-project investigator agentic','It obtains real model evidence, checks it, conditionally plans candidate rechecks from uncertainty and rule signals, and verifies evidence references before human handoff. Its deterministic bounded planner is separate from the legacy chain and Agent K.'),
+    ('Does the new investigator use an LLM or reproduce ReAct','No. It is a deterministic model-tool planner with structured rationale. ReAct is related methodological context, not a claimed LLM implementation or reproduced experiment.'),
+    ('What bounds the new investigation','At most three model-tool calls, a twelve-second elapsed admission budget and five-second socket-I/O timeouts. These do not guarantee a hard real-time limit against hostile slow streaming.'),
+    ('What was independently checked in the major study','All 675 reused holdout cases, 275 displayed candidate rechecks and 24 excluded-metadata mutations. Full-precision scores match independent frozen-checkpoint arithmetic exactly. These are software checks on internal evidence.'),
+    ('What is the new referral workload','419 routine, 216 manual and 40 SIU reviews. Non-routine referral has TP40 FP216 FN0 TN419, precision 0.15625, recall 1.0 and F1 0.27027. This substantial false-referral workload is not improved classifier accuracy.'),
+    ('What does the browser evidence digest prove','It checks the original canonical payload bytes and parsed contents before displaying a result. It detects local corruption or accidental mixing, not server identity, clinical truth or policy entailment. It is not a digital signature.'),
+    ('What do TreeSHAP and empty empirical sets mean','Grouped raw-margin attributions reconstruct the model log-odds within declared rounding tolerance; they are not causal reasons. Empty sets remain empty and require manual review. Reused validation supplies no independent coverage guarantee.'),
+    ('How are unavailable or changed sources handled','Invalid critical evidence returns no score; revoked authentication or changed model lineage aborts. A failed optional counterfactual recheck remains unverified and produces a partial human-review result. Editing input clears stale output and late or tampered responses are rejected.'),
     ]
     text=['# Viva Voce Preparation Guide','','Evidence review: '+DATE+'. Read the actual result JSON before quoting a new metric.','']
     for i,(q,a) in enumerate(qa,1):text.extend([f'## {i} {q}',a,''])
     content='\n'.join(text)
-    for dest in [DEST, ROOT/'Approch-1/documentation']:
+    for dest in [DEST]:
         dest.mkdir(parents=True,exist_ok=True);(dest/'VIVA_VOCE_PREPARATION_GUIDE.md').write_text(content,encoding='utf-8')
     diary=['# Project Logbook','','Evidence review: '+DATE,'','Historical dates below are a proposed reconstruction from the requested September-November timeline. They are not verified attendance, hours or completed milestones. Students must replace planned entries with genuine records.','','| Planned period | Proposed work | Evidence needed |','| --- | --- | --- |','| September weeks 1-2 | Problem definition and literature | Dated notes and supervisor feedback |','| September weeks 3-4 | Workbook audit and leakage safeguards | Notebook run and source hash |','| October weeks 1-2 | Classical models and shared splits | Training commands and artifacts |','| October weeks 3-4 | DL comparison and website integration | Checkpoints and API checks |','| November week 1 | Agentic traces and decision fallback | Actual provider and failure logs |','| November week 2 | Submission audit and viva preparation | Measured reports and rendered deliverables |','','## Recorded artifact evidence','','- 20 October 2026: the stored shared-experiment manifest records an internal 32-model run on Python 3.12.14. This is artifact metadata, not independently verified team attendance.','- 11 November 2026: this verification pass corrected unsupported clinical and savings claims, synchronized result tables with source artifacts, regenerated report sources, and added the viva guide. Current test outcomes are in the evaluation JSON rather than implied by this entry.','','## Proposed ownership from the supplied project brief','','| Student | Roll | Responsibility to confirm |','| --- | --- | --- |',*[f'| {a} | {b} | {c} |' for a,b,c in AUTHORS],'','Actual hours, meeting dates, adviser approvals and signatures remain blank until confirmed by the people involved.']
-    for dest in [DEST, ROOT/'Approch-1/documentation']:
+    diary.extend(['','## Major-project verification on 4 December 2026','','The current code adds bounded evidence investigation, verified model explanations, browser proof checks and a repeated 675-case/275-recheck study. The current result receipts record software checks and capacity observations. This is a dated verification record, not evidence of student attendance or institutional approval. Historical schedules and genuine sign-off remain separate.'])
+    for dest in [DEST]:
         dest.mkdir(parents=True,exist_ok=True);(dest/'PROJECT_LOGBOOK.md').write_text('\n'.join(diary),encoding='utf-8')
     return len(qa)
 

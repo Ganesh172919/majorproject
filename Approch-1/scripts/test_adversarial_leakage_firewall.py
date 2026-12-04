@@ -57,6 +57,7 @@ from src.config import (  # type: ignore
     DROP_COLUMNS,
     HIGH_CARDINALITY_COLUMNS,
     ID_COLUMNS,
+    INDIA_METADATA_COLUMNS,
     INTAKE_NUMERIC_FEATURES,
     LEAKY_COLUMNS,
     NUMERIC_FEATURES,
@@ -390,6 +391,16 @@ class IdentifierMutationAttacksTestCase(unittest.TestCase):
             "ProcedureCode",
             "ProviderLocation",
         ]
+
+    def test_india_metadata_payloads_cannot_enter_features(self):
+        clean = transform_single_claim(self.base_claim)
+        for field in INDIA_METADATA_COLUMNS:
+            for attack in self.attack_payloads:
+                value = {'pin_code': attack, 'state': attack} if field == 'india_metadata' else attack
+                np.testing.assert_array_equal(clean, transform_single_claim({**self.base_claim, field: value}))
+        prepared, _ = clean_and_prepare_features(pd.DataFrame([{**self.base_claim,
+            **{field: 'SYNTHETIC' for field in INDIA_METADATA_COLUMNS}}]))
+        self.assertFalse(set(prepared.columns) & set(INDIA_METADATA_COLUMNS))
 
     def test_approch1_preprocessor_strips_all_mutations(self):
         """Asserts Approch-1 preprocessor completely strips all mutation payloads without leakage or errors."""

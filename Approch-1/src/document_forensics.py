@@ -3,10 +3,9 @@
 Pipeline for one uploaded file (PDF, PNG or JPEG, at most 10 MB):
 
 1. Type sniffing by magic bytes and SHA-256 fingerprint.
-2. Text: the PDF text layer (PyMuPDF). Scanned PDFs and images have no text
-   layer; with the uploader's explicit consent the page image is sent to a
-   vision-language model (Gemini ``generateContent`` with a JSON schema).
-   Without consent or network the report says so instead of guessing.
+2. Text: the PDF text layer (PyMuPDF). Raw document images stay local under
+   the current privacy policy. Scans without a text layer report unavailable
+   extraction rather than inventing OCR fields.
 3. Field extraction: totals, dates, ICD-10 and CPT codes, demographics and
    itemized lines, each with its source.
 4. Consistency: line items against totals, document against claim (amount
@@ -33,6 +32,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
+from .provider_runtime import provider_post, accept_response
 
 from .config import GEMINI_BASE_URL, GEMINI_KEY_POOL, GEMINI_MODEL
 from .database import get_connection
@@ -93,6 +93,7 @@ def _ensure_table() -> None:
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )""")
         conn.execute("CREATE INDEX IF NOT EXISTS idx_docfp_sha ON document_fingerprints(sha256)")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_docfp_owner ON document_fingerprints(user_id,id)")
 
 
 def _hamming(a: str, b: str) -> int:
@@ -100,15 +101,14 @@ def _hamming(a: str, b: str) -> int:
 
 
 def find_duplicates(sha: str, dhash: Optional[str], user_id: Optional[int]) -> List[Dict[str, Any]]:
-    """Earlier uploads with the same bytes or a near-identical first page.
-
-    Another account's match is reported without its claim reference.
-    """
+    """Same-account matches only; other tenants' document existence is private."""
+    if user_id is None:
+        return []
     _ensure_table()
     with _db() as conn:
         rows = [dict(r) for r in conn.execute(
             "SELECT id, user_id, sha256, dhash, kind, total_amount, claim_reference, created_at "
-            "FROM document_fingerprints ORDER BY id DESC LIMIT 5000")]
+            "FROM document_fingerprints WHERE user_id=? ORDER BY id DESC LIMIT 5000",(user_id,))]
     matches = []
     for row in rows:
         exact = row["sha256"] == sha
@@ -125,11 +125,9 @@ def remember(sha: str, dhash: Optional[str], kind: str, total: Optional[float], 
              claim_reference: Optional[str]) -> None:
     _ensure_table()
     with _db() as conn:
-        exists = conn.execute("SELECT 1 FROM document_fingerprints WHERE sha256 = ? AND IFNULL(user_id, -1) = IFNULL(?, -1)",
-                              (sha, user_id)).fetchone()
-        if not exists:
-            conn.execute("INSERT INTO document_fingerprints (user_id, sha256, dhash, kind, total_amount, claim_reference) "
-                         "VALUES (?, ?, ?, ?, ?, ?)", (user_id, sha, dhash, kind, total, claim_reference))
+        conn.execute("INSERT INTO document_fingerprints (user_id,sha256,dhash,kind,total_amount,claim_reference) "
+                     "SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM document_fingerprints WHERE sha256=? AND IFNULL(user_id,-1)=IFNULL(?,-1))",
+                     (user_id,sha,dhash,kind,total,claim_reference,sha,user_id))
 
 
 # --------------------------------------------------------------------------- image helpers
@@ -316,16 +314,19 @@ def vlm_extract(content: bytes, mime: str, timeout: float = 25.0) -> Dict[str, A
     reasons = []
     for key in GEMINI_KEY_POOL[:2]:
         try:
-            response = requests.post(f"{base}/models/{model}:generateContent", headers={"x-goog-api-key": key},
+            response = provider_post(f"{base}/models/{model}:generateContent", headers={"x-goog-api-key": key},
                                      json=body, timeout=timeout, allow_redirects=False)
             if response.status_code != 200:
-                reasons.append(f"HTTP {response.status_code}")
+                reasons.append(getattr(response,'hf_local_reason',None) or f"HTTP {response.status_code}")
                 if response.status_code not in (401, 403):
                     break
                 continue
             parts = response.json()["candidates"][0]["content"]["parts"]
             data = json.loads("".join(p.get("text", "") for p in parts if not p.get("thought")))
-            return {"status": "ok", "model": model, "data": data}
+            if not isinstance(data,dict):
+                raise ValueError('Expected an object of extracted fields')
+            accept_response(response)
+            return {"status": "ok", "model": model, "data": data, 'cache_hit': getattr(response,'hf_cache_hit',False)}
         except requests.RequestException:
             reasons.append("network request failed")
             break
@@ -381,25 +382,12 @@ def analyze_document(content: bytes, claim: Optional[Dict[str, Any]] = None, *, 
     from PIL import Image
 
     if kind == "pdf":
-        import pymupdf
-        try:
-            pdf = pymupdf.open(stream=content, filetype="pdf")
-        except Exception as exc:  # malformed upload
-            raise ValueError("The PDF could not be opened") from exc
-        with pdf:
-            if pdf.needs_pass:
-                raise ValueError("Encrypted PDFs cannot be analysed; upload an unprotected copy")
-            pages = len(pdf)
-            metadata = {k: v for k, v in (pdf.metadata or {}).items() if v}
-            fonts = set()
-            for page in list(pdf)[:MAX_PAGES]:
-                text += page.get_text() + "\n"
-                fonts.update(font[3] for font in page.get_fonts())
-            if pages:
-                pix = pdf[0].get_pixmap(matrix=pymupdf.Matrix(0.6, 0.6), alpha=False)
-                preview = Image.open(io.BytesIO(pix.tobytes("png")))
-                preview_hash = dhash_image(preview)
-            image_only = len(text.strip()) < 40
+        from .pdf_runtime import execute
+        parsed=execute('forensics',content,MAX_PAGES)
+        text,pages,metadata,fonts=parsed['text'],parsed['pages'],parsed['metadata'],parsed['fonts']
+        if parsed['preview']:
+            preview_hash=dhash_image(Image.open(io.BytesIO(parsed['preview'])))
+        image_only=len(text.strip())<40
         saves = content.count(b"%%EOF")
         if saves > 1:
             signals.append({"signal": "Incremental saves", "severity": "MEDIUM",
@@ -440,15 +428,8 @@ def analyze_document(content: bytes, claim: Optional[Dict[str, Any]] = None, *, 
     extraction = extract_fields(text) if text.strip() else {"fields": {}, "sources": {}, "label_banner_removed": False}
     vlm = None
     if image_only:
-        if allow_cloud_vlm:
-            vlm = vlm_extract(content, mime)
-            if vlm.get("status") == "ok":
-                vlm_fields = _fields_from_vlm(vlm["data"])
-                extraction["fields"].update(vlm_fields)
-                extraction["sources"].update({key: f"vision-language model ({vlm['model']})" for key in vlm_fields})
-        else:
-            vlm = {"status": "not_requested",
-                   "reason": "No text layer. Tick 'Allow cloud reading' to send this page to the vision-language model."}
+        vlm = {"status": "blocked_by_policy",
+               "reason": "No text layer. Raw document images stay local; cloud image extraction is disabled by the research privacy policy."}
 
     checks, facts = consistency_checks(extraction["fields"], claim)
     duplicates = find_duplicates(sha, preview_hash, user_id)
@@ -475,6 +456,6 @@ def analyze_document(content: bytes, claim: Optional[Dict[str, Any]] = None, *, 
         "label_banner_removed": extraction.get("label_banner_removed", False),
         "vlm": vlm, "checks": checks, "signals": signals, "duplicates": duplicates,
         "facts": facts, "integrity_score": integrity, "verdict": verdict,
-        "stored": "SHA-256 and dHash only" if remember_fingerprint else "nothing",
+        "stored": "Fingerprints, document type, extracted total, optional claim reference and timestamp; no original file" if remember_fingerprint else "nothing",
         "analysed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }

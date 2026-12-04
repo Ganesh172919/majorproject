@@ -1,0 +1,408 @@
+{
+  "recorded_utc": "2026-12-02T10:26:19.117819+00:00",
+  "scope": "Offline research; frozen services unchanged",
+  "paired_training": {
+    "status": "completed",
+    "rows": [
+      {
+        "model": "LogisticRegression",
+        "baseline_ap": 0.9186476827198672,
+        "scaled_ap": 0.9186476827198672,
+        "maximum_probability_delta": 0.0,
+        "baseline_f1": 0.7692307692307693,
+        "scaled_f1": 0.7692307692307693,
+        "india_v1_ap": 0.9138460157554092,
+        "india_v1_f1": 0.7272727272727273,
+        "india_v1_ap_delta": -0.00480166696445794
+      },
+      {
+        "model": "RandomForest",
+        "baseline_ap": 0.9993902439024392,
+        "scaled_ap": 0.9993902439024392,
+        "maximum_probability_delta": 1.3877787807814457e-17,
+        "baseline_f1": 0.9873417721518988,
+        "scaled_f1": 0.9873417721518988,
+        "india_v1_ap": 0.9993902439024391,
+        "india_v1_f1": 0.9873417721518988,
+        "india_v1_ap_delta": -1.1102230246251565e-16
+      },
+      {
+        "model": "XGBoost",
+        "baseline_ap": 1.0,
+        "scaled_ap": 1.0,
+        "maximum_probability_delta": 0.0,
+        "baseline_f1": 0.9876543209876543,
+        "scaled_f1": 0.9876543209876543,
+        "india_v1_ap": 1.0,
+        "india_v1_f1": 0.9876543209876543,
+        "india_v1_ap_delta": 0.0
+      },
+      {
+        "model": "SVM",
+        "baseline_ap": 0.9251801781510335,
+        "scaled_ap": 0.9251801781510335,
+        "maximum_probability_delta": 0.0,
+        "baseline_f1": 0.9113924050632911,
+        "scaled_f1": 0.9113924050632911,
+        "india_v1_ap": 0.9285956193061933,
+        "india_v1_f1": 0.8860759493670886,
+        "india_v1_ap_delta": 0.003415441155159793
+      },
+      {
+        "model": "GradientBoosting",
+        "baseline_ap": 0.9744215134459037,
+        "scaled_ap": 0.9744215134459037,
+        "maximum_probability_delta": 0.0,
+        "baseline_f1": 0.9876543209876543,
+        "scaled_f1": 0.9876543209876543,
+        "india_v1_ap": 0.9744215134459037,
+        "india_v1_f1": 0.9876543209876543,
+        "india_v1_ap_delta": 0.0
+      },
+      {
+        "model": "DenseMLP",
+        "baseline_ap": 0.9516783415509745,
+        "scaled_ap": 0.9516783415509745,
+        "maximum_probability_delta": 0.0,
+        "baseline_f1": 0.891566265060241,
+        "scaled_f1": 0.891566265060241,
+        "india_v1_ap": 0.9573899097262951,
+        "india_v1_f1": 0.8461538461538461,
+        "india_v1_ap_delta": 0.005711568175320592
+      }
+    ],
+    "source_sha256": {
+      "Approch-1\\data\\processed\\X_train.csv": "03a0e901050d2aa3cca612c8a6b72d01216d341064f3b312c976d4ac0d1307a6",
+      "Approch-1\\data\\processed\\X_val.csv": "fd9d8899b83f21caa7410726cb33f3dec6d996b1da89e8ad23771482269e793d",
+      "Approch-1\\data\\processed\\X_test.csv": "defbadaffaa525109ce4f2a8cf7016b80d06ba093f69bcb0ac26a63b144e1ce4",
+      "Approch-1\\data\\processed\\y_train.npy": "50c23fa6abf46438fe059915dcc2d6bcbc433f215aa988419a7e134a30f98cb4",
+      "Approch-1\\data\\processed\\y_test.npy": "c7cd7b6d3e6337a9a2559896a5266802cf9ca23c88dd8221525766e08f872d59"
+    },
+    "baseline_dimensions": 29,
+    "india_v1_dimensions": 43,
+    "maximum_transformed_feature_delta_float64": 4.440892098500626e-16,
+    "scaled_float32_features_identical": true,
+    "train_rows": 3150,
+    "validation_rows": 675,
+    "test_rows": 675,
+    "metadata_rows_generated": 4500,
+    "split": "existing stratified 70/15/15, historical test reused",
+    "training_seed": 42,
+    "metadata_seed": 20261202,
+    "threshold": 0.5,
+    "caveats": [
+      "Average precision is reported as AP, not trapezoidal PR area.",
+      "No new independent observations. No threshold tuning on test.",
+      "Synthetic metadata is independent of labels; any metric movement reflects this generator and finite-sample fitting.",
+      "These fresh paired fits do not replace or claim to reproduce every serialized baseline metric."
+    ]
+  },
+  "synthetic_cohort": {
+    "status": "completed_at_83_only",
+    "rates": {
+      "83.0": {
+        "fleiss_kappa": 0.7882263191354102,
+        "mean_pairwise_agreement": 0.8948484848484849,
+        "pairwise_agreement": [
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            0.98,
+            1.0,
+            0.98,
+            0.96,
+            0.98,
+            0.96,
+            0.98,
+            0.96,
+            0.98,
+            0.98,
+            0.48,
+            0.94
+          ],
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            0.98,
+            0.96,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            0.96,
+            0.98,
+            0.98,
+            0.48,
+            0.98
+          ],
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            0.98,
+            0.96,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            0.96,
+            0.98,
+            0.98,
+            0.48,
+            0.98
+          ],
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            0.98,
+            0.96,
+            0.98,
+            0.96,
+            0.98,
+            0.96,
+            0.98,
+            1.0,
+            0.98,
+            0.98,
+            0.48,
+            0.94
+          ],
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            0.98,
+            1.0,
+            1.0,
+            0.46,
+            0.96
+          ],
+          [
+            0.46,
+            0.48,
+            0.46,
+            0.48,
+            0.46,
+            0.48,
+            0.46,
+            0.48,
+            0.46,
+            0.46,
+            1.0,
+            0.46
+          ],
+          [
+            0.96,
+            0.94,
+            0.96,
+            0.98,
+            0.96,
+            0.98,
+            0.96,
+            0.94,
+            0.96,
+            0.96,
+            0.46,
+            1.0
+          ]
+        ],
+        "models": [
+          "LogisticRegression",
+          "RandomForest",
+          "XGBoost",
+          "SVM",
+          "GradientBoosting",
+          "DenseMLP",
+          "MLP",
+          "ResidualMLP",
+          "CNN1D",
+          "TabTransformer",
+          "Autoencoder",
+          "Approach3-RuleAgentChain"
+        ],
+        "cases": 50,
+        "flag_rate": {
+          "LogisticRegression": 0.5,
+          "RandomForest": 0.48,
+          "XGBoost": 0.5,
+          "SVM": 0.48,
+          "GradientBoosting": 0.5,
+          "DenseMLP": 0.48,
+          "MLP": 0.5,
+          "ResidualMLP": 0.48,
+          "CNN1D": 0.5,
+          "TabTransformer": 0.5,
+          "Autoencoder": 0.08,
+          "Approach3-RuleAgentChain": 0.5
+        },
+        "score_quantiles": {
+          "LogisticRegression": [
+            3.0960733581783234e-15,
+            1.3826911419760886e-06,
+            0.5127745317122807,
+            0.9816750840589519,
+            0.9998810738514037
+          ],
+          "RandomForest": [
+            0.0,
+            0.010409617003367004,
+            0.21860186603293083,
+            0.9760378932296455,
+            0.9917258771323816
+          ],
+          "XGBoost": [
+            1.824769969971385e-05,
+            7.158550397434738e-05,
+            0.3592672214144841,
+            0.9997363090515137,
+            0.9999198913574219
+          ],
+          "SVM": [
+            1.0000000994736041e-07,
+            2.8718874156231403e-06,
+            0.04633075220325011,
+            0.9495363641213911,
+            0.9999908139023135
+          ],
+          "GradientBoosting": [
+            3.245762745716989e-05,
+            4.1276857208481466e-05,
+            0.5000174821827589,
+            0.9999688602768688,
+            0.9999688602768688
+          ],
+          "DenseMLP": [
+            3.11022872875013e-16,
+            3.215606618769622e-09,
+            0.24935189141373748,
+            0.9658902562187451,
+            0.9871586507308394
+          ],
+          "MLP": [
+            4.999780530725011e-15,
+            4.2414416867586624e-08,
+            0.3323724060319364,
+            0.9970539808273315,
+            0.9999179840087891
+          ],
+          "ResidualMLP": [
+            1.0641187865580201e-34,
+            5.649227540323398e-17,
+            0.053171833998931106,
+            0.9999955594539642,
+            1.0
+          ],
+          "CNN1D": [
+            4.2371607694117065e-15,
+            2.0128817013187472e-07,
+            0.39904861617833376,
+            0.9952343553304672,
+            0.9997245669364929
+          ],
+          "TabTransformer": [
+            1.8714774521755295e-11,
+            4.3209465516724777e-07,
+            0.40145532228052616,
+            0.9995297938585281,
+            0.9999295473098755
+          ],
+          "Autoencoder": [
+            0.08148710797859342,
+            0.21896243216431224,
+            0.31899881834867533,
+            0.37602779889648397,
+            0.5752536148850145
+          ],
+          "Approach3-RuleAgentChain": [
+            0.05,
+            0.05,
+            0.54,
+            0.75,
+            0.96
+          ]
+        },
+        "rule_trigger_counts": {
+          "INCOME_RATIO_ELEVATED": 7,
+          "SPECIALTY_AGE_MISMATCH": 9,
+          "HIGH_VALUE_LOW_INCOME": 25,
+          "MANUAL_PAPER_HIGH_VALUE": 13,
+          "INCOME_RATIO_EXTREME": 22,
+          "ROUTINE_BILLING_SPIKE": 11
+        }
+      }
+    },
+    "source": "50 pre-existing synthetic India benchmark cases; no accuracy/real-population inference",
+    "interpretation": "Stored dataset-unit amounts mapped to synthetic INR at 83, then divided by the sensitivity factor. This is not a validated FX/PPP mapping."
+  },
+  "distribution_shift": {
+    "status": "proposed_pending_aggregate_ingestion_approval"
+  },
+  "code_sha256": "56719e606d15770d109393eed17225bc70b09864f1a89d9966ba6a2cddf6276b"
+}

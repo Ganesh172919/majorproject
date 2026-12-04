@@ -1,0 +1,31 @@
+{
+  "inference_availability_verified": false,
+  "checked_at_utc": "2026-12-04T07:24:40.0641579Z",
+  "source_sha256": "4b936172d141c6cff218f721148a910ed9249031bce927de77b4ba08bc8b6db0",
+  "observation": "historical_snapshot",
+  "source_url": "https://openrouter.ai/api/v1/models?output_modalities=decisions",
+  "models": [
+    {
+      "context_length": 0,
+      "listed": true,
+      "id": "respan/span-01-lite:free",
+      "zero_priced": true,
+      "status": "listed_zero_price",
+      "name": "Respan Span-01 Lite",
+      "pricing": {
+        "prompt": "0",
+        "completion": "0"
+      }
+    },
+    {
+      "context_length": 0,
+      "listed": false,
+      "id": "parallel/decisions-fast:free",
+      "zero_priced": false,
+      "status": "not_listed",
+      "name": "Parallel Decisions Fast",
+      "pricing": null
+    }
+  ],
+  "paid_fallback_allowed": false
+}

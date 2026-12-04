@@ -6,8 +6,9 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Query
 
 from app.schemas.claims import ClaimInput, PredictionResponse
-from app.services.classical_service import predict_classical, SUPPORTED_MODELS
-from app.services.dl_service import predict_dl, DLModelName
+from app.services.classical_service import predict_classical, predict_classical_features, transform_claim, SUPPORTED_MODELS
+from app.services.dl_service import predict_dl, predict_dl_features, DLModelName, CHECKPOINT_MAP
+from app.services.inference_integrity import InferenceIntegrityError
 
 router = APIRouter()
 logger = logging.getLogger("ml-service.predictions")
@@ -15,6 +16,33 @@ logger = logging.getLogger("ml-service.predictions")
 ClassicalModelName = Literal[
     "LogisticRegression", "RandomForest", "XGBoost", "SVM", "GradientBoosting", "DenseMLP"
 ]
+
+
+def compare(claim, models, predictor):
+    started = time.perf_counter()
+    try:
+        features = transform_claim(claim)
+        results = []
+        for name in models:
+            model_started = time.perf_counter()
+            result = predictor(features, name).model_dump()
+            result['latency_ms'] = round((time.perf_counter() - model_started) * 1000, 3)
+            results.append(result)
+        return {'results': results, 'total_latency_ms': round((time.perf_counter() - started) * 1000, 3)}
+    except (FileNotFoundError, ModuleNotFoundError, InferenceIntegrityError) as exc:
+        raise HTTPException(503, 'A required model artifact or runtime is unavailable') from exc
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.post('/predict/ml/compare', tags=['classical-ml'])
+def compare_ml(claim: ClaimInput):
+    return compare(claim, list(ClassicalModelName.__args__), predict_classical_features)
+
+
+@router.post('/predict/dl/compare', tags=['deep-learning'])
+def compare_dl(claim: ClaimInput):
+    return compare(claim, list(CHECKPOINT_MAP), predict_dl_features)
 
 
 # ─── Classical ML endpoint ───────────────────────────────────────────────────
@@ -34,10 +62,8 @@ def predict_ml_endpoint(
             model, result.prediction, result.fraud_score, round((time.perf_counter() - started_at) * 1000),
         )
         return result
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
-    except ModuleNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except (FileNotFoundError, ModuleNotFoundError, InferenceIntegrityError) as exc:
+        raise HTTPException(status_code=503, detail="A required model artifact, runtime or valid output is unavailable") from exc
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -59,8 +85,8 @@ def predict_dl_endpoint(
             model, result.prediction, result.fraud_score, round((time.perf_counter() - started_at) * 1000),
         )
         return result
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except (FileNotFoundError, ModuleNotFoundError, InferenceIntegrityError) as exc:
+        raise HTTPException(status_code=503, detail="A required model artifact, runtime or valid output is unavailable") from exc
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -80,7 +106,7 @@ def predict_default(
             model, result.prediction, result.fraud_score, round((time.perf_counter() - started_at) * 1000),
         )
         return result
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except (FileNotFoundError, ModuleNotFoundError, InferenceIntegrityError) as exc:
+        raise HTTPException(status_code=503, detail="A required model artifact, runtime or valid output is unavailable") from exc
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

@@ -7,6 +7,10 @@ import math
 import re
 import time
 import requests
+from .provider_runtime import provider_post, accept_response, LANGUAGE, cloud_allowed
+from .money import format_model_money
+from .runtime_state import cooldown_remaining
+from urllib.parse import urlsplit
 
 from .config import (
     OPENROUTER_API_KEY, OPENROUTER_KEY_POOL, OPENROUTER_BASE_URL,
@@ -73,15 +77,12 @@ class ClaimDecisionModel:
         self.groq_base_url = GROQ_BASE_URL
         self.gemini_keys = list(GEMINI_KEY_POOL)
         self.gemini_base_url = GEMINI_BASE_URL
-        self._decisions_cooldown = {}
-        self._groq_cooldown_until = 0.0
-        self._gemini_cooldown_until = 0.0
 
     def configured_providers(self) -> Dict[str, Dict[str, Any]]:
         return {"openrouter": {
             "label": "OpenRouter Decisions", "configured": bool(self.openrouter_keys),
             "key_count": len(self.openrouter_keys), "default_model": next(iter(DECISION_MODELS)),
-            "cooling_down": all(self._decisions_cooldown.get(model, 0) > time.monotonic() for model in DECISION_MODELS),
+            "cooling_down": bool(self.openrouter_keys) and all(cooldown_remaining(f'{urlsplit(self.openrouter_base_url).netloc}/{model}') > 0 for model in DECISION_MODELS),
         }}
 
     def evaluate_claim(self, claim_data: Dict[str, Any], ml_results: Dict[str, Any],
@@ -100,7 +101,9 @@ class ClaimDecisionModel:
                   "provider_attempts": [], "custom_model_requested": model_override, "decision_focus": focus}
         problem = validate_model_override(provider, model_override)
         reasons = []
-        if problem:
+        if provider != 'heuristic' and not cloud_allowed():
+            reasons.append('Optional cloud-summary consent is absent or withdrawn; local review policy selected')
+        elif problem:
             reasons.append(problem)
         elif provider != "heuristic":
             state = decision_evidence(local, ml_results, extra_evidence)
@@ -113,7 +116,7 @@ class ClaimDecisionModel:
                 if not self.openrouter_keys:
                     reasons.append("OpenRouter: no configured API key")
                     break
-                cooldown = self._decisions_cooldown.get(model, 0) - time.monotonic()
+                cooldown = cooldown_remaining(f'{urlsplit(self.openrouter_base_url).netloc}/{model}')
                 if cooldown > 0:
                     reason = f"cooldown ({math.ceil(cooldown)} s remaining)"
                     result["provider_attempts"].append({
@@ -132,16 +135,30 @@ class ClaimDecisionModel:
                         key = keys[last["key_index"]]
                         self.openrouter_keys = [key, *(item for item in self.openrouter_keys if item != key)]
                     self._apply_decision_signal(result, model, last["actual_model"], probability, focus)
+                    if last.get('status') == 'cached':
+                        result['decision_source'] = 'cached_decisions'
                     break
                 last = attempts[-1] if attempts else {}
                 reason = last.get("failure_reason", "remote scheduling budget exhausted")
-                if last.get("http_status") == 429:
-                    self._decisions_cooldown[model] = time.monotonic() + last["retry_after_seconds"]
-                elif last.get("http_status", 0) >= 500 or reason.startswith("network "):
-                    self._decisions_cooldown[model] = time.monotonic() + 30
                 reasons.append(f"{DECISION_MODELS[model]}: {reason}")
         if reasons:
             result["provider_fallback_reason"] = "; ".join(reasons)
+        result['decision_trace'] = {
+            'schema_version': 'decision-trace-v1', 'local_verdict': local['verdict'],
+            'final_verdict': result['verdict'], 'requires_human_review': True,
+            'policy': local['policy_trace'],
+            'typed_signal': None if 'decision_probability' not in result else {
+                'focus': focus, 'value': result['decision_probability'], 'review_cutoff': REVIEW_THRESHOLD,
+                'requested_model': model_override, 'actual_model': result['model_used'],
+                'can_add_referral': focus == 'screening',
+                'changed_route': result['verdict'] != local['verdict'],
+                'meaning': 'Typed answer to the supplied question; not calibrated fraud probability or feature attribution.',
+            },
+            'source': result['decision_source'],
+            'limits': ['Study rules and baseline model associations are not verified insurance policy.',
+                       'Supporting intake TreeSHAP explains its XGBoost checkpoint, not the remote Decisions model.',
+                       'No internal chain of thought is available or inferred from a typed probability.'],
+        }
         result["latency_seconds"] = round(time.perf_counter() - started, 4)
         logger.info("Decision completed: source=%s model=%s remote_attempts=%s", result["decision_source"],
                     result["model_used"], len(result["provider_attempts"]))
@@ -163,34 +180,28 @@ class ClaimDecisionModel:
         )
 
     def _run_agent_synthesis(self, packet):
+        if not cloud_allowed():
+            return {'model_used': 'Agent K local synthesis', 'decision_source': 'local_policy', 'provider_attempts': [],
+                    'provider_fallback_reason': 'Optional cloud-summary consent is absent or withdrawn; local synthesis selected', 'latency_seconds': 0}
         started = time.perf_counter()
         deadline = started + DECISION_TOTAL_BUDGET_SECONDS
         attempts, reasons = [], []
         for name in ("gemini", "groq"):
             keys = getattr(self, f"{name}_keys")
-            cooldown_field = f"_{name}_cooldown_until"
-            cooldown = getattr(self, cooldown_field) - time.monotonic()
             if not keys:
                 reasons.append(f"{name}: no configured API key")
-                continue
-            if cooldown > 0:
-                reasons.append(f"{name}: cooldown ({math.ceil(cooldown)} s remaining)")
                 continue
             result = self._call_agent_provider(name, packet, deadline)
             rows = result.pop("provider_attempts")
             attempts.extend(rows)
             if result.get("success"):
-                result.update(decision_source="live_llm", provider_attempts=attempts,
+                result.update(decision_source='cached_llm' if result.get('cache_hit') else 'live_llm', provider_attempts=attempts,
                               latency_seconds=round(time.perf_counter() - started, 4))
                 if reasons:
                     result["provider_fallback_reason"] = "; ".join(reasons)
                 return result
             reason = result["failure_reason"]
             reasons.append(f"{name}: {reason}")
-            last = rows[-1] if rows else {}
-            status = last.get("http_status", 0)
-            if status in (401, 403, 429) or status >= 500 or reason.startswith("network "):
-                setattr(self, cooldown_field, time.monotonic() + last.get("retry_after_seconds", DEFAULT_COOLDOWN_SECONDS))
         return {"model_used": "Agent K local synthesis", "decision_source": "local_policy",
                 "provider_attempts": attempts, "provider_fallback_reason": "; ".join(reasons),
                 "latency_seconds": round(time.perf_counter() - started, 4)}
@@ -205,7 +216,7 @@ class ClaimDecisionModel:
             "messages": [
                 {"role": "system", "content": "Summarize measured insurance review evidence for a human. "
                  "Use the supplied review route as fixed. Do not invent claims, diagnoses, policy violations or proof of fraud. "
-                 "Return JSON with evidence_summary (string), uncertainties and review_actions (1 to 3 strings each)."},
+                 f"Return JSON with evidence_summary (string), uncertainties and review_actions (1 to 3 strings each). Respond in {LANGUAGE.get()}; any monetary amounts are Indian rupees (INR)."},
                 {"role": "user", "content": json.dumps(investigation_packet, allow_nan=False)},
             ],
         }
@@ -222,14 +233,14 @@ class ClaimDecisionModel:
             rotate = False
             try:
                 timeout = max(0.1, min(DECISION_REQUEST_TIMEOUT_SECONDS, remaining))
-                response = self._post_gemini(chosen, key, payload, timeout, investigation_packet) if native_gemini else requests.post(
+                response = self._post_gemini(chosen, key, payload, timeout, investigation_packet) if native_gemini else provider_post(
                     f"{getattr(self, f'{name}_base_url').rstrip('/')}/chat/completions",
                     headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
                     json=payload, timeout=timeout, allow_redirects=False,
                 )
                 attempt["http_status"] = response.status_code
                 if response.status_code != 200:
-                    reason = {429: "rate limited", 401: "authentication rejected", 403: "access rejected",
+                    reason = getattr(response,'hf_local_reason',None) or {429: "rate limited", 401: "authentication rejected", 403: "access rejected",
                               404: "model not found", 400: "request rejected"}.get(
                         response.status_code, f"HTTP {response.status_code}")
                     rotate = response.status_code in (401, 403)
@@ -248,14 +259,15 @@ class ClaimDecisionModel:
                         actual_model = data.get("model") if isinstance(data.get("model"), str) else chosen
                         usage = data.get("usage") or {}
                         tokens = usage.get("total_tokens", 0) if isinstance(usage, dict) else 0
-                        attempt.update(status="valid", actual_model=actual_model,
+                        accept_response(response)
+                        attempt.update(status='cached' if getattr(response,'hf_cache_hit',False) else 'valid', actual_model=actual_model,
                                        latency_ms=round((time.perf_counter() - started) * 1000, 3))
                         attempts.append(attempt)
                         if key_index and all(item.get('http_status') in (401, 403) for item in attempts[:-1]):
                             # Reuse the working credential on the next request.
                             setattr(self, f"{name}_keys", [key, *(item for item in keys if item != key)])
                         parsed.update(success=True, engine=f"{name.capitalize()} LLM ({actual_model})",
-                                      provider=name, model_used=actual_model, tokens_used=tokens,
+                                      provider=name, model_used=actual_model, tokens_used=tokens, cache_hit=getattr(response,'hf_cache_hit',False),
                                       provider_attempts=attempts)
                         return parsed
                     reason = "invalid or incomplete decision schema"
@@ -292,7 +304,7 @@ class ClaimDecisionModel:
                 f'{len(packet["signals_missing"])} signals were missing. Use one concise statement per array.'
             )
             request['generationConfig']['maxOutputTokens'] = 1200
-        return requests.post(f'{base}/models/{model}:generateContent',
+        return provider_post(f'{base}/models/{model}:generateContent',
                              headers={'x-goog-api-key': key}, timeout=timeout, allow_redirects=False,
                              json=request)
 
@@ -409,19 +421,28 @@ class ClaimDecisionModel:
                 if valid_probability(value):
                     scores.append(float(value))
         avg_risk = sum(scores) / len(scores) if scores else 0.0
-        flags = []
-        if avg_risk >= 0.70:
-            flags.append(f"Mean model score {avg_risk:.3f} exceeds study review threshold 0.70")
-        if cluster == 1:
-            flags.append("Historical Cluster=1 screening flag. Check the cluster-free intake results.")
-        if amount > 15000:
-            flags.append("Amount exceeds study screening threshold 15,000 currency units")
-        if income > 0 and amount / income > 0.40:
-            flags.append("Amount/income exceeds study screening ratio 0.40; not evidence of fraud")
-        if claim_type == "Emergency" and amount < 200:
-            flags.append("Emergency amount below study threshold 200; request itemization")
-        if age > 80 and claim_type == "Routine" and amount > 8000:
-            flags.append("Age/type/amount study rule triggered; verify records before any action")
+        def condition(code, observed, operator, threshold, triggered, message):
+            return {'id': code, 'observed': observed, 'operator': operator, 'threshold': threshold,
+                    'triggered': bool(triggered), 'explanation': message}
+        conditions = [
+            condition('MEAN_SCORE', avg_risk, '>=', .70, avg_risk >= .70,
+                      f"Mean model score {avg_risk:.3f} exceeds study review threshold 0.70"),
+            condition('HISTORICAL_CLUSTER', cluster, '==', 1, cluster == 1,
+                      "Historical Cluster=1 screening flag. Check the cluster-free intake results."),
+            condition('AMOUNT_MODEL_UNITS', amount, '>', 15000, amount > 15000,
+                      f"Amount exceeds study screening threshold {format_model_money(15000)}"),
+            condition('AMOUNT_INCOME_RATIO', amount / income if income > 0 else None, '>', .40,
+                      income > 0 and amount / income > .40,
+                      "Amount/income exceeds study screening ratio 0.40; not evidence of fraud"),
+            condition('EMERGENCY_AMOUNT', {'type': claim_type, 'amount_model_units': amount}, 'type == Emergency AND amount <',
+                      200, claim_type == 'Emergency' and amount < 200,
+                      f"Emergency amount below study threshold {format_model_money(200)}; request itemization"),
+            condition('AGE_ROUTINE_AMOUNT', {'age': age, 'type': claim_type, 'amount_model_units': amount},
+                      'age > 80 AND type == Routine AND amount >', 8000,
+                      age > 80 and claim_type == 'Routine' and amount > 8000,
+                      "Age/type/amount study rule triggered; verify records before any action"),
+        ]
+        flags = [row['explanation'] for row in conditions if row['triggered']]
         if not scores:
             verdict = "FLAGGED_FOR_INVESTIGATION"
             flags.append("No valid measured model predictions supplied")
@@ -447,7 +468,7 @@ class ClaimDecisionModel:
                 "records before any claim action. APPROVED routes to routine human review."
             ),
             "financial_risk_assessment": (
-                f"Submitted amount: {amount:,.2f} dataset currency units. Actual recoverable loss is unknown."
+                f"Submitted amount under the configured mapping: {format_model_money(amount)}. Actual recoverable loss is unknown."
             ),
             "flagged_indicators": flags,
             "recommended_actions": [
@@ -456,4 +477,15 @@ class ClaimDecisionModel:
             ],
             "model_used": "Rule-Based Expert Adjudicator",
             "requires_human_review": True,
+            'policy_trace': {
+                'input': {'amount_model_units': amount, 'income_model_units': income,
+                          'age': age, 'type': claim_type, 'historical_cluster': cluster},
+                'conditions': conditions, 'valid_model_count': len(scores), 'mean_score': avg_risk,
+                'model_scores': [{'model': name, 'score': row['probability']} for name, row in ml_results.items()
+                                 if isinstance(row, dict) and valid_probability(row.get('probability'))],
+                'flag_count': len(flags), 'missing_model_evidence': not scores,
+                'routing': {'specialist_mean_cutoff': .80, 'specialist_flag_count': 3, 'manual_mean_cutoff': .45,
+                            'any_flag_requires_review': True, 'no_models_requires_review': True},
+                'scope': 'Historical baseline-29 study policy; Cluster is an unsupported historical signal. Intake XAI is separate.',
+            },
         }

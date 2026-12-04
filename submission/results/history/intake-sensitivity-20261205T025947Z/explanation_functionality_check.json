@@ -1,0 +1,66 @@
+{
+  "recorded_utc": "2026-12-05T01:32:33.341707+00:00",
+  "status": "passed",
+  "checks": [
+    "Anonymous chat, decision and model-evidence requests are denied",
+    "Decision trace contains six reproducible study conditions, exact model-unit inputs and measured score lineage",
+    "Supporting agent binds the exact submitted claim, matches independent frozen-model arithmetic and rechecks every displayed crossing",
+    "Claim chat preserves all four measured audits and the INR explanation input without double conversion",
+    "General project chat does not invent a claim context or a model score",
+    "Unknown paid models and leaked outcome input are rejected without echoing private values",
+    "Absent optional cloud consent prevents all free-provider inference attempts",
+    "Bounded public price refresh distinguishes catalogue observation from actual inference availability",
+    "Free-only synthetic smoke retains local review on unavailable providers and records actual sources without paid substitutions",
+    "Ephemeral test account is password-erased after verification"
+  ],
+  "honored_rate_limit_waits": 1,
+  "independent_model_score_comparisons": 1,
+  "maximum_absolute_score_difference": 0.0,
+  "verified_counterfactual_rechecks": 2,
+  "free_provider_smoke": [
+    {
+      "requested_model": "respan/span-01-lite:free",
+      "source": "live_decisions",
+      "actual_model": "respan/span-01-lite-20260925",
+      "attempts": [
+        {
+          "status": "valid",
+          "http_status": 200,
+          "failure_reason": null,
+          "reported_cost": 0
+        }
+      ],
+      "fallback_reason": null,
+      "data_scope": "De-identified aggregate signals from a fabricated claim; no patient record or identifier sent"
+    },
+    {
+      "requested_model": "parallel/decisions-fast:free",
+      "source": "local_policy",
+      "actual_model": "Rule-Based Expert Adjudicator",
+      "attempts": [
+        {
+          "status": "failed",
+          "http_status": 404,
+          "failure_reason": "model not found",
+          "reported_cost": null
+        }
+      ],
+      "fallback_reason": "Parallel Decisions Fast: model not found",
+      "data_scope": "De-identified aggregate signals from a fabricated claim; no patient record or identifier sent"
+    }
+  ],
+  "scope": "Software functionality on fabricated controls, not independent fraud accuracy or an external validation cohort.",
+  "source_sha256": {
+    "Approch-1/src/auth_and_chat.py": "02a4f505208e24f78dc8706be60d0b1842de3955612101be5f064f188590df81",
+    "Approch-1/src/decision_model.py": "84c272a78011b15486431b72cacebb02084a3cb0b03430a75be6ab882292b081",
+    "Approch-1/src/structured_decisions.py": "cd390b711aaadb27180cdb9cbb4b1e8270f29ca1451920aa309915de22473458",
+    "Approch-1/src/free_decision_catalogue.py": "5a3603b7c5e6015c9acfb48a8bc8f38741363b92ea5f59e73dabc43f97b5654f",
+    "Approch-1/src/free_decision_snapshot.json": "269d701cb65f02a6e2e0a36bf45431b2cc265cc08db6e0912cd0c67011284251",
+    "Approch-1/webapp/app.py": "0fcd2617995fefbab47744b9155b52b719e74f67f8376e0506ae15b21f534ce4",
+    "Approach-3-Agentic-AI/app/api/evidence.py": "c25b0010e06e05309bc53646a8055c7992c0c88f90493d05b2c4ddfbbba6046c",
+    "backend/node-api/src/routes/chat.ts": "b7dbc88c079c139c99fee46ce3e24168498cc6c4f082eda3461cb5d87b3eff47",
+    "backend/node-api/src/routes/ml.ts": "2d1c76a4007caef45ce4f947d3070ff5448841c828ae44cbd43c0aec19c73019",
+    "backend/node-api/src/shared/currency.ts": "569c94201f1e7a738bbe24e6ba73633f2e5869284fbd003497aea4cb7b75cef3",
+    "scripts/verify/verify_explanations.py": "6f9f9fd32da257b35e008bb75e7423c625aa63fe4453b0af367f330832a14f7e"
+  }
+}

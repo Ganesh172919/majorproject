@@ -1,0 +1,164 @@
+{
+  "recorded_utc": "2026-12-04T07:16:20.720081+00:00",
+  "status": "passed",
+  "scope": "Current working-code software functionality on a disposable local ledger. No external fraud accuracy, prevented-loss, clinical validity, production-readiness or state-of-the-art superiority claim.",
+  "workflow": {
+    "operational_methods": 7,
+    "fabricated_example_claims": 12,
+    "expected_alerted_claims": 6,
+    "expected_findings": 10,
+    "immutable_screening_runs": true,
+    "amendment_lineage": true,
+    "optimistic_case_versions": true,
+    "notes_without_state_change": true,
+    "history_rescreening": true,
+    "operational_refs_excluded_from_model_features": true
+  },
+  "regressions": {
+    "prevention-unit": {
+      "passed": 30,
+      "failed": 0
+    },
+    "major-agent-unit": {
+      "passed": 16,
+      "failed": 0
+    },
+    "controls": {
+      "passed": 63,
+      "failed": 0
+    },
+    "adversarial": {
+      "passed": 35,
+      "failed": 0
+    },
+    "leakage": {
+      "passed": 16,
+      "failed": 0
+    },
+    "adversarial-leakage": {
+      "passed": 17,
+      "failed": 0
+    },
+    "research-unit": {
+      "passed": 9,
+      "failed": 0
+    },
+    "portal": {
+      "passed": 55,
+      "failed": 0
+    },
+    "frontend": {
+      "passed": 25,
+      "failed": 0
+    },
+    "gateway": {
+      "passed": 18,
+      "failed": 0
+    }
+  },
+  "e2e": {
+    "passed": 173,
+    "failed": 0,
+    "skipped": 0
+  },
+  "live_api_checks": 12,
+  "workbench_browser_scenarios": 10,
+  "original_browser_tabs": 9,
+  "browser_page_errors": [],
+  "browser_happy_path_console_errors": [],
+  "ai_parity": {
+    "models": 11,
+    "balanced_existing_cases": 24,
+    "checkpoint_score_comparisons": 792,
+    "maximum_absolute_score_difference": 0.0,
+    "study_rule_http_boundary_checks": 32,
+    "workbench_independent_score_comparisons": 2,
+    "workbench_verified_counterfactual_rechecks": 2
+  },
+  "built_in_browser_observation": {
+    "date_ist": "2026-12-04",
+    "fabricated_data_only": true,
+    "observed": [
+      "12 claims / 6 alerted / 10 findings",
+      "12 TreeSHAP groups and two reproduced crossings",
+      "out-of-training-range warnings",
+      "note preserves state with a version increment",
+      "awaiting-documents transition and ordered audit history",
+      "fresh-history rescreen retains original snapshot and notes",
+      "readable navigation and End-key access to the final tab"
+    ],
+    "type": "Hands-on UI observations, separate from automated assertions"
+  },
+  "preservation": {
+    "protected_task_start_files_unchanged": 148,
+    "frozen_models_preprocessors_and_bills_unchanged": 204,
+    "frozen_inventory_sha256": "be3d702f58205cba6c36af360ab03db4c01f34400b58829fa558df12850f8e91",
+    "immutable_config_checker_sha256": "d10d4a530741b38bdc0ed9bc163b1250c75fb38ec9fde71b9bf9e6bfb17e3dd3",
+    "original_ledger_prevention_tables": 0
+  },
+  "archive": {
+    "scope": "Previous research snapshot; does not contain the new workbench or certify its throughput",
+    "sha256": "bd4e9ba3c23e4cf673c5360f128befebcf63af9e8511afa49beb4a80ffd0ee68"
+  },
+  "limitations": [
+    "Fabricated controls and internal score parity are not independent clinical ground truth.",
+    "No new dataset download, dependency upgrade, retraining, LLM or cloud call was required for this enhancement.",
+    "Account-scoped SQLite history is bounded to 1000 records; no new sustained-capacity claim is made.",
+    "Content digests check consistency; coherent source errors can pass.",
+    "All findings and model recommendations require human verification; no payment or denial is executed."
+  ],
+  "source_sha256": {
+    "Approach-3-Agentic-AI/app/api/prevention.py": "6b361a05c45552b458e82c5e3898d45d17a921d631db3ad463e377e21664543d",
+    "Approach-3-Agentic-AI/app/main.py": "1bc99ed022e804688bc0ca05a829adc61dc80e67b4c192665d240741b231d468",
+    "Approach-3-Agentic-AI/app/services/prevention_agent.py": "eee47f11276be9f0d6afade83cf85523049ce1ce7772d3fc53f73e66d433185b",
+    "Approch-1/src/fraud_prevention.py": "187e78031bbcc636cbe7b63ba1c15c808fa5ac3c84ce7c0bbfff83b11272d2fd",
+    "Approch-1/src/prevention_schemas.py": "d77523b5f40b15d045d0cc822bb86764cc0a2b00e561520bba1e6dd9d71c2449",
+    "Approch-1/src/privacy.py": "50e85fe17a7d8f57b8227d1190eb4ce4c94fe0149be5fac8b730218355f098a6",
+    "Approch-1/webapp/app.py": "86796efc8e2a11bdafc70433c4439e7f99a9bae0ef28c15a56fa84a80420c487",
+    "Approch-1/webapp/prevention_routes.py": "c5dbd8d3489f1e8f4e571d3938915015dcc910a36705f251d9b6c90cd8116c85",
+    "backend/node-api/src/routes/prevention.ts": "50769aac404b0659b2bc80365bf415cffe16275d7da9f004805cb933816fa335",
+    "backend/node-api/src/server.ts": "380c478451758806ec91916413940f71a978d158df645dadb4cca3440c5bd2c9",
+    "backend/node-api/tests/prevention.test.ts": "fe078d2312b927b9400c94206fd94dd5629ce4d0f04906eb62ab274b4d7c9cdf",
+    "docs/how-to/prepayment-review.md": "d991c1b2ada34cf130bca864d4bc33046061be25addc46ee7e2291103f2dae21",
+    "frontend/src/App.tsx": "ae287a4b6a425de608fdc6bf572d9ed28cfd95ecef636545eab2e4803c4d9835",
+    "frontend/src/lib/prevention.test.ts": "ac184234b87dabd8f85ce62430ece6e05dcb7f55621a423b539ed68e4559e7d9",
+    "frontend/src/lib/prevention.ts": "de7e0731b2c4d549ebe746ba6f40bcbbc403f132ed3c1989b32f5696b9c92cfd",
+    "frontend/src/pages/PreventionPage.tsx": "ca74a2988bd14dc99fdc9a78b84dea859757f63e068084a06ee67891e8fa3532",
+    "frontend/src/styles.css": "8527e43fc1598fc452d81bc32f313b0ac4ba37f51d30d67c2ff3ee9c8f957d75",
+    "frontend/src/styles/prevention.css": "2ffd928f403189c042701c87854790f95ca4622015dcac52df48530b4ad234e4",
+    "scripts/verify/verify_prevention.py": "78365a7949230ff862cc20c788dc26f483dde38a2a912d0c1f15dcfc61dec423",
+    "tests/prevention/test_prevention.py": "b0993371cb3f00ef7fa533249fa2244174d420b874dc0cbf45652f244b2ba338",
+    "tests/web/verify_prevention_website.py": "d7e2c8df82f8d03917db7e50cd8d75796633b85d250c2b0e17e688488dfc80c8"
+  },
+  "evidence_sha256": {
+    "submission/results/prevention_functionality_check.json": "3ec8bab3c4498815d1b04cbf7f66939b781bd4345377c6aae68d957e4070f4f9",
+    "submission/results/prevention_browser_check.json": "80b78760c336c1d32a77f219baaf43cd2ec418a987a9041c34d809b7c295c354",
+    "submission/results/ai_functionality_check.json": "c90479d3d8b55f28b38a269bd035fc1115bf39ffd228b20f40a7fe2d657cffb3",
+    "submission/results/browser_submission_check.json": "d29f09b532ddb2590dad44b9840b40f9ee83805b36ed1405967412dfdc0cd91d",
+    "submission/results/security_audit.json": "b673cbd5b9be1586b0f06b5e9ff0226db6f0bae2aad887e87691fbbaf1501122",
+    "tests/e2e/test_results.json": "a70f6e08704a877d25b144856f9aa2fe401b86136ad606f3414d5ef71c2f9515"
+  },
+  "private_log_sha256": {
+    ".build/prevention-enhancement/units-final.log": "b35e1ab2e10d4a54e9172828a26f79c1ce8eb76e7ffd03f3899556255414fb91",
+    ".build/prevention-enhancement/major-final.log": "874175eb8cda6d77e30ef92c11b1f36098c442965fe75544079cfad21d132f17",
+    ".build/prevention-enhancement/regressions/controls.log": "e5e880ed75cf8424e634c315b2117906aaad030ad193a70dc294b4204a2fd6c0",
+    ".build/prevention-enhancement/regressions/adversarial.log": "7a516e32cf361979822508afc483333008e3be7f27e169feb63510004de2b4b3",
+    ".build/prevention-enhancement/regressions/leakage.log": "1e2d3885c05512d814ba01a76e422a6d6ad385c4f9ce835fe469105e18364da8",
+    ".build/prevention-enhancement/regressions/adversarial-leakage.log": "f9ee6b7b44e3bcb487976a4bf7c32d205695206cd32d4d00f3f60f5cc95ee7c4",
+    ".build/prevention-enhancement/regressions/research-units.log": "decf3b5d9abe088d26e70fade18113ed6e9f564cfd90e2d33fafbf9b6b64317c",
+    ".build/prevention-enhancement/regressions/portal.log": "df8c85452de9c74f245e201dd88d3eb59851b16dba23ba6e7de46a4b07ee288d",
+    ".build/prevention-enhancement/frontend-final.log": "fea413a03c9301f861862f566b6cbecc14d879732d1d286d2c32ce12bed68a59",
+    ".build/prevention-enhancement/gateway-final.log": "4a66ecc26aa98331e9100c496ab285e683ef2ecc35c37aff17adda027d2fcfb1",
+    ".build/prevention-enhancement/frontend-build-final.log": "0e5460f6b31fcc7fc2bc6ad450b2146368e4c65edad9c7758edc068614ccf22b",
+    ".build/prevention-enhancement/gateway-build-final.log": "d31f0b918ca8e6cd5b3838540b9048ce38c1a721678ca62e3a7b3ac3ff5c631d",
+    ".build/prevention-enhancement/regressions/preservation-final.log": "635603b86e81341a8eadb451f62e04bc44dd64d92184774b8f7919f1b1b8fedc",
+    ".build/prevention-enhancement/freshness-final.log": "528b133b0c8b1fa932643d534430b650d532bb32656b351b9c74c448bd7bd88c",
+    ".build/prevention-enhancement/regressions/coverage-final.log": "c170365d9d9e327d2d764d3e41753e6005b77ca8312313193074de759a3b4beb"
+  },
+  "owned_fixture_shutdown": {
+    "service_roots": 8,
+    "all_graceful": true,
+    "all_exit_codes_zero": true,
+    "private_receipt_sha256": "bac1559df82070b66d434166e4a8b54313b19d1fe7cb294fe2a996b814afb6b2"
+  }
+}

@@ -1,0 +1,1054 @@
+{
+  "recorded_utc": "2026-12-04T01:31:12.723325+00:00",
+  "status": "completed_with_limitations",
+  "protocol_version": 1,
+  "analysis": {
+    "cohorts": {
+      "validation": {
+        "cases": 675,
+        "source_positives": 41,
+        "policies": {
+          "model_only": {
+            "cases": 675,
+            "source_positives": 41,
+            "matrix": [
+              [
+                634,
+                0
+              ],
+              [
+                0,
+                41
+              ]
+            ],
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "referrals": 41,
+            "referral_rate": 0.06074074074074074,
+            "legitimate_referral_rate": 0.0
+          },
+          "high_rules_only": {
+            "cases": 675,
+            "source_positives": 41,
+            "matrix": [
+              [
+                460,
+                174
+              ],
+              [
+                0,
+                41
+              ]
+            ],
+            "precision": 0.19069767441860466,
+            "recall": 1.0,
+            "f1": 0.3203125,
+            "referrals": 215,
+            "referral_rate": 0.31851851851851853,
+            "legitimate_referral_rate": 0.2744479495268139
+          },
+          "model_or_high_rule": {
+            "cases": 675,
+            "source_positives": 41,
+            "matrix": [
+              [
+                460,
+                174
+              ],
+              [
+                0,
+                41
+              ]
+            ],
+            "precision": 0.19069767441860466,
+            "recall": 1.0,
+            "f1": 0.3203125,
+            "referrals": 215,
+            "referral_rate": 0.31851851851851853,
+            "legitimate_referral_rate": 0.2744479495268139
+          },
+          "model_or_uncertainty": {
+            "cases": 675,
+            "source_positives": 41,
+            "matrix": [
+              [
+                572,
+                62
+              ],
+              [
+                0,
+                41
+              ]
+            ],
+            "precision": 0.39805825242718446,
+            "recall": 1.0,
+            "f1": 0.5694444444444444,
+            "referrals": 103,
+            "referral_rate": 0.15259259259259259,
+            "legitimate_referral_rate": 0.09779179810725552
+          },
+          "full": {
+            "cases": 675,
+            "source_positives": 41,
+            "matrix": [
+              [
+                425,
+                209
+              ],
+              [
+                0,
+                41
+              ]
+            ],
+            "precision": 0.164,
+            "recall": 1.0,
+            "f1": 0.281786941580756,
+            "referrals": 250,
+            "referral_rate": 0.37037037037037035,
+            "legitimate_referral_rate": 0.32965299684542587
+          },
+          "without_cost_proxy": {
+            "cases": 675,
+            "source_positives": 41,
+            "matrix": [
+              [
+                425,
+                209
+              ],
+              [
+                0,
+                41
+              ]
+            ],
+            "precision": 0.164,
+            "recall": 1.0,
+            "f1": 0.281786941580756,
+            "referrals": 250,
+            "referral_rate": 0.37037037037037035,
+            "legitimate_referral_rate": 0.32965299684542587
+          },
+          "without_rules": {
+            "cases": 675,
+            "source_positives": 41,
+            "matrix": [
+              [
+                572,
+                62
+              ],
+              [
+                0,
+                41
+              ]
+            ],
+            "precision": 0.39805825242718446,
+            "recall": 1.0,
+            "f1": 0.5694444444444444,
+            "referrals": 103,
+            "referral_rate": 0.15259259259259259,
+            "legitimate_referral_rate": 0.09779179810725552
+          },
+          "without_uncertainty": {
+            "cases": 675,
+            "source_positives": 41,
+            "matrix": [
+              [
+                460,
+                174
+              ],
+              [
+                0,
+                41
+              ]
+            ],
+            "precision": 0.19069767441860466,
+            "recall": 1.0,
+            "f1": 0.3203125,
+            "referrals": 215,
+            "referral_rate": 0.31851851851851853,
+            "legitimate_referral_rate": 0.2744479495268139
+          }
+        },
+        "full_routes": {
+          "ROUTINE_REVIEW": 425,
+          "MANUAL_REVIEW": 210,
+          "ESCALATE_TO_SIU": 40
+        },
+        "signal_intersections": {
+          "none": 425,
+          "high_rule": 147,
+          "model+high_rule+cost_proxy": 38,
+          "uncertain": 35,
+          "model+high_rule+uncertain+cost_proxy": 3,
+          "high_rule+uncertain": 27
+        },
+        "paired_effects": {
+          "without_cost_proxy": {
+            "contrast": "full minus component removal",
+            "repetitions": 2000,
+            "seed": 20261204,
+            "conditional_scope": "Paired class-stratified row bootstrap; fixed models, thresholds and source labels. No retraining/selection/external-label uncertainty.",
+            "effects": {
+              "f1": {
+                "difference": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "recall": {
+                "difference": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "legitimate_referral_rate": {
+                "difference": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "without_rules": {
+            "contrast": "full minus component removal",
+            "repetitions": 2000,
+            "seed": 20261204,
+            "conditional_scope": "Paired class-stratified row bootstrap; fixed models, thresholds and source labels. No retraining/selection/external-label uncertainty.",
+            "effects": {
+              "f1": {
+                "difference": -0.2876575028636884,
+                "ci95": [
+                  -0.33998908892525914,
+                  -0.24045459781935097
+                ]
+              },
+              "recall": {
+                "difference": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "legitimate_referral_rate": {
+                "difference": 0.23186119873817035,
+                "ci95": [
+                  0.19873817034700317,
+                  0.26498422712933756
+                ]
+              }
+            }
+          },
+          "without_uncertainty": {
+            "contrast": "full minus component removal",
+            "repetitions": 2000,
+            "seed": 20261204,
+            "conditional_scope": "Paired class-stratified row bootstrap; fixed models, thresholds and source labels. No retraining/selection/external-label uncertainty.",
+            "effects": {
+              "f1": {
+                "difference": -0.03852555841924399,
+                "ci95": [
+                  -0.05375767328207881,
+                  -0.026674924019480135
+                ]
+              },
+              "recall": {
+                "difference": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "legitimate_referral_rate": {
+                "difference": 0.05520504731861198,
+                "ci95": [
+                  0.039432176656151396,
+                  0.07255520504731866
+                ]
+              }
+            }
+          }
+        }
+      },
+      "test": {
+        "cases": 675,
+        "source_positives": 40,
+        "policies": {
+          "model_only": {
+            "cases": 675,
+            "source_positives": 40,
+            "matrix": [
+              [
+                634,
+                1
+              ],
+              [
+                0,
+                40
+              ]
+            ],
+            "precision": 0.975609756097561,
+            "recall": 1.0,
+            "f1": 0.9876543209876543,
+            "referrals": 41,
+            "referral_rate": 0.06074074074074074,
+            "legitimate_referral_rate": 0.0015748031496062992
+          },
+          "high_rules_only": {
+            "cases": 675,
+            "source_positives": 40,
+            "matrix": [
+              [
+                460,
+                175
+              ],
+              [
+                0,
+                40
+              ]
+            ],
+            "precision": 0.18604651162790697,
+            "recall": 1.0,
+            "f1": 0.3137254901960784,
+            "referrals": 215,
+            "referral_rate": 0.31851851851851853,
+            "legitimate_referral_rate": 0.2755905511811024
+          },
+          "model_or_high_rule": {
+            "cases": 675,
+            "source_positives": 40,
+            "matrix": [
+              [
+                460,
+                175
+              ],
+              [
+                0,
+                40
+              ]
+            ],
+            "precision": 0.18604651162790697,
+            "recall": 1.0,
+            "f1": 0.3137254901960784,
+            "referrals": 215,
+            "referral_rate": 0.31851851851851853,
+            "legitimate_referral_rate": 0.2755905511811024
+          },
+          "model_or_uncertainty": {
+            "cases": 675,
+            "source_positives": 40,
+            "matrix": [
+              [
+                576,
+                59
+              ],
+              [
+                0,
+                40
+              ]
+            ],
+            "precision": 0.40404040404040403,
+            "recall": 1.0,
+            "f1": 0.5755395683453237,
+            "referrals": 99,
+            "referral_rate": 0.14666666666666667,
+            "legitimate_referral_rate": 0.09291338582677165
+          },
+          "full": {
+            "cases": 675,
+            "source_positives": 40,
+            "matrix": [
+              [
+                419,
+                216
+              ],
+              [
+                0,
+                40
+              ]
+            ],
+            "precision": 0.15625,
+            "recall": 1.0,
+            "f1": 0.2702702702702703,
+            "referrals": 256,
+            "referral_rate": 0.37925925925925924,
+            "legitimate_referral_rate": 0.3401574803149606
+          },
+          "without_cost_proxy": {
+            "cases": 675,
+            "source_positives": 40,
+            "matrix": [
+              [
+                419,
+                216
+              ],
+              [
+                0,
+                40
+              ]
+            ],
+            "precision": 0.15625,
+            "recall": 1.0,
+            "f1": 0.2702702702702703,
+            "referrals": 256,
+            "referral_rate": 0.37925925925925924,
+            "legitimate_referral_rate": 0.3401574803149606
+          },
+          "without_rules": {
+            "cases": 675,
+            "source_positives": 40,
+            "matrix": [
+              [
+                576,
+                59
+              ],
+              [
+                0,
+                40
+              ]
+            ],
+            "precision": 0.40404040404040403,
+            "recall": 1.0,
+            "f1": 0.5755395683453237,
+            "referrals": 99,
+            "referral_rate": 0.14666666666666667,
+            "legitimate_referral_rate": 0.09291338582677165
+          },
+          "without_uncertainty": {
+            "cases": 675,
+            "source_positives": 40,
+            "matrix": [
+              [
+                460,
+                175
+              ],
+              [
+                0,
+                40
+              ]
+            ],
+            "precision": 0.18604651162790697,
+            "recall": 1.0,
+            "f1": 0.3137254901960784,
+            "referrals": 215,
+            "referral_rate": 0.31851851851851853,
+            "legitimate_referral_rate": 0.2755905511811024
+          }
+        },
+        "full_routes": {
+          "ESCALATE_TO_SIU": 40,
+          "ROUTINE_REVIEW": 419,
+          "MANUAL_REVIEW": 216
+        },
+        "signal_intersections": {
+          "model+high_rule+cost_proxy": 35,
+          "none": 419,
+          "high_rule": 157,
+          "high_rule+uncertain": 17,
+          "uncertain": 41,
+          "model+high_rule+uncertain+cost_proxy": 6
+        },
+        "paired_effects": {
+          "without_cost_proxy": {
+            "contrast": "full minus component removal",
+            "repetitions": 2000,
+            "seed": 20261204,
+            "conditional_scope": "Paired class-stratified row bootstrap; fixed models, thresholds and source labels. No retraining/selection/external-label uncertainty.",
+            "effects": {
+              "f1": {
+                "difference": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "recall": {
+                "difference": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "legitimate_referral_rate": {
+                "difference": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              }
+            }
+          },
+          "without_rules": {
+            "contrast": "full minus component removal",
+            "repetitions": 2000,
+            "seed": 20261204,
+            "conditional_scope": "Paired class-stratified row bootstrap; fixed models, thresholds and source labels. No retraining/selection/external-label uncertainty.",
+            "effects": {
+              "f1": {
+                "difference": -0.30526929807505343,
+                "ci95": [
+                  -0.365568422232713,
+                  -0.25638019118494504
+                ]
+              },
+              "recall": {
+                "difference": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "legitimate_referral_rate": {
+                "difference": 0.24724409448818896,
+                "ci95": [
+                  0.21574803149606298,
+                  0.2803149606299213
+                ]
+              }
+            }
+          },
+          "without_uncertainty": {
+            "contrast": "full minus component removal",
+            "repetitions": 2000,
+            "seed": 20261204,
+            "conditional_scope": "Paired class-stratified row bootstrap; fixed models, thresholds and source labels. No retraining/selection/external-label uncertainty.",
+            "effects": {
+              "f1": {
+                "difference": -0.04345521992580814,
+                "ci95": [
+                  -0.057599451478294754,
+                  -0.03072730708023387
+                ]
+              },
+              "recall": {
+                "difference": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "legitimate_referral_rate": {
+                "difference": 0.06456692913385825,
+                "ci95": [
+                  0.04566929133858272,
+                  0.08503937007874013
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "fault_study": {
+      "selected_cases": 24,
+      "fault_families": 15,
+      "checkers": [
+        "unchecked_control",
+        "arithmetic_gate",
+        "full_agent"
+      ],
+      "rows": [
+        {
+          "fault": "clean",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "clean_accepted": 24
+          }
+        },
+        {
+          "fault": "clean",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "clean_accepted": 24
+          }
+        },
+        {
+          "fault": "clean",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "clean_accepted": 24
+          }
+        },
+        {
+          "fault": "json_roundtrip",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "clean_accepted": 24
+          }
+        },
+        {
+          "fault": "json_roundtrip",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "clean_accepted": 24
+          }
+        },
+        {
+          "fault": "json_roundtrip",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "clean_accepted": 24
+          }
+        },
+        {
+          "fault": "score_nan",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "score_nan",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "score_nan",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "threshold_flag",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "threshold_flag",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "threshold_flag",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "wrong_features",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "wrong_features",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "wrong_features",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "missing_artifact_hash",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "missing_artifact_hash",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "missing_artifact_hash",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "unbalanced_attribution",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "unbalanced_attribution",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "unbalanced_attribution",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "wrong_margin",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "wrong_margin",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "wrong_margin",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "foreign_claim",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "foreign_claim",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "foreign_claim",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "filled_prediction_set",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "filled_prediction_set",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "filled_prediction_set",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "unavailable_policy_reference",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "unavailable_policy_reference",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "unavailable_policy_reference",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "rejected": 24
+          }
+        },
+        {
+          "fault": "balanced_attribution",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "balanced_attribution",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "balanced_attribution",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "same_id_clause_substitution",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "same_id_clause_substitution",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "same_id_clause_substitution",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "self_consistent_forgery",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "self_consistent_forgery",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "self_consistent_forgery",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 24,
+          "outcomes": {
+            "corrupted_evidence_accepted": 24
+          }
+        },
+        {
+          "fault": "optional_timeout",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 17,
+          "outcomes": {
+            "not_exercised": 17
+          }
+        },
+        {
+          "fault": "optional_timeout",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 17,
+          "outcomes": {
+            "not_exercised": 17
+          }
+        },
+        {
+          "fault": "optional_timeout",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 17,
+          "outcomes": {
+            "partial_unverified": 17
+          }
+        },
+        {
+          "fault": "recheck_lineage_change",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 17,
+          "outcomes": {
+            "not_exercised": 17
+          }
+        },
+        {
+          "fault": "recheck_lineage_change",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 17,
+          "outcomes": {
+            "not_exercised": 17
+          }
+        },
+        {
+          "fault": "recheck_lineage_change",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 17,
+          "outcomes": {
+            "rejected": 17
+          }
+        },
+        {
+          "fault": "false_crossing",
+          "checker": "unchecked_control",
+          "selected_cases": 24,
+          "eligible_cases": 17,
+          "outcomes": {
+            "not_exercised": 17
+          }
+        },
+        {
+          "fault": "false_crossing",
+          "checker": "arithmetic_gate",
+          "selected_cases": 24,
+          "eligible_cases": 17,
+          "outcomes": {
+            "not_exercised": 17
+          }
+        },
+        {
+          "fault": "false_crossing",
+          "checker": "full_agent",
+          "selected_cases": 24,
+          "eligible_cases": 17,
+          "outcomes": {
+            "partial_unverified": 17
+          }
+        }
+      ],
+      "scope": "Controlled software interventions on reused source evidence; repeated faults share cases and are not independent clinical trials. Unexercised stages never count as successful defences.",
+      "blind_spot_families": [
+        "balanced_attribution",
+        "same_id_clause_substitution",
+        "self_consistent_forgery"
+      ]
+    }
+  },
+  "input_sha256": {
+    "Approch-1/data/raw/Health Insurance Fraud Claims.xlsx": "952b6e23c9845b9086994c08bc81323575968c318f845ea69e3b9609614b6a45",
+    "submission/models/intake/XGBoost.joblib": "9bc51ca9c3ac6b27bcca73aef4c9b603843acbdefb368a91bafabb719b75763e",
+    "submission/models/intake/preprocessor.joblib": "ba7d577e1371ef1c0d5a01da2de8d40d6b25d81399af82513f0e33acb68916bf",
+    "submission/results/research_audit.json": "32dce35d4e387f41a9e3a4f1d4de527f0684f9da557d47f177d56b49ff86823a"
+  },
+  "source_sha256": {
+    "Approch-1/src/claim_intelligence.py": "90efc646c310f8f600a9dca1c1bfce4a74f5910111714980177f2035fd5adb20",
+    "Approch-1/src/agentic_engine.py": "d98c1b4a4d4d4365651d2585e571f219d1a763dc7fd145fcfb082f3836e22924",
+    "Approch-1/src/policy_rag.py": "f94ecbae16ce3c7538add8d2520c6589e9d929d470864c2cd9d65e098cda1f75",
+    "Approch-1/src/rules_engine.py": "92211fc0e785cff6a1811442d17436e88ec35df0b1789d77d3cb6f17d361f6a6",
+    "Approch-1/src/inference_integrity.py": "cff70654cc5c9e51d3131c6170378697f2883743c7feae0edec7b7d1510ba416",
+    "Approch-1/knowledge/india/states.json": "4481a87daf224d35c8f2dc9bc90a067dcc2540ff2a9f4af0a224c5b24ccf86bb",
+    "Approch-1/knowledge/policy/explanation_standards.md": "3b8d0c3f0c9726b9df01593f472a0cda0ef98f271b12d0354d9fd46cbb7f24a4",
+    "Approch-1/knowledge/policy/fraud_typologies.md": "551657382b24748fe39f2f6cc819bc34a7af99f55690fb5b92e6e9f56f7a69a2",
+    "Approch-1/knowledge/policy/model_risk_policy.md": "00258299d46c047690c18202f09d26d481ec5fa4dc0b8bc5173176603b14b125",
+    "Approch-1/knowledge/policy/policy_wording.md": "252dfc2c706be5c55ca52ae75436354ec635d65d3fa149fdb904b8189c6318fb",
+    "Approch-1/knowledge/policy/siu_referral_sop.md": "890fff2605102c79e65b597803b46abe8b4c7ee4f62e845e3fb2823141b04dae",
+    "Approch-1/knowledge/rules/fraud_rules_v1.json": "6e40e97830c84cf11b7b3242807e10df8e966a99347b9953a8d2dd132d44cf54",
+    "docs/records/plans/2026-12-publication-evaluation.md": "82bac12d9db7eb3a1a1248c22134656507749a9753673fc271e8b580095d95b9",
+    "scripts/verify/publication_study.py": "bb02cda9caecdaa1c25402e8f3e83fcf756ae91eab8da18b6c7e042141773f9b",
+    "Approach-3-Agentic-AI/app/services/evidence_agent.py": "8a367eb7cb4da3a3768ce2835914729bbb31b5a5c08a4060a8816eb551670346"
+  },
+  "model_training_fits": 0,
+  "cloud_calls": 0,
+  "scope": "Retrospective matched-component and evidence-fault analysis on reused workbook partitions; no external clinical accuracy, causality, cryptographic authenticity or SOTA claim.",
+  "limitations": [
+    "Validation already selected thresholds and empirical uncertainty parameters. Test partitions were repeatedly inspected.",
+    "Workbook label provenance, actual currency and redistribution permission remain unknown.",
+    "Fault families are constructed controls, not sampled attack prevalence or a comparison against published LLM agents.",
+    "Accepted self-consistent corruptions expose a trusted-source assumption, not a new authentication bypass.",
+    "Bootstrap intervals condition on fixed source labels and models; they omit selection and external-domain uncertainty."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "curation_date": "2026-12-02",
+  "method": "Factual values transcribed from downloaded official tables; RBI and PIB text checked, parliamentary page 2 visually inspected. No patient records or fraud labels generated.",
+  "sources": [
+    {"id":"rbi-nni","publisher":"Reserve Bank of India / NSO","title":"Current-price macroeconomic aggregates, table 1","url":"https://www.rbi.org.in/scripts/PublicationsView.aspx?Id=23826","publication_date":"2026-07-31","cache_file":"rbi_macro_current_prices.html","reuse":"Small attributed factual observations; redistribution rights for the complete publication are not assumed."},
+    {"id":"pmjay","publisher":"Ministry of Health and Family Welfare / PIB","title":"Update on AB PM-JAY","url":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2294278&lang=1&reg=6","publication_date":"2026-08-04","cache_file":"pmjay_2294278.html","reuse":"Small attributed factual observations; the complete release is not redistributed."},
+    {"id":"irdai-settlement","publisher":"Ministry of Finance / Parliament, citing IRDAI","title":"Health insurance claim settlements, Rajya Sabha question 2473, annex I","url":"https://sansad.in/getFile/annex/266/AU2473_BlHU8I.pdf?source=pqars","publication_date":"2024-12-17","cache_file":"insurance_settlement_2473.pdf","page":2,"reviewed_pdf_sha256":"736d3a9415c362b26d0672ba6eb32bc517a53c07103ff726ee5c3ff28eb16929","reuse":"Attributed national totals only. The full publication is not redistributed. Repudiation and settlement are not fraud labels."}
+  ],
+  "observations": [
+    {"id":"nni-2020-21-old","source_id":"rbi-nni","series":"Per-capita net national income","period":"2020-21","value":127244,"unit":"INR per person per year","base_year":"2011-12","estimate":"Published historical series"},
+    {"id":"nni-2021-22-old","source_id":"rbi-nni","series":"Per-capita net national income","period":"2021-22","value":150906,"unit":"INR per person per year","base_year":"2011-12","estimate":"Published historical series"},
+    {"id":"nni-2022-23-old","source_id":"rbi-nni","series":"Per-capita net national income","period":"2022-23","value":169145,"unit":"INR per person per year","base_year":"2011-12","estimate":"Published historical series"},
+    {"id":"nni-2022-23-new","source_id":"rbi-nni","series":"Per-capita net national income","period":"2022-23","value":159557,"unit":"INR per person per year","base_year":"2022-23","estimate":"Published rebased series"},
+    {"id":"nni-2023-24","source_id":"rbi-nni","series":"Per-capita net national income","period":"2023-24","value":176465,"unit":"INR per person per year","base_year":"2022-23","estimate":"Published rebased series"},
+    {"id":"nni-2024-25","source_id":"rbi-nni","series":"Per-capita net national income","period":"2024-25","value":192774,"unit":"INR per person per year","base_year":"2022-23","estimate":"First revised estimate"},
+    {"id":"nni-2025-26","source_id":"rbi-nni","series":"Per-capita net national income","period":"2025-26","value":208090,"unit":"INR per person per year","base_year":"2022-23","estimate":"Provisional estimate"},
+    {"id":"pmjay-admissions","source_id":"pmjay","series":"Cumulative authorised hospital admissions","period":"2018 to 2026-06-30","value":12.69,"unit":"crore admissions","estimate":"Published rounded cumulative total"},
+    {"id":"pmjay-value","source_id":"pmjay","series":"Cumulative authorised admission value","period":"2018 to 2026-06-30","value":192000,"unit":"INR crore","estimate":"Published rounded cumulative total"},
+    {"id":"pmjay-hospitals","source_id":"pmjay","series":"Public and private hospitals in the scheme network","period":"2026-06-30","value":37413,"unit":"hospitals","estimate":"Published count"},
+    {"id":"oope-2014-15","source_id":"pmjay","series":"Out-of-pocket share of total health expenditure","period":"2014-15","value":62.6,"unit":"percent","estimate":"National Health Accounts estimate quoted in the release"},
+    {"id":"oope-2022-23","source_id":"pmjay","series":"Out-of-pocket share of total health expenditure","period":"2022-23","value":43.4,"unit":"percent","estimate":"National Health Accounts estimate quoted in the release"},
+    {"id":"insurance-total-count","source_id":"irdai-settlement","series":"Total health insurance claims including opening outstanding","period":"2022-23","value":275.24,"unit":"lakh claims","estimate":"Published rounded national total"},
+    {"id":"insurance-paid-count","source_id":"irdai-settlement","series":"Health insurance claims paid","period":"2022-23","value":235.75,"unit":"lakh claims","estimate":"Published rounded national total"},
+    {"id":"insurance-repudiated-count","source_id":"irdai-settlement","series":"Health insurance claims repudiated","period":"2022-23","value":21.65,"unit":"lakh claims","estimate":"Settlement outcome; not a fraud label"},
+    {"id":"insurance-outstanding-count","source_id":"irdai-settlement","series":"Health insurance claims outstanding at year end","period":"2022-23","value":17.84,"unit":"lakh claims","estimate":"Published rounded national total"},
+    {"id":"insurance-paid-value","source_id":"irdai-settlement","series":"Allowed amount on paid health insurance claims","period":"2022-23","value":70929.82,"unit":"INR crore","estimate":"Published rounded national total"}
+  ]
+}

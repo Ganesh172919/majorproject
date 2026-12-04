@@ -1,6 +1,6 @@
 # Project Logbook
 
-Evidence review: 11 November 2026
+Evidence review: 4 December 2026
 
 Historical dates below are a proposed reconstruction from the requested September-November timeline. They are not verified attendance, hours or completed milestones. Students must replace planned entries with genuine records.
 
@@ -27,3 +27,7 @@ Historical dates below are a proposed reconstruction from the requested Septembe
 | B. Varshith | 23BDS011 | Agentic workflow, tool orchestration and audit traces |
 
 Actual hours, meeting dates, adviser approvals and signatures remain blank until confirmed by the people involved.
+
+## Major-project verification on 4 December 2026
+
+The current code adds bounded evidence investigation, verified model explanations, browser proof checks and a repeated 675-case/275-recheck study. The current result receipts record software checks and capacity observations. This is a dated verification record, not evidence of student attendance or institutional approval. Historical schedules and genuine sign-off remain separate.

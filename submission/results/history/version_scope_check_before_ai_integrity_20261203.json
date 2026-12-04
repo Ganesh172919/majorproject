@@ -1,0 +1,98 @@
+{
+  "recorded_utc": "2026-12-03T03:08:40.051369+00:00",
+  "status": "passed_with_capacity_scope",
+  "scope": "Retained dated capacity observation; current changes are three UI presentation files and compiled assets. Fresh functional/mobile checks cover the revised website. No new sustained performance measurement is claimed.",
+  "capacity_evidence_sha256": "d7db912035229cdb3ce74b9a7e6a0395e1f74ca1a08a2b45f52318855836df45",
+  "capacity_watch_files": 398,
+  "unchanged_watched_files": 382,
+  "backend_model_and_nonpresentation_watch_files_unchanged": true,
+  "protected_task_start_files_unchanged": 148,
+  "frozen_model_and_bill_artifacts_unchanged": 204,
+  "frontend_source_changes_since_capacity": [
+    {
+      "path": "frontend/src/pages/ChatPage.tsx",
+      "capacity_sha256": "757614f1bd945db9194d06bcb7263f1732664880109979700c8496140f6ebc08",
+      "current_sha256": "4afd79882afe5b37e7bc974d36ddf05518f663ebb49a006d3c9df89c161b5ca8"
+    },
+    {
+      "path": "frontend/src/pages/HomePage.tsx",
+      "capacity_sha256": "915a9a44bfe1628cccb2a2256295692dcb4874f4d53f004fb328779c087eb49e",
+      "current_sha256": "57bf11a6dd7566124c8fc1e7f4e65a0226c4fb4c501258d47e5285bb0c20856c"
+    },
+    {
+      "path": "frontend/src/pages/ResearchPage.tsx",
+      "capacity_sha256": "f72867d077286d69d1c7bd2e82e6e658ffbdc46e34867e88d222f889bb8951e4",
+      "current_sha256": "8515cc9175b242265f8158626c74750440f3d152de73194b12d04983fada6e8b"
+    }
+  ],
+  "compiled_asset_changes_since_capacity": [
+    {
+      "path": "frontend/dist/index.html",
+      "capacity_sha256": "e6bb9845f0afa3c5bfe7c685a0416a78af269f439282d066b5009706661b0149",
+      "current_sha256": "439b5c3bac5c7fdccd289f245f978773c7cdfb1044542011fae6c879b606b2f8"
+    },
+    {
+      "path": "frontend/dist/assets/AgenticPage-DH_bcOpt.js",
+      "capacity_sha256": "6b90251ff0023682c0eb001e9a173ce3cbf1db001bfbad760c9d30a6ff81e314",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/AuthPage-COKmUEjG.js",
+      "capacity_sha256": "d289e95aecfb9e24b951aad142401ee9a8df9f6ec828be660e0f15fcb69e923a",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/ChatPage-Copc8D2Y.js",
+      "capacity_sha256": "bf5701bde3c1e1181c8d5b334b74db20baae54a381f4cfc2805e057f572a49b4",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/ClassicalMLPage-BXRnVWSX.js",
+      "capacity_sha256": "2057e56040e3bb0ce729aeea92404e451223330ce781251dc2edf01504a2fa61",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/DecisionPage-CLaDjADy.js",
+      "capacity_sha256": "affb87e718a9bdb1cac56875b8ca6d15a693084d2f46186bde2ee992b6dc9f0a",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/DLPage-SAIUv45n.js",
+      "capacity_sha256": "4c24bd7fc7acdccb046c8ad34364ce9463555f6dd8aec9f3aef2d718b5cfee56",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/HomePage-joa-lybD.js",
+      "capacity_sha256": "e89c3eed74ed325d1b5ecf6467153a867340874ec06c0501777a408b5976b086",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/HowToUsePage-DAJcYAQR.js",
+      "capacity_sha256": "0b5f16c19dfce78308c286b22d678ac00bccb9430890f423bcac62f9c6e6fd5b",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/index-BL7cS_6B.js",
+      "capacity_sha256": "70a7c3f117ad7d432cbad24eda1c4852bdac831184556b81a54bc701cefc6a66",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/InputWarnings-B8cdODRy.js",
+      "capacity_sha256": "bf627d82a6d812ec253ee5058f4a3936baf43b81f8f6df8a8653e776cc311422",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/PrivacyPage-CCIhMlrp.js",
+      "capacity_sha256": "0e4ca8b60c550aafe7a500b36cbcddbdc8f7a2f839072e60087fd5004c36397a",
+      "current_sha256": null
+    },
+    {
+      "path": "frontend/dist/assets/ResearchPage-CmQLxsco.js",
+      "capacity_sha256": "93930c4338b69fc38a236ec3bcdd81d36a64ab4f6baa3a83968c86380c4c700b",
+      "current_sha256": null
+    }
+  ],
+  "changes": "Removed unsupported contribution shares/framework/timing claims, marked the schedule proposed, clarified human-review routes and service descriptions, restored the chat welcome without duplicating model replies.",
+  "current_website_functional_sha256": "8e160befbe7729386ad6f971f37db4d1c1422b5069568b82de04b7e6d4c2cff0",
+  "current_mobile_sha256": "ddfd6096f8c60d3fa03368cff0c6eed96d6adf04202d8d09013fd39b1ed7ec60"
+}

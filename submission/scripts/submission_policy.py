@@ -16,7 +16,7 @@ PRIVATE_PATTERNS = (
 )
 PRIVATE_DIRS = {".git", ".agents", ".kiro", ".build", ".venv", "venv", "env",
                 ".submission-venv", "node_modules", "__pycache__", ".pytest_cache",
-                "backups", "dossiers", "uploads", "exports", "private", "logs"}
+                "backups", "dossiers", "uploads", "exports", "private", "logs", "benchmark_bills_inr"}
 PRIVATE_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".db", ".sqlite", ".sqlite3", ".har"}
 SECRET_PATTERNS = {
     "google_api_key": re.compile(rb"AIza[0-9A-Za-z_-]{30,}"),
@@ -46,8 +46,8 @@ def private_reason(name: str) -> str | None:
              ".sqlite3-wal", ".sqlite3-shm", ".sqlite3-journal")):
         return "private key, database or captured traffic"
     if (lower.startswith(("credentials", "service-account", "id_rsa", "id_ed25519",
-                          "auth-state", "storage-state", "storage_state", "cookies"))
-            or lower in {".npmrc", ".pypirc"}):
+                          "auth-state", "storage-state", "storage_state", "cookies", "major-investigation-"))
+            or lower.endswith('.load-users.json') or lower in {".npmrc", ".pypirc"}):
         return "credential/session file"
     if any(fnmatchcase(path.as_posix(), pattern) for pattern in PRIVATE_PATTERNS):
         return "claims source or row-level derivative"

@@ -1,4 +1,11 @@
-import React, { useEffect, useState } from "react"
+import { apiFetch as fetch, compareModels } from "../lib/api"
+import { IndiaClaimDetails, type IndiaMetadata } from "../components/IndiaClaimDetails"
+import { displayEnum } from "../lib/enums"
+import { usePlatformConfig, type InputWarning } from '../lib/platform'
+import { formatMoney, modelClaimToInr, formatPercentPoints } from "../lib/format"
+import { MoneyInput } from '../components/MoneyInput'
+import { InputWarnings } from '../components/InputWarnings'
+import React, { useEffect, useState, useRef } from "react"
 import type { MLMetricsRow } from "../types"
 import { useAuth } from "../lib/auth"
 import { SignInRequired } from "../components/AuthPanel"
@@ -106,9 +113,14 @@ const PRESETS: Array<{ name: string; badge: string; data: ClaimForm }> = [
 ]
 
 export function ClassicalMLPage() {
+  const { inr_per_model_unit: rate } = usePlatformConfig()
+  const requestRevision = useRef(0)
+  const intakeForm = useRef<HTMLFormElement>(null)
+  const [warnings, setWarnings] = useState<InputWarning[]>([])
+  const [metadata, setMetadata] = useState<IndiaMetadata>({})
   const [tab, setTab] = useState<"predict" | "results">("predict")
   const [model, setModel] = useState<ModelName>("RandomForest")
-  const [form, setForm] = useState<ClaimForm>(INITIAL)
+  const [form, setForm] = useState<ClaimForm>(() => modelClaimToInr(INITIAL, rate))
   const [result, setResult] = useState<any | null>(null)
   const [multiResults, setMultiResults] = useState<Array<{
     model: string
@@ -117,6 +129,7 @@ export function ClassicalMLPage() {
     latency_ms: number
     is_calibrated: boolean
   }> | null>(null)
+  const [compareTiming, setCompareTiming] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [mlData, setMlData] = useState<MLMetricsRow[] | null>(null)
@@ -134,11 +147,17 @@ export function ClassicalMLPage() {
       .catch((err: Error) => setMetricsError(err.message))
   }, [])
 
-  const set = <K extends keyof ClaimForm>(k: K, v: ClaimForm[K]) =>
-    setForm(f => ({ ...f, [k]: v }))
+  const resetAssessment = () => {
+    requestRevision.current += 1
+    setResult(null); setWarnings([]); setError(null); setLoading(false)
+    setMultiResults(null)
+  }
+
+  const set = <K extends keyof ClaimForm>(k: K, v: ClaimForm[K]) => { resetAssessment(); setForm(f => ({ ...f, [k]: v })) }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const ticket = ++requestRevision.current
     setLoading(true)
     setError(null)
     setResult(null)
@@ -147,10 +166,12 @@ export function ClassicalMLPage() {
       const res = await fetch(`/api/ml/predict?model=${encodeURIComponent(model)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, india_metadata: metadata }),
       })
       const data = await res.json()
+      if (ticket !== requestRevision.current) throw new Error("Assessment inputs changed")
       if (res.ok) {
+        setWarnings(data.input_warnings ?? [])
         setResult({
           model: data.model_name ?? model,
           scenario: data.model_version ?? "Approch-1 baseline",
@@ -158,10 +179,11 @@ export function ClassicalMLPage() {
           threshold: 0.5,
           flag_for_review: data.prediction === "Fraud",
           score_is_calibrated: data.score_is_calibrated ?? false,
+            input_warnings: data.input_warnings ?? [],
           feature_count: data.feature_count ?? 29,
           note: `Live inference from ${data.model_name ?? model} model via FastAPI ml-service.`,
         })
-        setLoading(false)
+        if (ticket === requestRevision.current) setLoading(false)
         return
       }
       if (res.status === 401) {
@@ -173,43 +195,34 @@ export function ClassicalMLPage() {
         : Array.isArray(data?.detail) ? data.detail.map((d: any) => `${(d.loc || []).slice(1).join('.')}: ${d.msg}`).join('; ')
         : data?.error || 'The claim was rejected by validation.')
     } catch {
+      if (ticket !== requestRevision.current) return
       setError('Prediction service is unavailable. Start the Node gateway and FastAPI inference service, then retry.')
     } finally {
-      setLoading(false)
+      if (ticket === requestRevision.current) setLoading(false)
     }
   }
 
   const handleCompareAll = async () => {
+    if (!intakeForm.current?.reportValidity()) return
+    const ticket = ++requestRevision.current
     setLoading(true)
     setError(null)
     setResult(null)
     setMultiResults(null)
     try {
-      const results = await Promise.all(
-        MODELS.map(async (m) => {
-          const t0 = performance.now()
-          const res = await fetch(`/api/ml/predict?model=${encodeURIComponent(m)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(form),
-          })
-          const latency_ms = Math.round(performance.now() - t0)
-          const data = await res.json()
-          if (!res.ok) throw new Error(data?.detail || data?.error || `Failed on ${m}`)
-          return {
-            model: m,
-            score: typeof data.fraud_score === "number" ? data.fraud_score : 0,
-            verdict: data.prediction ?? "Unknown",
-            latency_ms,
-            is_calibrated: data.score_is_calibrated ?? false,
-          }
-        })
-      )
-      setMultiResults(results)
+      const compared = await compareModels('ml', { ...form, india_metadata: metadata }, MODELS)
+      if (ticket !== requestRevision.current) return
+      setMultiResults(compared.results.map(row => {
+        return { model: row.model_name, score: row.fraud_score, verdict: row.prediction,
+          latency_ms: row.latency_ms, is_calibrated: row.score_is_calibrated }
+      }))
+      setWarnings(compared.warnings)
+      setCompareTiming(compared.timingScope)
     } catch (err: any) {
+      if (ticket !== requestRevision.current) return
       setError(err?.message || "Failed to compare all models")
     } finally {
-      setLoading(false)
+      if (ticket === requestRevision.current) setLoading(false)
     }
   }
 
@@ -245,7 +258,7 @@ export function ClassicalMLPage() {
               {MODELS.map(m => (
                 <button
                   key={m}
-                  onClick={() => setModel(m)}
+                  onClick={() => { resetAssessment(); setModel(m) }}
                   style={{
                     background: model === m ? "var(--accent)" : "var(--bg-raised)",
                     border: `1px solid ${model === m ? "var(--accent)" : "var(--border)"}`,
@@ -266,7 +279,7 @@ export function ClassicalMLPage() {
               const m = mlData.find(x => x.Model === model)
               return m ? (
                 <div style={{ marginTop: "0.75rem", fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                  Test — F1: {(m.Test_F1 * 100).toFixed(1)}% · PR-AUC: {(m.Test_PR_AUC * 100).toFixed(1)}% · ROC-AUC: {(m.Test_ROC_AUC * 100).toFixed(1)}%
+                  Test — F1: {formatPercentPoints((m.Test_F1 * 100), 1)} · PR-AUC: {formatPercentPoints((m.Test_PR_AUC * 100), 1)} · ROC-AUC: {formatPercentPoints((m.Test_ROC_AUC * 100), 1)}
                 </div>
               ) : null
             })()}
@@ -282,9 +295,9 @@ export function ClassicalMLPage() {
                   type="button"
                   className="btn-secondary"
                   style={{ fontSize: "0.8rem", padding: "0.4rem 0.75rem" }}
-                  onClick={() => setForm(p.data)}
+                  onClick={() => { resetAssessment(); setMetadata({}); setForm(modelClaimToInr(p.data, rate)) }}
                 >
-                  <strong>{p.name}</strong> (${p.data.ClaimAmount.toLocaleString()})
+                  <strong>{p.name}</strong> ({formatMoney(p.data.ClaimAmount * rate)})
                   <span style={{ fontSize: "0.7rem", opacity: 0.8, marginLeft: "0.3rem" }}>· {p.badge}</span>
                 </button>
               ))}
@@ -295,14 +308,11 @@ export function ClassicalMLPage() {
           <div className="predict-layout">
             {/* Form */}
             <div className="card">
-              <form onSubmit={handleSubmit}>
+              <form ref={intakeForm} onSubmit={handleSubmit}>
                 <div className="form-grid">
                   <div className="form-group">
-                    <label className="form-label" htmlFor="ml-claim-amount">Claim Amount (USD)</label>
-                    <input id="ml-claim-amount" className="form-input" type="number" min={0} step="0.01"
-                      value={form.ClaimAmount}
-                      onChange={e => set("ClaimAmount", parseFloat(e.target.value) || 0)}
-                      required />
+                    <label className="form-label" htmlFor="ml-claim-amount">Claim amount (₹)</label>
+                    <MoneyInput id="ml-claim-amount" value={form.ClaimAmount} onChange={value => set("ClaimAmount", value)} />
                   </div>
 
                   <div className="form-group">
@@ -316,17 +326,14 @@ export function ClassicalMLPage() {
                   <div className="form-group">
                     <label className="form-label" htmlFor="ml-patient-age">Patient Age</label>
                     <input id="ml-patient-age" className="form-input" type="number" min={0} max={120}
-                      value={form.PatientAge}
-                      onChange={e => set("PatientAge", parseInt(e.target.value) || 0)}
+                      value={Number.isFinite(form.PatientAge) ? form.PatientAge : ""}
+                      onChange={e => set("PatientAge", e.currentTarget.valueAsNumber)}
                       required />
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label" htmlFor="ml-income">Patient Income (USD)</label>
-                    <input id="ml-income" className="form-input" type="number" min={0} step="0.01"
-                      value={form.PatientIncome}
-                      onChange={e => set("PatientIncome", parseFloat(e.target.value) || 0)}
-                      required />
+                    <label className="form-label" htmlFor="ml-income">Patient annual income (₹)</label>
+                    <MoneyInput id="ml-income" value={form.PatientIncome} onChange={value => set("PatientIncome", value)} />
                   </div>
 
                   <div className="form-group">
@@ -343,10 +350,10 @@ export function ClassicalMLPage() {
                     <select id="ml-specialty" className="form-select" value={form.ProviderSpecialty}
                       onChange={e => set("ProviderSpecialty", e.target.value)}>
                       <option value="Cardiology">Cardiology</option>
-                      <option value="General Practice">General Practice</option>
+                      <option value="General Practice">{displayEnum("General Practice")}</option>
                       <option value="Neurology">Neurology</option>
-                      <option value="Orthopedics">Orthopedics</option>
-                      <option value="Pediatrics">Pediatrics</option>
+                      <option value="Orthopedics">{displayEnum("Orthopedics")}</option>
+                      <option value="Pediatrics">{displayEnum("Pediatrics")}</option>
                     </select>
                   </div>
 
@@ -377,9 +384,9 @@ export function ClassicalMLPage() {
                     <select id="ml-claim-type" className="form-select" value={form.ClaimType}
                       onChange={e => set("ClaimType", e.target.value)}>
                       <option value="Emergency">Emergency</option>
-                      <option value="Inpatient">Inpatient</option>
-                      <option value="Outpatient">Outpatient</option>
-                      <option value="Routine">Routine</option>
+                      <option value="Inpatient">{displayEnum("Inpatient")}</option>
+                      <option value="Outpatient">{displayEnum("Outpatient")}</option>
+                      <option value="Routine">{displayEnum("Routine")}</option>
                     </select>
                   </div>
 
@@ -387,17 +394,17 @@ export function ClassicalMLPage() {
                     <label className="form-label" htmlFor="ml-submission">Submission Method</label>
                     <select id="ml-submission" className="form-select" value={form.ClaimSubmissionMethod}
                       onChange={e => set("ClaimSubmissionMethod", e.target.value)}>
-                      <option value="Online">Online</option>
-                      <option value="Paper">Paper</option>
-                      <option value="Phone">Phone</option>
+                      <option value="Online">{displayEnum("Online")}</option>
+                      <option value="Paper">{displayEnum("Paper")}</option>
+                      <option value="Phone">{displayEnum("Phone")}</option>
                     </select>
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label" htmlFor="ml-cluster">Risk Cluster (0–3)</label>
+                    <label className="form-label" htmlFor="ml-cluster">Patient cohort (K-means cluster 0–3)</label>
                     <input id="ml-cluster" className="form-input" type="number" min={0} max={3}
-                      value={form.Cluster}
-                      onChange={e => set("Cluster", parseInt(e.target.value) || 0)}
+                      value={Number.isFinite(form.Cluster) ? form.Cluster : ""}
+                      onChange={e => set("Cluster", e.currentTarget.valueAsNumber)}
                       required />
                   </div>
                 </div>
@@ -421,25 +428,28 @@ export function ClassicalMLPage() {
                     ⚡ Compare All 6 Models Concurrently
                   </button>
                 </div>
-              </form>
+              <IndiaClaimDetails id="ml-metadata" value={metadata} onChange={value => { resetAssessment(); setMetadata(value) } } />
+          </form>
             </div>
 
             {/* Multi-Model Comparison Result */}
             {multiResults && (
               <div className="result-panel">
+                <InputWarnings warnings={warnings} />
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
                   <div>
                     <div style={{ fontSize: "1.05rem", fontWeight: 700, color: "var(--text-primary)" }}>
                       Simultaneous 6-Model Verification Matrix
                     </div>
+              <p className="form-help">{compareTiming}</p>
                     <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                      All 6 classical classifiers evaluated concurrently over the frozen 29-feature baseline.
+                      Six classical classifiers share one preprocessing pass over the frozen 29-feature baseline.
                     </div>
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>Consensus Risk</div>
                     <div style={{ fontSize: "1.1rem", fontWeight: 800, color: (multiResults.reduce((acc, r) => acc + r.score, 0) / multiResults.length) >= 0.5 ? "#f87171" : "#4ade80" }}>
-                      {((multiResults.reduce((acc, r) => acc + r.score, 0) / multiResults.length) * 100).toFixed(1)}%
+                      {formatPercentPoints(((multiResults.reduce((acc, r) => acc + r.score, 0) / multiResults.length) * 100), 1)}
                     </div>
                   </div>
                 </div>
@@ -456,7 +466,7 @@ export function ClassicalMLPage() {
                           </span>
                         </div>
                         <div style={{ fontSize: "1.2rem", fontWeight: 800, color: isFlagged ? "#ef4444" : "#10b981", margin: "0.2rem 0" }}>
-                          {(r.score * 100).toFixed(1)}%
+                          {formatPercentPoints((r.score * 100), 1)}
                         </div>
                         <div className="score-bar-track" style={{ height: "4px", margin: "0.3rem 0" }}>
                           <div
@@ -478,6 +488,7 @@ export function ClassicalMLPage() {
             {/* Single Result */}
             {result ? (
               <div className="result-panel">
+                <InputWarnings warnings={warnings} />
                 <div className="result-verdict">
                   <div className={`verdict-icon ${isFraud ? "verdict-fraud" : "verdict-legit"}`}>
                     {isFraud ? "🚨" : "✅"}
@@ -493,7 +504,7 @@ export function ClassicalMLPage() {
                 <div className="score-bar-wrap">
                   <div className="score-bar-label">
                     <span>Fraud Score</span>
-                    <span>{(result.score * 100).toFixed(1)}%</span>
+                    <span>{formatPercentPoints((result.score * 100), 1)}</span>
                   </div>
                   <div className="score-bar-track">
                     <div className={`score-bar-fill ${isFraud ? "score-bar-danger" : "score-bar-safe"}`}
@@ -558,14 +569,14 @@ export function ClassicalMLPage() {
                 {mlData.map(row => (
                   <tr key={row.Model}>
                     <td>{row.Model}</td>
-                    <td>{(row.Val_Accuracy * 100).toFixed(2)}%</td>
-                    <td>{(row.Val_F1 * 100).toFixed(2)}%</td>
-                    <td>{(row.Val_PR_AUC * 100).toFixed(2)}%</td>
-                    <td>{(row.Test_Accuracy * 100).toFixed(2)}%</td>
-                    <td>{(row.Test_Precision * 100).toFixed(2)}%</td>
-                    <td>{(row.Test_Recall * 100).toFixed(2)}%</td>
-                    <td className={row.Test_F1 >= 0.987 ? "best-cell" : ""}>{(row.Test_F1 * 100).toFixed(2)}%</td>
-                    <td className={row.Test_PR_AUC >= 0.99 ? "best-cell" : ""}>{(row.Test_PR_AUC * 100).toFixed(2)}%</td>
+                    <td>{formatPercentPoints((row.Val_Accuracy * 100), 2)}</td>
+                    <td>{formatPercentPoints((row.Val_F1 * 100), 2)}</td>
+                    <td>{formatPercentPoints((row.Val_PR_AUC * 100), 2)}</td>
+                    <td>{formatPercentPoints((row.Test_Accuracy * 100), 2)}</td>
+                    <td>{formatPercentPoints((row.Test_Precision * 100), 2)}</td>
+                    <td>{formatPercentPoints((row.Test_Recall * 100), 2)}</td>
+                    <td className={row.Test_F1 >= 0.987 ? "best-cell" : ""}>{formatPercentPoints((row.Test_F1 * 100), 2)}</td>
+                    <td className={row.Test_PR_AUC >= 0.99 ? "best-cell" : ""}>{formatPercentPoints((row.Test_PR_AUC * 100), 2)}</td>
                   </tr>
                 ))}
               </tbody>

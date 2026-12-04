@@ -24,9 +24,12 @@ Institution:
 
 import os
 import json
+from io import BytesIO
+from xml.sax.saxutils import escape
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Any, Optional
+from .atomic_output import write_bytes, filename_token
 
 from reportlab.lib.pagesizes import letter
 from reportlab.lib import colors
@@ -51,20 +54,21 @@ def generate_claim_dossier_pdf(claim_details: Dict[str, Any], output_path: Optio
     Renders an official Adjudication Dossier PDF for a given claim.
     Returns the absolute Path of the generated PDF file.
     """
-    claim = claim_details
+    claim = {key: escape(value) if isinstance(value,str) else value for key,value in claim_details.items()}
     claim_id = claim.get("id", 0)
     ref = claim.get("claim_reference", f"CLM-{claim_id:04d}")
     audit = claim.get("audit") or {}
     evals = claim.get("evaluations") or []
-    verdict = audit.get("verdict", "PENDING")
+    verdict = escape(str(audit.get("verdict", "PENDING")))
 
     if not output_path:
-        output_path = DOSSIERS_DIR / f"DOSSIER_{ref}.pdf"
+        output_path = DOSSIERS_DIR / f"DOSSIER_{filename_token(ref)}.pdf"
     else:
         output_path = Path(output_path)
 
+    buffer = BytesIO()
     doc = SimpleDocTemplate(
-        str(output_path),
+        buffer,
         pagesize=letter,
         leftMargin=36,
         rightMargin=36,
@@ -122,12 +126,12 @@ def generate_claim_dossier_pdf(claim_details: Dict[str, Any], output_path: Optio
     # 1. Header Banner
     header_table = Table([
         [
-            Paragraph("<b>HEALTHCARE CLAIMS FRAUD ADJUDICATION CERTIFICATE</b>", title_style),
+            Paragraph("<b>HEALTHCARE CLAIM REVIEW RECORD</b>", title_style),
             Paragraph(f"<b>STATUS:</b> <font color='{'#DC2626' if verdict == 'ESCALATED_TO_SIU' else ('#16A34A' if verdict == 'APPROVED' else '#D97706')}'>{verdict}</font><br/><font size='7' color='#64748B'>ID: {ref}</font>", ParagraphStyle('HRight', parent=body_style, alignment=2))
         ],
         [
-            Paragraph("Indian Institute of Information Technology (IIIT) Dharwad · Department of Data Science & AI<br/>Multi-Tiered Machine Learning & Special Investigations Unit (SIU) Automated Audit Ledger", subtitle_style),
-            Paragraph(f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}", ParagraphStyle('HRight2', parent=body_style, alignment=2))
+            Paragraph("IIIT Dharwad student research prototype<br/>Model and study-rule evidence for human review", subtitle_style),
+            Paragraph(f"Generated: {datetime.now(timezone(timedelta(hours=5,minutes=30))).strftime('%d/%m/%Y %H:%M:%S')} IST", ParagraphStyle('HRight2', parent=body_style, alignment=2))
         ]
     ], colWidths=[380, 160])
     header_table.setStyle(TableStyle([
@@ -150,7 +154,7 @@ def generate_claim_dossier_pdf(claim_details: Dict[str, Any], output_path: Optio
         [
             Paragraph("<b>Claim Reference:</b>", body_style), Paragraph(ref, body_bold),
             Paragraph("<b>Service Date:</b>", body_style), Paragraph(str(claim.get("claim_date", "N/A")), body_style),
-            Paragraph("<b>Cluster Risk:</b>", body_style), Paragraph(f"Cluster {claim.get('cluster', 0)}", body_bold)
+            Paragraph("<b>Cluster:</b>", body_style), Paragraph(f"Cluster {claim.get('cluster', 0)} (origin unknown)", body_bold)
         ],
         [
             Paragraph("<b>Patient Age / Sex:</b>", body_style), Paragraph(f"{claim.get('patient_age')} yrs / {claim.get('patient_gender')}", body_style),
@@ -163,9 +167,9 @@ def generate_claim_dossier_pdf(claim_details: Dict[str, Any], output_path: Optio
             Paragraph("<b>Submission Mode:</b>", body_style), Paragraph(str(claim.get('claim_submission_method')), body_style)
         ],
         [
-            Paragraph("<b>Billed Amount:</b>", body_style), Paragraph(f"<b>${amount:,.2f}</b>", body_bold),
-            Paragraph("<b>Annual Income:</b>", body_style), Paragraph(f"${income:,.2f}", body_style),
-            Paragraph("<b>Amount / Income:</b>", body_style), Paragraph(f"<b>{ratio:.1f}%</b> ({'Normal' if ratio < 10 else 'ANOMALOUS'})", body_bold)
+            Paragraph("<b>Billed Amount:</b>", body_style), Paragraph(f"<b>{amount:,.2f} model units</b>", body_bold),
+            Paragraph("<b>Annual Income:</b>", body_style), Paragraph(f"{income:,.2f} model units", body_style),
+            Paragraph("<b>Amount / Income:</b>", body_style), Paragraph(f"<b>{ratio:.1f}%</b> (descriptive ratio)", body_bold)
         ]
     ]
 
@@ -182,26 +186,27 @@ def generate_claim_dossier_pdf(claim_details: Dict[str, Any], output_path: Optio
     story.append(Spacer(1, 8))
 
     # 3. Multi-Model Classifier Telemetry
-    story.append(Paragraph("2. MULTI-MODEL PREDICTIONS & TELEMETRY (6 CLASSIFIERS)", section_heading))
+    story.append(Paragraph(f"2. SAVED MODEL OUTPUTS & TELEMETRY ({len(evals)} OUTPUTS)", section_heading))
+    table_header = ParagraphStyle('TableHeader',parent=body_bold,textColor=colors.white)
     eval_rows = [[
-        Paragraph("<b>Model Architecture</b>", body_bold),
-        Paragraph("<b>Paradigm</b>", body_bold),
-        Paragraph("<b>Posterior Probability</b>", body_bold),
-        Paragraph("<b>Cutoff</b>", body_bold),
-        Paragraph("<b>Classification</b>", body_bold),
-        Paragraph("<b>Latency</b>", body_bold)
+        Paragraph("Model architecture", table_header),
+        Paragraph("Paradigm", table_header),
+        Paragraph("Model score", table_header),
+        Paragraph("Cutoff", table_header),
+        Paragraph("Classification", table_header),
+        Paragraph("Latency", table_header)
     ]]
 
     for e in evals:
-        m_name = e.get("model_name", "Unknown")
+        m_name = escape(str(e.get("model_name", "Unknown")))
         prob = float(e.get("fraud_probability", 0.0))
         pred = e.get("predicted_class", 0)
         thresh = float(e.get("threshold", 0.5))
         lat = float(e.get("latency_ms", 0.0))
-        is_dl = "MLP" in m_name
+        is_dl = m_name.startswith('DL:') or m_name in {'MLP','ResidualMLP','CNN1D','TabTransformer','Autoencoder'}
         eval_rows.append([
             Paragraph(m_name, body_bold),
-            Paragraph("Deep Learning" if is_dl else "Classical Ensemble", body_style),
+            Paragraph("PyTorch" if is_dl else "Classical baseline", body_style),
             Paragraph(f"{prob * 100:.1f}%", body_bold),
             Paragraph(f"{thresh:.2f}", body_style),
             Paragraph(f"<font color='{'#DC2626' if pred == 1 else '#16A34A'}'><b>{'Fraud' if pred == 1 else 'Legitimate'}</b></font>", body_style),
@@ -224,16 +229,14 @@ def generate_claim_dossier_pdf(claim_details: Dict[str, Any], output_path: Optio
 
     # 4. Explainable AI Feature Drivers
     story.append(Paragraph("3. EXPLAINABLE AI (XAI) ATTRIBUTION SUMMARY", section_heading))
-    xai_data = [
-        [
-            Paragraph("<b>Primary Fraud Risk Drivers:</b>", body_bold),
-            Paragraph(f"• Billed amount (${amount:,.2f}) deviates significantly from standard intake distribution.<br/>• Claim represents {ratio:.1f}% of documented annual income (empirical fraud threshold: &gt;20%).<br/>• Cluster {claim.get('cluster', 0)} risk weighting.", body_style)
-        ],
-        [
-            Paragraph("<b>Mitigating Baseline Factors:</b>", body_bold),
-            Paragraph(f"• Verified patient age ({claim.get('patient_age')} yrs) within valid clinical boundaries.<br/>• Standard provider clinical specialty taxonomy ({claim.get('provider_specialty')}).", body_style)
-        ]
-    ]
+    try:
+        saved_xai=json.loads(audit.get('xai_attributions_json') or '{}')
+    except (ValueError,TypeError):
+        saved_xai={}
+    drivers=saved_xai.get('attributions',[]) if isinstance(saved_xai,dict) else []
+    driver_text='<br/>'.join(escape(f"{item.get('feature','Unknown')}: {item.get('impact_score','unavailable')}") for item in drivers[:8])
+    xai_data = [[Paragraph('<b>Saved explanation:</b>',body_bold),Paragraph(driver_text or 'No feature attribution was saved for this run.',body_style)],
+                [Paragraph('<b>Interpretation:</b>',body_bold),Paragraph('Grouped feature-replacement sensitivity is not a causal explanation or SHAP. Model scores are uncalibrated; Autoencoder output is an anomaly score.',body_style)]]
     t_xai = Table(xai_data, colWidths=[150, 390])
     t_xai.setStyle(TableStyle([
         ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#F1F5F9')),
@@ -246,7 +249,7 @@ def generate_claim_dossier_pdf(claim_details: Dict[str, Any], output_path: Optio
     story.append(Spacer(1, 8))
 
     # 5. Decision Model Clinical Verdict & SIU Action Checklist
-    story.append(Paragraph("4. CLINICAL DECISION ENGINE & SIU REMEDIATION AUDIT", section_heading))
+    story.append(Paragraph("4. SAVED STUDY RECOMMENDATION & HUMAN REVIEW", section_heading))
     
     actions = []
     raw_actions = audit.get("recommended_actions_json")
@@ -256,24 +259,24 @@ def generate_claim_dossier_pdf(claim_details: Dict[str, Any], output_path: Optio
         except Exception:
             actions = [str(raw_actions)]
 
-    action_text = "<br/>".join([f"• {a}" for a in actions]) if actions else "• Fast-track electronic reimbursement; clean clinical claim profile."
+    action_text = "<br/>".join([escape(f"- {a}") for a in actions]) if actions else 'No action was recorded. A human reviewer must verify the source evidence.'
 
     audit_table_data = [
         [
-            Paragraph("<b>Adjudication Verdict:</b>", body_style),
+            Paragraph("<b>Study recommendation:</b>", body_style),
             Paragraph(f"<b><font size='10' color='{'#DC2626' if verdict == 'ESCALATED_TO_SIU' else ('#16A34A' if verdict == 'APPROVED' else '#D97706')}'>{verdict}</font></b>", body_style),
             Paragraph("<b>Auditing Engine:</b>", body_style),
-            Paragraph(str(audit.get("engine", "Clinical Decision Engine")), body_bold)
+            Paragraph(escape(str(audit.get("engine", "Study rules"))), body_bold)
         ],
         [
-            Paragraph("<b>Confidence Score:</b>", body_style),
-            Paragraph(f"<b>{float(audit.get('confidence_score', 0.95)) * 100:.1f}%</b>", body_bold),
+            Paragraph("<b>Uncalibrated support score:</b>", body_style),
+            Paragraph(f"<b>{float(audit.get('confidence_score', 0)) * 100:.1f}%</b>", body_bold),
             Paragraph("<b>Exposure Risk:</b>", body_style),
-            Paragraph(f"<b>${amount:,.2f}</b>", body_bold)
+            Paragraph(f"<b>{amount:,.2f} model units</b>", body_bold)
         ],
         [
-            Paragraph("<b>Medical Rationale:</b>", body_style),
-            Paragraph(str(audit.get("clinical_reasoning", "Standard clinical utilization profile without anomalies.")), body_style),
+            Paragraph("<b>Recorded rationale:</b>", body_style),
+            Paragraph(escape(str(audit.get("clinical_reasoning") or 'No rationale was recorded.')), body_style),
             Paragraph("", body_style), Paragraph("", body_style)
         ],
         [
@@ -299,11 +302,12 @@ def generate_claim_dossier_pdf(claim_details: Dict[str, Any], output_path: Optio
 
     # 6. Certification Footer
     cert_text = (
-        "<b>OFFICIAL AUDIT CERTIFICATION:</b> This document constitutes an authenticated Special Investigations Unit (SIU) "
-        "decision record produced by the IIIT Dharwad Healthcare Fraud Intelligence Platform. All predictions and feature "
-        "attributions are logged immutably in SQLite database <code>claims_decision.db</code> under strict zero-leakage protocols."
+        "<b>RESEARCH REVIEW RECORD:</b> This student prototype records study model outputs and rules. "
+        "It does not certify authenticity, clinical fraud, insurance eligibility, regulatory compliance or payment. "
+        "SQLite is an editable local store. A human reviewer must verify the underlying records before any claim action."
     )
     story.append(Paragraph(cert_text, ParagraphStyle('Cert', parent=body_style, fontSize=7, leading=9, textColor=colors.HexColor('#64748B'))))
 
     doc.build(story)
+    write_bytes(output_path,buffer.getvalue())
     return output_path

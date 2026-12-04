@@ -41,7 +41,8 @@ import sqlite3
 import json
 import os
 from contextlib import closing
-from datetime import datetime, timedelta
+from threading import BoundedSemaphore
+from datetime import datetime, timedelta, timezone
 from .config import DATABASE_PATH, SESSION_TTL_HOURS
 from .logger import get_logger
 
@@ -50,10 +51,17 @@ from .logger import get_logger
 # with the stronger setting the next time that user signs in.
 PBKDF2_ITERATIONS = 600_000
 LEGACY_PBKDF2_ITERATIONS = 120_000
+AUTH_HASH_CONCURRENCY = int(os.getenv('AUTH_HASH_CONCURRENCY', '1'))
+if not 1 <= AUTH_HASH_CONCURRENCY <= 16:
+    raise ValueError('AUTH_HASH_CONCURRENCY must be between 1 and 16 per portal worker')
+_hash_slots = BoundedSemaphore(AUTH_HASH_CONCURRENCY)
 
 
 def _pbkdf2(password: str, salt_hex: str, iterations: int) -> str:
-    return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt_hex.encode("utf-8"), iterations).hex()
+    # Sync routes already run off the event loop. Bound CPU contention separately
+    # from FastAPI's general thread pool; never lower the password work factor.
+    with _hash_slots:
+        return hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt_hex.encode("utf-8"), iterations).hex()
 
 
 def hash_password(password: str, salt: Optional[str] = None) -> str:
@@ -94,7 +102,7 @@ def hash_session_token(token: str) -> str:
 def _new_session() -> Tuple[str, str, str]:
     """Return (raw token for the cookie, stored digest, expiry ISO timestamp)."""
     token = secrets.token_urlsafe(32)
-    expires = (datetime.now() + timedelta(hours=SESSION_TTL_HOURS)).isoformat(timespec="seconds")
+    expires = (datetime.now(timezone.utc) + timedelta(hours=SESSION_TTL_HOURS)).isoformat(timespec="seconds")
     return token, hash_session_token(token), expires
 
 # Module-level structured logger
@@ -110,8 +118,10 @@ def get_connection() -> sqlite3.Connection:
         sqlite3.Connection object.
     """
     os.makedirs(os.path.dirname(DATABASE_PATH), exist_ok=True)
-    conn = sqlite3.connect(DATABASE_PATH, timeout=30.0)
+    conn = sqlite3.connect(DATABASE_PATH, timeout=30.0, isolation_level='IMMEDIATE')
     conn.execute("PRAGMA busy_timeout = 30000")
+    conn.execute("PRAGMA synchronous = NORMAL")
+    conn.execute("PRAGMA foreign_keys = ON")
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -123,6 +133,12 @@ def init_db():
     """
     logger.info(f"Verifying SQLite schema at {DATABASE_PATH}...")
     conn = get_connection()
+    from .database_integrity import preserve_legacy_orphans
+    repaired = preserve_legacy_orphans(conn, DATABASE_PATH)
+    if repaired['quarantined']:
+        logger.warning('Preserved %d legacy orphan audit/evaluation rows in private quarantine after a database backup', repaired['quarantined'])
+    conn.execute('PRAGMA journal_mode = WAL')
+    conn.execute('BEGIN IMMEDIATE')
     cursor = conn.cursor()
 
     # 1. Users / Personas table
@@ -183,7 +199,8 @@ def init_db():
     if "billing_pdf_path" not in columns:
         logger.info("Migrating SQLite schema: adding 'billing_pdf_path' to claims table...")
         cursor.execute("ALTER TABLE claims ADD COLUMN billing_pdf_path TEXT;")
-    for extra_col in ("patient_name", "hospital_name", "physician_name", "city", "agentic_audit_json"):
+    from .india_metadata import METADATA_COLUMNS
+    for extra_col in ("patient_name", "hospital_name", "physician_name", "city", "agentic_audit_json", *METADATA_COLUMNS):
         if extra_col not in columns:
             cursor.execute(f"ALTER TABLE claims ADD COLUMN {extra_col} TEXT;")
 
@@ -235,6 +252,10 @@ def init_db():
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_audit_claim ON adjudication_audits(claim_id);")
     cursor.execute("CREATE INDEX IF NOT EXISTS idx_users_session ON users(session_token);")
 
+    from .runtime_state import initialize
+    initialize(conn)
+    from .privacy import initialize as initialize_privacy
+    initialize_privacy(conn)
     conn.commit()
     conn.close()
     logger.info("SQLite database schema verified and indexed successfully.")
@@ -304,6 +325,8 @@ def save_claim(
     Returns:
         Integer primary key `id`.
     """
+    from .india_metadata import IndiaMetadata, METADATA_COLUMNS
+    metadata = IndiaMetadata.model_validate(claim_data.get('india_metadata') or {}).model_dump()
     conn = get_connection()
     cursor = conn.cursor()
 
@@ -312,13 +335,24 @@ def save_claim(
     agentic_json = json.dumps(agentic_audit) if agentic_audit else claim_data.get("agentic_audit_json")
 
     cursor.execute("""
-    INSERT OR REPLACE INTO claims (
+    INSERT INTO claims (
         claim_reference, user_id, patient_age, patient_gender, patient_income,
         patient_marital_status, patient_employment_status, provider_specialty,
         claim_type, claim_submission_method, claim_amount, claim_date,
         cluster, ground_truth_label, is_mock_sample, billing_pdf_path,
         patient_name, hospital_name, physician_name, city, agentic_audit_json
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(claim_reference) DO UPDATE SET
+        user_id=excluded.user_id, patient_age=excluded.patient_age, patient_gender=excluded.patient_gender,
+        patient_income=excluded.patient_income, patient_marital_status=excluded.patient_marital_status,
+        patient_employment_status=excluded.patient_employment_status, provider_specialty=excluded.provider_specialty,
+        claim_type=excluded.claim_type, claim_submission_method=excluded.claim_submission_method,
+        claim_amount=excluded.claim_amount, claim_date=excluded.claim_date, cluster=excluded.cluster,
+        ground_truth_label=excluded.ground_truth_label, is_mock_sample=excluded.is_mock_sample,
+        billing_pdf_path=excluded.billing_pdf_path, patient_name=excluded.patient_name,
+        hospital_name=excluded.hospital_name, physician_name=excluded.physician_name,
+        city=excluded.city, agentic_audit_json=excluded.agentic_audit_json
+    RETURNING id
     """, (
         ref,
         user_id,
@@ -343,7 +377,9 @@ def save_claim(
         agentic_json,
     ))
 
-    claim_id = cursor.lastrowid
+    claim_id = cursor.fetchone()[0]
+    cursor.execute('UPDATE claims SET ' + ', '.join(f'{field}=?' for field in METADATA_COLUMNS) + ' WHERE id=?',
+                   tuple(metadata[field] for field in METADATA_COLUMNS) + (claim_id,))
     conn.commit()
     conn.close()
     logger.debug(f"Persisted claim record with ref='{ref}' -> ID={claim_id}")
@@ -553,7 +589,7 @@ def create_user_account(
     email: str,
     password: str,
     role: str = "Healthcare Fraud Analyst",
-    *, sign_in: bool = True,
+    *, sign_in: bool = True, consent_choices: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Create an account and issue a session only when the caller requests one."""
     clean_user = username.strip().lower().replace(" ", "_")
@@ -567,7 +603,7 @@ def create_user_account(
 
     pw_hash = hash_password(password)
     token, token_digest, expires_at = _new_session() if sign_in else (None, None, None)
-    last_login = datetime.now().isoformat() if sign_in else None
+    last_login = datetime.now(timezone.utc).isoformat() if sign_in else None
     with closing(get_connection()) as conn, conn:
         # Serialize the duplicate-email check and insert across concurrent signups.
         conn.execute("BEGIN IMMEDIATE")
@@ -576,12 +612,18 @@ def create_user_account(
             raise ValueError("An account with this username or email already exists.")
         user_id = conn.execute(
             """
-            INSERT INTO users (username, full_name, role, email, password_hash, session_token, session_expires_at, last_login)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO users (username, full_name, role, email, password_hash, last_login)
+            VALUES (?, ?, ?, ?, ?, ?)
             """,
             (clean_user, full_name.strip() or clean_user, role.strip() or "Healthcare Fraud Analyst", clean_email,
-             pw_hash, token_digest, expires_at, last_login),
+             pw_hash, last_login),
         ).lastrowid
+        if sign_in:
+            from .runtime_state import insert_session
+            insert_session(conn, user_id, token_digest, expires_at)
+        if consent_choices is not None:
+            from .privacy import record_registration_consents
+            record_registration_consents(conn, user_id, consent_choices)
     return {
         "id": user_id,
         "username": clean_user,
@@ -599,44 +641,52 @@ def authenticate_user(identifier: str, password: str, *, allow_demo: bool = True
         return None
 
     conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute(
-        "SELECT id, username, full_name, role, email, password_hash FROM users WHERE LOWER(username) = ? OR LOWER(email) = ?",
-        (key, key),
-    )
-    row = cursor.fetchone()
+    try:
+        row = conn.execute(
+            "SELECT id, username, full_name, role, email, password_hash FROM users WHERE LOWER(username) = ? OR LOWER(email) = ?",
+            (key, key),
+        ).fetchone()
+    finally:
+        # Do not retain a SQLite reader while a bounded PBKDF job is queued.
+        # Session issuance below rechecks the credential inside its short write.
+        conn.close()
     if not row:
         # Spend the same hashing time for unknown accounts so response timing
         # does not reveal which usernames exist.
         verify_password(password, _DUMMY_HASH)
-        conn.close()
         return None
     if not verify_password(password, row["password_hash"]):
-        conn.close()
         return None
     if not allow_demo and row["username"] in DEMO_ACCOUNT_NAMES:
-        conn.close()
         return None
 
-    if password_needs_rehash(row["password_hash"]):
-        cursor.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(password), row["id"]))
-    conn.commit()
-    conn.close()
-    return start_user_session(row["id"])
+    upgraded = hash_password(password) if password_needs_rehash(row["password_hash"]) else None
+    return start_user_session(row["id"], expected_password_hash=row["password_hash"], replacement_password_hash=upgraded)
 
 
-def start_user_session(user_id: int) -> Optional[Dict[str, Any]]:
-    """Issue a fresh session for an existing account (one active session per user)."""
+def start_user_session(user_id: int, *, expected_password_hash: Optional[str] = None,
+                       replacement_password_hash: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Issue an independent session without invalidating other devices."""
     token, token_digest, expires_at = _new_session()
-    now_iso = datetime.now().isoformat()
+    now_iso = datetime.now(timezone.utc).isoformat()
     conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute("UPDATE users SET session_token = ?, session_expires_at = ?, last_login = ? WHERE id = ?",
-                   (token_digest, expires_at, now_iso, user_id))
-    cursor.execute("SELECT id, username, full_name, role, email FROM users WHERE id = ?", (user_id,))
-    row = cursor.fetchone()
-    conn.commit()
-    conn.close()
+    try:
+        cursor = conn.cursor()
+        cursor.execute('BEGIN IMMEDIATE')
+        if expected_password_hash is None:
+            cursor.execute("SELECT id, username, full_name, role, email FROM users WHERE id = ?", (user_id,))
+        else:
+            cursor.execute("SELECT id, username, full_name, role, email FROM users WHERE id = ? AND password_hash = ?", (user_id,expected_password_hash))
+        row = cursor.fetchone()
+        if row:
+            from .runtime_state import insert_session
+            if replacement_password_hash is not None:
+                cursor.execute('UPDATE users SET password_hash=? WHERE id=?', (replacement_password_hash,user_id))
+            insert_session(conn, user_id, token_digest, expires_at)
+            cursor.execute('UPDATE users SET last_login=? WHERE id=?', (now_iso,user_id))
+        conn.commit()
+    finally:
+        conn.close()
     if not row:
         return None
     return {**dict(row), "session_token": token, "session_expires_at": expires_at}
@@ -656,21 +706,29 @@ def get_user_by_token(token: Optional[str]) -> Optional[Dict[str, Any]]:
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
-        "SELECT id, username, full_name, role, email, last_login, session_expires_at "
-        "FROM users WHERE session_token = ?",
+        "SELECT u.id, u.username, u.full_name, u.role, u.email, u.last_login, s.expires_at_utc AS session_expires_at, s.id AS session_id, s.last_seen_at_utc "
+        "FROM users u JOIN user_sessions s ON s.user_id=u.id WHERE s.token_hash = ?",
         (hash_session_token(token),),
     )
     row = cursor.fetchone()
-    conn.close()
     if not row:
+        conn.close()
         return None
     user = dict(row)
     expires = user.get("session_expires_at")
     try:
-        if not expires or datetime.fromisoformat(str(expires)) < datetime.now():
+        if not expires or datetime.fromisoformat(str(expires)) < datetime.now(timezone.utc):
+            conn.close()
             return None
     except ValueError:
+        conn.close()
         return None
+    seen = datetime.fromisoformat(user.pop('last_seen_at_utc'))
+    if (datetime.now(timezone.utc)-seen).total_seconds() >= 60:
+        conn.execute('UPDATE user_sessions SET last_seen_at_utc=? WHERE id=?', (datetime.now(timezone.utc).isoformat(timespec='seconds'),user['session_id']))
+        conn.commit()
+    conn.close()
+    user.pop('session_id', None)
     return user
 
 
@@ -680,13 +738,13 @@ def invalidate_session(token: Optional[str]) -> None:
         return
     conn = get_connection()
     cursor = conn.cursor()
-    cursor.execute("UPDATE users SET session_token = NULL, session_expires_at = NULL WHERE session_token = ?",
+    cursor.execute("DELETE FROM user_sessions WHERE token_hash = ?",
                    (hash_session_token(token),))
     conn.commit()
     conn.close()
 
 
-def get_claims_by_user(user_id: int, limit: int = 50) -> List[Dict[str, Any]]:
+def get_claims_by_user(user_id: int, limit: int = 50, before_id: Optional[int] = None) -> List[Dict[str, Any]]:
     """Return all claims and complete model answers submitted by a specific user."""
     conn = get_connection()
     cursor = conn.cursor()
@@ -700,11 +758,11 @@ def get_claims_by_user(user_id: int, limit: int = 50) -> List[Dict[str, Any]]:
         LEFT JOIN adjudication_audits a ON a.id = (
             SELECT MAX(id) FROM adjudication_audits WHERE claim_id = c.id
         )
-        WHERE c.user_id = ? AND c.is_mock_sample = 0
+        WHERE c.user_id = ? AND c.is_mock_sample = 0 AND c.id < ?
         ORDER BY c.id DESC
         LIMIT ?
         """,
-        (user_id, limit),
+        (user_id, before_id or 9223372036854775807, min(200, max(1, limit))),
     )
     rows = cursor.fetchall()
     results: List[Dict[str, Any]] = []

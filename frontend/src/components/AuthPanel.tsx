@@ -1,3 +1,5 @@
+import { ConsentFields } from "./ConsentFields"
+import { emptyConsent } from "../lib/privacy"
 import { useState } from "react"
 import { demoSignIn, register, signIn, signOut, useAuth } from "../lib/auth"
 import projectMark from "../../../Approch-1/webapp/static/project-mark.svg"
@@ -12,6 +14,7 @@ export function AuthPanel({ compact, onNavigateAuth }: { compact?: boolean; onNa
   const [busy, setBusy] = useState(false)
   const [login, setLogin] = useState({ identifier: "", password: "" })
   const [account, setAccount] = useState(EMPTY_ACCOUNT)
+  const [consent, setConsent] = useState(emptyConsent)
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true)
@@ -99,7 +102,7 @@ export function AuthPanel({ compact, onNavigateAuth }: { compact?: boolean; onNa
               <form onSubmit={(event) => {
                 event.preventDefault()
                 void run(async () => {
-                  const created = await register(account)
+                  const created = await register({ ...account, ...consent })
                   setLogin({ identifier: created.username, password: "" })
                   setAccount(EMPTY_ACCOUNT)
                   setMode("login")
@@ -120,7 +123,8 @@ export function AuthPanel({ compact, onNavigateAuth }: { compact?: boolean; onNa
                       value={account[key]} onChange={(event) => setAccount({ ...account, [key]: event.target.value })} />
                   </div>
                 ))}
-                <button className="btn-primary" type="submit" disabled={busy}>Create account</button>
+                <ConsentFields value={consent} onChange={setConsent} />
+                <button className="btn-primary" type="submit" disabled={busy || !consent.consent_account || !consent.adult_confirmed || !consent.notice_version}>Create account</button>
               </form>
             )}
           </>
@@ -132,5 +136,5 @@ export function AuthPanel({ compact, onNavigateAuth }: { compact?: boolean; onNa
 
 /** Inline notice for pages whose session expires while a request is running. */
 export function SignInRequired({ action }: { action: string }) {
-  return <div className="notice notice-info">Sign in to {action}. Evaluations are saved to your account.</div>
+  return <div className="notice notice-info">Sign in to {action}. Saved portal evaluations belong to your account.</div>
 }

@@ -1,0 +1,38 @@
+{
+  "fixture_scope": "Shape observed from a local fabricated request; all primitive values replaced; not benchmark evidence.",
+  "route": "/agentic/predict",
+  "response": {
+    "prediction": "FIXTURE",
+    "fraud_score": 0.25,
+    "model_name": "FIXTURE",
+    "feature_count": 0.25,
+    "agent_id": "FIXTURE",
+    "audit_trail": [
+      {
+        "agent": "FIXTURE",
+        "status": "FIXTURE",
+        "timestamp": "FIXTURE",
+        "latency_ms": 0.25,
+        "details": {
+          "fields_used": [
+            "FIXTURE",
+            "FIXTURE"
+          ],
+          "submission_method": "FIXTURE"
+        }
+      },
+      {
+        "agent": "FIXTURE",
+        "status": "FIXTURE",
+        "timestamp": "FIXTURE",
+        "latency_ms": 0.25,
+        "details": {
+          "warnings": [],
+          "diagnosis_codes": [],
+          "procedure_codes": []
+        }
+      }
+    ],
+    "served_by": "FIXTURE"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "recorded_utc": "2026-12-03T08:40:25.678659+00:00",
+  "status": "passed_with_capacity_scope",
+  "scope": "Fresh sustained capacity observation after AI integrity hardening. Every watched runtime source, compiled asset and frozen artifact matches the pre-run snapshot.",
+  "fresh_runtime_measurement": true,
+  "capacity_evidence_sha256": "ec825b11619d1749cc7d5f7c8dec665892096d0c72b815f7bf39d1c20e615e24",
+  "capacity_watch_files": 402,
+  "unchanged_watched_files": 402,
+  "backend_model_and_nonpresentation_watch_files_unchanged": true,
+  "protected_task_start_files_unchanged": 148,
+  "frozen_model_and_bill_artifacts_unchanged": 204,
+  "frontend_source_changes_since_capacity": [],
+  "compiled_asset_changes_since_capacity": [],
+  "changes": "No runtime changes since this capacity observation; finite-output guards and required fitted anomaly thresholds are included.",
+  "current_website_functional_sha256": "cc4c9afca7059f52a249f6db96df6177a44e78b3f0b0412f6f5d91ac5750e48a",
+  "current_mobile_sha256": "3c876a01322a10a9018fe638d497ba2a02a7347d64bfc8b7912e6be9a9137b3b"
+}

@@ -1,0 +1,435 @@
+{
+  "recorded_utc": "2026-12-04T22:23:22.379225+00:00",
+  "status": "passed",
+  "scope": "Current working-code behavior on a disposable localhost ledger and fictional controls. No independent clinical accuracy, production certification, sustained-capacity estimate or state-of-the-art superiority is established.",
+  "pages": {
+    "new": [
+      "Claim Lineage"
+    ],
+    "distinct_pages": 16,
+    "desktop_and_360px_page_visits": 32
+  },
+  "regressions": {
+    "lineage": {
+      "passed": 12,
+      "failed": 0
+    },
+    "review-operations": {
+      "passed": 16,
+      "failed": 0
+    },
+    "explanations": {
+      "passed": 12,
+      "failed": 0
+    },
+    "decisions-contract": {
+      "passed": 13,
+      "failed": 0
+    },
+    "prevention": {
+      "passed": 30,
+      "failed": 0
+    },
+    "major": {
+      "passed": 16,
+      "failed": 0
+    },
+    "controls": {
+      "passed": 68,
+      "failed": 0
+    },
+    "adversarial": {
+      "passed": 35,
+      "failed": 0
+    },
+    "leakage": {
+      "passed": 16,
+      "failed": 0
+    },
+    "adversarial-leakage": {
+      "passed": 17,
+      "failed": 0
+    },
+    "research-units": {
+      "passed": 9,
+      "failed": 0
+    },
+    "portal": {
+      "passed": 55,
+      "failed": 0
+    },
+    "frontend": {
+      "passed": 37,
+      "failed": 0
+    },
+    "gateway": {
+      "passed": 23,
+      "failed": 0
+    }
+  },
+  "regression_tests": 359,
+  "e2e": {
+    "passed": 173,
+    "failed": 0,
+    "skipped": 0
+  },
+  "configuration_coverage": {
+    "executed_by": "Unmodified E2E test_t1_f04_04_config_coverage_passes",
+    "status": "passed"
+  },
+  "lineage_live_checks": 10,
+  "lineage_browser_scenarios": 9,
+  "operational_agent_source_request_limit": 5,
+  "operational_agent_model_request_limit": 3,
+  "live_operations_checks": 12,
+  "operations_browser_scenarios": 11,
+  "explanation_live_checks": 10,
+  "explanation_browser_scenarios": 11,
+  "prevention_live_checks": 12,
+  "prevention_browser_scenarios": 10,
+  "original_browser_tabs": 9,
+  "ai_parity": {
+    "frozen_models": 11,
+    "existing_balanced_cases": 24,
+    "score_comparisons": 792,
+    "maximum_score_difference": 0.0,
+    "saved_case_xai_groups": 12,
+    "saved_case_verified_counterfactual_rechecks": 2
+  },
+  "cloud_document_calls": 0,
+  "document_model_score": null,
+  "free_provider_smoke": [
+    {
+      "requested_model": "respan/span-01-lite:free",
+      "source": "live_decisions",
+      "actual_model": "respan/span-01-lite-20260925",
+      "attempts": [
+        {
+          "status": "valid",
+          "http_status": 200,
+          "failure_reason": null,
+          "reported_cost": 0
+        }
+      ],
+      "fallback_reason": null,
+      "data_scope": "De-identified aggregate signals from a fabricated claim; no patient record or identifier sent"
+    },
+    {
+      "requested_model": "parallel/decisions-fast:free",
+      "source": "local_policy",
+      "actual_model": "Rule-Based Expert Adjudicator",
+      "attempts": [
+        {
+          "status": "failed",
+          "http_status": 404,
+          "failure_reason": "model not found",
+          "reported_cost": null
+        }
+      ],
+      "fallback_reason": "Parallel Decisions Fast: model not found",
+      "data_scope": "De-identified aggregate signals from a fabricated claim; no patient record or identifier sent"
+    }
+  ],
+  "normal_rate_limits_honored": 1,
+  "registration_guard_observation": {
+    "successful_registrations_before_rejection": 5,
+    "subsequent_registration_status": 429,
+    "production_limit_changed": false,
+    "private_gateway_log_sha256": "a3ac0ac9a152a304b7fb8d4f81680f5a0dbdf96357c4ae898d7658b49bb87a41"
+  },
+  "ordered_shutdown": {
+    "recorded_utc": "2026-12-04T22:10:53.646268+00:00",
+    "status": "passed",
+    "service_roots": 8,
+    "all_graceful": true,
+    "all_exit_codes_zero": true,
+    "accepted_investigation_completed_during_stop": true,
+    "final_amendment_context_recheck_verified": true,
+    "operational_source_requests": 5,
+    "model_requests": 3,
+    "shutdown_elapsed_seconds": 58.36,
+    "shutdown_order": [
+      "gateway",
+      "agentic",
+      "portal-4",
+      "portal-3",
+      "portal-2",
+      "portal-1",
+      "ml-2",
+      "ml-1"
+    ],
+    "shared_grace_budget_seconds": 60,
+    "private_lifecycle_sha256": "8d306051a3186376dc176925e857fb7b43c894d1034664e1ba1abb9cee74cc28",
+    "scope": "Owned disposable local fixture; an in-flight fictional current-case request completed its post-model guard during ordered drain. Not a capacity guarantee.",
+    "source_sha256": {
+      "submission/scripts/platform_launcher.py": "3891b8039f165b4b51f18e2c4d22f62ecfa2d8daa4d6ad029b0d5da73aa55bb0",
+      "submission/scripts/run_platform_uvicorn.py": "2a1d984661706e1d4f28d884795f78b7b34863c748d90b32d017bb44befcd4a1",
+      "Approach-3-Agentic-AI/app/services/prevention_agent.py": "aff7aee147bc0a5e8766cbc2f5babb1a33469da80e48e7183de66e0afcef7a27",
+      "Approch-1/src/fraud_prevention.py": "7a217e702c50123c1be8b975ee744fdc679f4c737e2a202828ffc1c4579ad8f6",
+      "scripts/verify/verify_lineage_shutdown.py": "ae4fd3617e1ba5d4887ee5212e9ba0154d694d0e8cb7dbef9f02020b0704db06"
+    }
+  },
+  "private_lifecycle_sha256": "8d306051a3186376dc176925e857fb7b43c894d1034664e1ba1abb9cee74cc28",
+  "built_in_browser_receipt": "submission/results/claim_lineage_builtin_browser_check.json",
+  "preservation": {
+    "protected_files_unchanged": 148,
+    "frozen_models_preprocessors_bills_unchanged": 204,
+    "dependency_manifests_and_lockfiles_unchanged": true,
+    "original_ledger_prevention_tables": 0,
+    "immutable_config_checker_sha256": "d10d4a530741b38bdc0ed9bc163b1250c75fb38ec9fde71b9bf9e6bfb17e3dd3"
+  },
+  "built_in_browser_observation": {
+    "dates_ist": [
+      "2026-12-04",
+      "2026-12-05"
+    ],
+    "fictional_input_only": true,
+    "verified": [
+      "All sixteen pages rendered through built-in-browser navigation without a page-load error",
+      "Public catalogue refreshed on 5 December; all local service families ready",
+      "Current-case investigator exposed twelve groups, two numerical crossings and the final amendment check",
+      "Decision Model and claim chat displayed six policy conditions and twelve supporting groups",
+      "An original and one later fictional amendment saved through the workbench UI on 4 December",
+      "Lineage showed the later current version and exact positive INR 0.10 change",
+      "Original saved case stayed readable with current replacement warning and disabled investigation"
+    ],
+    "type": "Hands-on observations, separate from automated assertions"
+  },
+  "fixes": [
+    "Full owner amendment graph validated in the write transaction even with optional history comparison disabled",
+    "Historical cases cannot supply a fresh model context after later replacement",
+    "Operational agent rechecks authentication, amendment state and unchanged source content after model work before handoff",
+    "Historical evidence remains readable when current ledger amendment integrity is unavailable",
+    "New lineage page binds owner reference, chain structure, exact paise changes and content digest",
+    "PDF tests separate two admitted rendering requests from explicit overload rejection and permit accounting, preserving production bounds"
+  ],
+  "limitations": [
+    "Document extraction and heuristic signals are study tools; no invoice authenticity, clinical truth or fraud probability is inferred.",
+    "Remote Decisions responses and local supporting TreeSHAP have separate provenance; local XAI does not explain remote model internals.",
+    "All review recommendations require humans; this platform executes no payment or denial.",
+    "The queue and duplicate histories are bounded; workload capacity for the new endpoint mix was not measured.",
+    "The previous archive and manuscript predate these source additions; use this working source and dedicated receipts for this update.",
+    "The source-request budget increased from four to five; earlier sustained-capacity measurements do not cover this endpoint mix.",
+    "The combined verifier hit the normal five-registration hourly cap; it was retained and remaining checks ran in a fresh owned fixture process with unchanged limits.",
+    "A cold four-request PDF test hit its designed admission rejection; the corrected test exercises admitted work and overload separately without changing production timeouts."
+  ],
+  "shutdown_observation_limit": "The measured 58.36-second drain was close to the shared sixty-second budget; no sustained-load or future shutdown guarantee is inferred.",
+  "prior_source_snapshot_sha256": "ae5259c3d4929a96e51b9bcf1442b9a7a492d0fa629c2b84920bbd4db80adb53",
+  "retained_failure_logs_sha256": {
+    ".build/claim-lineage/before-fix.log": "5216bc2cc92df86985047951e1c792fffc7c6a9151f6a7a568b9c8044c23388e",
+    ".build/claim-lineage/explanation-http-wrapper.log": "0a17eeaef61388c61e8f7864f22920c7a1af5d5ee87c07d003922bada3b3ff01",
+    ".build/claim-lineage/controls-initial-failure.log": "a009df725dd63098b19a4371789d9c1205d9ada2031ca1a428e61f43ef0a7205"
+  },
+  "previous_research_archive_sha256": "bd4e9ba3c23e4cf673c5360f128befebcf63af9e8511afa49beb4a80ffd0ee68",
+  "source_sha256": {
+    "Approach-3-Agentic-AI/app/api/evidence.py": "c25b0010e06e05309bc53646a8055c7992c0c88f90493d05b2c4ddfbbba6046c",
+    "Approach-3-Agentic-AI/app/api/prevention.py": "9f2d7a9151104ec01b57df3f7549fbd32041c23fb22f981306ec7d156b34c363",
+    "Approach-3-Agentic-AI/app/services/prevention_agent.py": "aff7aee147bc0a5e8766cbc2f5babb1a33469da80e48e7183de66e0afcef7a27",
+    "Approch-1/src/auth_and_chat.py": "02a4f505208e24f78dc8706be60d0b1842de3955612101be5f064f188590df81",
+    "Approch-1/src/decision_model.py": "84c272a78011b15486431b72cacebb02084a3cb0b03430a75be6ab882292b081",
+    "Approch-1/src/document_forensics.py": "bddbfb9bd538822aae4ef1c04391e992e28be2e9b108f3715efd70b159e7c756",
+    "Approch-1/src/fraud_prevention.py": "7a217e702c50123c1be8b975ee744fdc679f4c737e2a202828ffc1c4579ad8f6",
+    "Approch-1/src/free_decision_catalogue.py": "5a3603b7c5e6015c9acfb48a8bc8f38741363b92ea5f59e73dabc43f97b5654f",
+    "Approch-1/src/free_decision_snapshot.json": "269d701cb65f02a6e2e0a36bf45431b2cc265cc08db6e0912cd0c67011284251",
+    "Approch-1/src/prevention_schemas.py": "d77523b5f40b15d045d0cc822bb86764cc0a2b00e561520bba1e6dd9d71c2449",
+    "Approch-1/src/privacy.py": "50e85fe17a7d8f57b8227d1190eb4ce4c94fe0149be5fac8b730218355f098a6",
+    "Approch-1/src/structured_decisions.py": "cd390b711aaadb27180cdb9cbb4b1e8270f29ca1451920aa309915de22473458",
+    "Approch-1/webapp/app.py": "0fcd2617995fefbab47744b9155b52b719e74f67f8376e0506ae15b21f534ce4",
+    "Approch-1/webapp/document_review_routes.py": "4e57a3ac183e3721841d25ba2f08dc42a9a36529cdd19b48066b64ca3e3e5247",
+    "Approch-1/webapp/prevention_routes.py": "b69c17b24ffceab3c0481aa25d1ebcea46495bef3c437b8ad36ee0d61c9da590",
+    "README.md": "55aab855eabd5fdb931a91de60d8d6002d5b91b35121cf68ba312af6eaa26738",
+    "backend/node-api/package-lock.json": "fd363f0ef00767773b5daa87f2f6b5387b9dabd9dbc4b07a46d03540b97bc5c1",
+    "backend/node-api/package.json": "1eb7a9c63f4cb0a93c59ecec52306d784aa62150d15f5a297c383eadddff502b",
+    "backend/node-api/src/routes/chat.ts": "b7dbc88c079c139c99fee46ce3e24168498cc6c4f082eda3461cb5d87b3eff47",
+    "backend/node-api/src/routes/documents.ts": "455f0bbf803cbea1fb993c7a5321d5cc4849ca4b2b4a753c348c89e22819afe2",
+    "backend/node-api/src/routes/ml.ts": "2d1c76a4007caef45ce4f947d3070ff5448841c828ae44cbd43c0aec19c73019",
+    "backend/node-api/src/routes/prevention.ts": "0faa5ae5573ae8304fee76dfe58f8b88faee3a0e64484ad0ccdad055da634d3f",
+    "backend/node-api/src/server.ts": "d2e90c32e207aa05cd5eb10d1f9b65fb41ad604acda7d21cdc1908567e2f27b2",
+    "backend/node-api/src/shared/currency.ts": "569c94201f1e7a738bbe24e6ba73633f2e5869284fbd003497aea4cb7b75cef3",
+    "backend/node-api/tests/documents.test.ts": "13cd2986c433c77226cd622f0f3e44789229f4ea283fe9b7969ad655ec01b092",
+    "docs/how-to/chat-decision-explanations.md": "9d073a54f089e75dcb13c9eff9ca0295351bd15b46e3ab5b125fc49e887a6a3e",
+    "docs/how-to/claim-lineage.md": "2f8d38c14667c9305e681422e2fe4799ce89f380750efc98c34a0e574b421cdb",
+    "docs/how-to/prepayment-review.md": "6455546c4be9acd8597672ec3eb70c1e8b8a084e8c0bced25081ca47fcc678eb",
+    "docs/how-to/review-queue-and-documents.md": "77f14a3828073db63a0fb09ee3dd5925e5dc450d99e89b29dc7d23cd05ea0dc2",
+    "docs/reference/api/gateway.md": "8de17070c84ed4696cb7aa13f54353d9d04417ea86f3d50291e24fd1fa886d17",
+    "frontend/package-lock.json": "9341800043cacc81ccc0472003a5d0a35a578ac2830d9fa98a6a00ac8e45382f",
+    "frontend/package.json": "cf79a2a69795d40f056d8c152d082999d0f7892b348a32f3d6c6f4aa348cef1e",
+    "frontend/src/App.tsx": "beda48c4b0d5032acc31f927a35a90747403fd5151c0bddbff86a5e1e6117f23",
+    "frontend/src/agentic/components/ChatBox.tsx": "7c68bf7062efe05d258f8db0c65ec29fa437fc43d86a67c9ed99aebc4a6e192f",
+    "frontend/src/components/AccountRights.tsx": "cc9b088046db61d2fbc69bd9185b152086fc4ebeb6d2322244b6c1a8e5936b00",
+    "frontend/src/components/AuthPanel.tsx": "f915b91108dda3b45e0c243ed0b1cd1e50ee1f3b235b6dda8d8bf9bbeb4ea458",
+    "frontend/src/components/ConsentFields.tsx": "761ba0b7e8493f7aca0fbb5c146bbd47bffd636d7e0b87d46496d85440b969a0",
+    "frontend/src/components/EvidenceInvestigation.tsx": "d1380e98ff40f57823d6f40f57328c342f61498380f04b315b07f6eb5e5026c1",
+    "frontend/src/components/ExecutionLog.tsx": "491b21483264057d892008a639b94dac049287d6aa392d5b59c94ecae3d7cc90",
+    "frontend/src/components/Icons.tsx": "94f644a96e51eb6254d33ae0fc19de96d67d0ce157e6a78934b0fefffd1047b8",
+    "frontend/src/components/IndiaClaimDetails.tsx": "2a4055752b7cc1b8a53ea2b1f2bbc17cc5d489962e36acecde6d3af9bac0efbf",
+    "frontend/src/components/InputWarnings.tsx": "a191da5623ee9a28486e4e0a32abd20b02fb64387b44c90cfe6dd677af08779c",
+    "frontend/src/components/MajorResearchStudy.tsx": "dd0c952fad2a764ccea5d689fb29082922bca7e030e19b9997c46ada0cbae7f2",
+    "frontend/src/components/MessageText.tsx": "2998ed2a289ac15a4730168b3f5237d56ba87c1a52603faef1e12ffdb4bb6c01",
+    "frontend/src/components/MoneyInput.tsx": "1e4e8f2735f7d30df1c374d2bf3e0e61b81fc2c35a16602a1db9556dab340ee8",
+    "frontend/src/components/PageBoundary.tsx": "a787c5dd03d1f7df6878c5bc8e65ee6df5468f94cb38120d96a0122df0c3a0eb",
+    "frontend/src/components/PublicDataPanel.tsx": "cfb1c885631b2441173c4b74e40fd99f495e3f795e0b33018f40a739666c889e",
+    "frontend/src/components/PublicationStudy.tsx": "dac44a1201744ca6ee25be7ed07a5412f33654ec91608ac9c8665330bcf07066",
+    "frontend/src/components/RateLimitNotice.tsx": "8cf163ea9f51a36a79698f7263a9d18ecb86080dc91cdfa24d8b7a65d4594b0e",
+    "frontend/src/components/ReviewExplanation.tsx": "dee5a1917fbcee17e927723159d7d95ac75a2b09c5d02041fdc4d7cf3e03d758",
+    "frontend/src/lib/api.test.ts": "890729276322eb28c0166475265a7c980ccc8c92f12804ce1991d374c4ed6536",
+    "frontend/src/lib/api.ts": "7954c19e6c8df04b36fb6ba829b7241a3c598e9c4eca142d1a7f8a3697b9b1ae",
+    "frontend/src/lib/auth.ts": "99c289edeb9fe2b6269b6187e9cebcd306899a6463dce300a6edad747c772199",
+    "frontend/src/lib/documents.test.ts": "96103c5a89c4f6b302bb865ea14a1349d6bb0d3eea05e8ac166ad9652f99b95a",
+    "frontend/src/lib/documents.ts": "0c7e78bd1276077e01da3b2ffd4e177dc2f3883b98bc027065853de5a07334a4",
+    "frontend/src/lib/enums.ts": "e0dc8a3aeca7736259cf6198fff62ae3f3232b05b7bd4a391cc672dbe5dc62fa",
+    "frontend/src/lib/evidence.test.ts": "7141b41c5efc116165c5a8423e884f607f6783d3644e7ae2bf09093a4e9ebceb",
+    "frontend/src/lib/evidence.ts": "9bb82c5464efa7cc278dfb0d8a923515d2624efb2b67add1ebfd91ad1f714b6e",
+    "frontend/src/lib/format.test.ts": "e5d188e8c64f2c8611b692bd434d37568bca16de84b7c90d995123ba5cb2bc67",
+    "frontend/src/lib/format.ts": "d9692ee477ddd942cd06f2b9583056143dea343fc1c80615ca5417712bf39e08",
+    "frontend/src/lib/inferenceLog.test.ts": "38a1afca45c2a0acf9b43c823da70842179a543142ab35fe1f3a35beea6658b2",
+    "frontend/src/lib/inferenceLog.ts": "7ba21d716fb6544964bb157e7cbe0c0f792916a98c5593b654946a3397c363f3",
+    "frontend/src/lib/lineage.test.ts": "7f949ed1835f864352273a68d2dc92ac7d178a824e568f422d979d1e20f60eb0",
+    "frontend/src/lib/lineage.ts": "86c89d5bbd1bce6cb2b597b1f3f2be8a261bab5810e592c8f6886a04aab9b844",
+    "frontend/src/lib/platform.tsx": "eff41ea24b82cae3e67240b6d72f9da4522c22c6dd9f9771c02c98b5d587ad58",
+    "frontend/src/lib/prevention.test.ts": "ac184234b87dabd8f85ce62430ece6e05dcb7f55621a423b539ed68e4559e7d9",
+    "frontend/src/lib/prevention.ts": "de7e0731b2c4d549ebe746ba6f40bcbbc403f132ed3c1989b32f5696b9c92cfd",
+    "frontend/src/lib/privacy.ts": "1ae9790f68462a2aa61c6a7dc7fed968b21bc0a9490124ffdefd785bcc642e3c",
+    "frontend/src/lib/publicEvidence.test.ts": "400f469df42b05a4288e10086500405bc7659c3d4f87898fed2766a7dda946f5",
+    "frontend/src/lib/publicEvidence.ts": "0e0269d80dd9af6698d98e37937a59c54a78810ed96833e81ece8cd4787b01e3",
+    "frontend/src/lib/publication.test.ts": "f5061491ab180b835c227247481dacdde25e465fec4fb3e4be4a3ea21cc58841",
+    "frontend/src/lib/publication.ts": "bf153f6be9f9e50ce82dc83f899ba1c4139a4027aed69535eba02c438189d559",
+    "frontend/src/lib/reviewExplanation.test.ts": "8954d22bda2df022583345bfcb71e3ab2f3a0794ead6018e82fb3192edac8403",
+    "frontend/src/lib/reviewExplanation.ts": "d7dd7b7a89361c6c0a2a690390701b6a195fb6475deba5134e01d527ab1372d2",
+    "frontend/src/main.tsx": "eb3c860e12ad12cfbf0de44a9432c94f66cf543f5bb4547e3fd54358e330c6c4",
+    "frontend/src/pages/AgenticPage.tsx": "d94cb82f096de4d2878986c2744a689de6e83b3923885c4c9ecc98a1ddc11b80",
+    "frontend/src/pages/AuthPage.tsx": "cb5263c716d383c672e330a17466ce0b2b7a957fbd450a0aab2517bb1ac8b313",
+    "frontend/src/pages/ChatPage.tsx": "6c2450e1574180097a8c8480d9c189120eaccea30800d06a0b1c6cf073a50451",
+    "frontend/src/pages/ClaimLineagePage.tsx": "82906124012259b9695b6a44672285e6b9e630f9ddb6fb812f65304541116406",
+    "frontend/src/pages/ClassicalMLPage.tsx": "660bc53a43a731e87cada59172ec155f39d72115d9f4e3893bdbd5185400b804",
+    "frontend/src/pages/DLPage.tsx": "9cb37eb6ee8f6025d9c496ec001e91e58e3641600554c36ceb15e24b46c69ba0",
+    "frontend/src/pages/DecisionPage.tsx": "56493c1fefd9a8e873d6b907dc7ff610a866283df53d4cd2490254f2f5fe390b",
+    "frontend/src/pages/DocumentChecksPage.tsx": "f8e95d5aee7a57eabfec88dc41125af7e075a7e8d014493e57dedde8e863cb79",
+    "frontend/src/pages/EvidenceExplorerPage.tsx": "8c60180aa37a6776f60a43691dde60ffd18b5a553cfc9d2878225afca6023f48",
+    "frontend/src/pages/HomePage.tsx": "ec408d0e45188f11a300930c651f8e057c2193f3de1eeda0523581862b5ef9d5",
+    "frontend/src/pages/HowToUsePage.tsx": "e5628a14bb9d5baa4d4ca66735fa5f6e350b9d4bd22954f4f64a9a966a14bfb9",
+    "frontend/src/pages/ModelStatusPage.tsx": "79cc31c52852f53b3423922eb8c8549029e47a563ef2b06b3f77ef471693ca97",
+    "frontend/src/pages/PreventionPage.tsx": "2ed911c3a5f627261061875141231cf1c732cbbec2108313e0d0d3edc69e8369",
+    "frontend/src/pages/PrivacyPage.tsx": "6632ee3dca572f45c4bb926cc458303d132cc56a0e749d5add6a80d7dedf211a",
+    "frontend/src/pages/ResearchPage.tsx": "c1bca2b3043d46bd23710c4382a08d1e41b614a77ad075e3c3428d315273dd81",
+    "frontend/src/pages/ReviewQueuePage.tsx": "01121bf987e281efbed05ec3e537b8f212a1778358c9028addcefc888a3d2a96",
+    "frontend/src/styles.css": "8527e43fc1598fc452d81bc32f313b0ac4ba37f51d30d67c2ff3ee9c8f957d75",
+    "frontend/src/styles/chat.css": "c2e80a0371a3b6da61bc1389e2dde2faccece3666f0678660c10905483bcd94a",
+    "frontend/src/styles/explanations.css": "c9d6a925b188afadc68e30d3feb58854e3e258adf00de8e23950fa5dd37d9754",
+    "frontend/src/styles/prevention.css": "2ffd928f403189c042701c87854790f95ca4622015dcac52df48530b4ad234e4",
+    "frontend/src/types.ts": "edda60b436772e4c9ccc2007aaeb9ca778d10b07c49cb0252f0a1b63b4fa1674",
+    "frontend/src/vite-env.d.ts": "424faf9241dd699dda995b367ed36665732da1e6ec1f33b2fd40394488ecac92",
+    "scripts/verify/verify_claim_lineage.py": "4c59c20f79326bb60c490fc8002e396482ef75336b7cc51c85b8d18e0f5ca89a",
+    "scripts/verify/verify_explanations.py": "6f9f9fd32da257b35e008bb75e7423c625aa63fe4453b0af367f330832a14f7e",
+    "scripts/verify/verify_lineage_shutdown.py": "ae4fd3617e1ba5d4887ee5212e9ba0154d694d0e8cb7dbef9f02020b0704db06",
+    "scripts/verify/verify_prevention.py": "72cd7bfcad4cf6050ceba2ce9e95feb665201f7108f2c451a90a4d5b0f724660",
+    "scripts/verify/verify_review_operations.py": "743ffad9408b07bc11ae7fca9c6d3eceb7b4dc582e9dc1c1f03086657806d8cd",
+    "submission/CURRENT_SUBMISSION.md": "fc2de0b4bb5adf9448d8d3a2c404a17f928be1b8dd57b6b478c907858c63a39e",
+    "submission/DOCUMENTATION_PROMPT.txt": "3b174859420ea3f49a0fb898c2e87ec62da9c571504444909b4319720ed9598e",
+    "submission/scripts/platform_launcher.py": "3891b8039f165b4b51f18e2c4d22f62ecfa2d8daa4d6ad029b0d5da73aa55bb0",
+    "submission/scripts/run_platform_uvicorn.py": "2a1d984661706e1d4f28d884795f78b7b34863c748d90b32d017bb44befcd4a1",
+    "tests/capacity/test_pdf_concurrency.py": "c41156adb1c85d88e4aec129019874c9b24d6ba5930cf1c1e6fddb07fa19f7de",
+    "tests/operations/test_claim_lineage.py": "41e37620904ccbbf92fcefd85daedc045a0c53f5bfdd7216dc365c4463b1a14b",
+    "tests/operations/test_queue_documents.py": "65e9de0b58ff658281a4e4d6c6b4205f850d410bdb05c590f1905e157e330b57",
+    "tests/prevention/test_prevention.py": "32ca2b20ec590712ab0f7f14b8fb4f8a3944f8f250b46260019419de57a1aafa",
+    "tests/web/create_operations_fixture.mjs": "88c921b728fc78cdd822ce508f55cdc3a5143d0428991f1346b328c5fa9f55c4",
+    "tests/web/verify_claim_lineage_website.py": "f961fe709071784f5f5b84a57c12ec2b745bd971e37650af9d54e6fa38ce2c53",
+    "tests/web/verify_explanations_website.py": "f2776d1d22005dac6a477ba0f16ab8c598f297694b31e056a9da8fd46133f477",
+    "tests/web/verify_prevention_website.py": "d7e2c8df82f8d03917db7e50cd8d75796633b85d250c2b0e17e688488dfc80c8",
+    "tests/web/verify_review_operations_website.py": "b00a7d49d239a04c768eff815e6ffcf65be48c5d69d64ecfe0266037ca27316f"
+  },
+  "evidence_sha256": {
+    "submission/results/review_operations_functionality_check.json": "08e229c4ba7f1f0f349abbcea51f59e1cd8c6d54914a1beab20e3ee6d599e48f",
+    "submission/results/review_operations_browser_check.json": "cdb69d105ba4bb77bd2912247ccc4232a1fd868e5dbbd2212201687d38b76aa7",
+    "submission/results/explanation_functionality_check.json": "48f8cf41c24ef01f764a95edc39c48bb49cbcb77d5c861c103152183db85a300",
+    "submission/results/explanation_browser_check.json": "3f417a6a9668123bd3c2b3ae830925c08236d5200a2c86757d2b4f8b550a6e2e",
+    "submission/results/prevention_functionality_check.json": "3851650a9233a408db4932cd7a84f83fe17285970a4e93d4ec4ed07a2e36e05f",
+    "submission/results/prevention_browser_check.json": "dbce12d6eab762564aa35c0c5700b235f2087bf8cdc0d1440bf4163cd3f18709",
+    "submission/results/ai_functionality_check.json": "f802f7d43bb611f84b9d29372c6a37974582353495c61158512cb8bdc328267a",
+    "submission/results/browser_submission_check.json": "b8b2678b273416265df4150b356f6a990bd254b5e940fad172647d3a5acb1ea9",
+    "submission/results/security_audit.json": "b6079374725ccc0155aeb131a0c49d479bc0fa9863a22db857328a7406292589",
+    "submission/results/claim_lineage_shutdown_check.json": "f02bc2e66a8275bc2e379d4f141d6c7396efd9497a968b34c51fe301ca169db3",
+    "submission/results/claim_lineage_functionality_check.json": "75efd8afe0f3f1920c94fb0bcdbf60e1ebbeaf90f54a54577ea4a2263efe3200",
+    "submission/results/claim_lineage_browser_check.json": "38046aa5329a21616a7d0c0c7fc4df170da11edac0169485a516da73efd393df",
+    "submission/results/claim_lineage_builtin_browser_check.json": "5605b13a21f1abfba7260e0ab7acaeffe43dedadd6d59f25ef7ae5936234cd7e",
+    "tests/e2e/test_results.json": "ec553e4f1939d7151c220d06ce75fca4dd213c76c009d24289213e96d9628f9d"
+  },
+  "private_log_sha256": {
+    ".build/claim-lineage/regressions/lineage.log": "b96dc234c1f5396f3cc41395675b28c646ba44a8b90465c0a8dd82694e889102",
+    ".build/claim-lineage/regressions/review-operations.log": "e762592fd3382f919edfabbdfce6aab02167830a9c847534213f724c4489666f",
+    ".build/claim-lineage/regressions/explanations.log": "0806d7fd73a057e46b563e077cf2923ce6297a87b4d191a7f9ea022a51fecadf",
+    ".build/claim-lineage/regressions/decisions-contract.log": "d4fb4cdc07342f92415376059ef73e0fb8c835d947ead3c8cb367f886d85898e",
+    ".build/claim-lineage/regressions/prevention.log": "c55766d5398dffc9240b96cedc4a66e885cb4960de3eb18910dc66589e6b19e7",
+    ".build/claim-lineage/regressions/major.log": "a949f69a3a952de090855259a393de4faaece97974202202b6e0a9a6e11f654a",
+    ".build/claim-lineage/regressions/controls.log": "d84514c5db98d0681fcae0b659651ff3e18f0f4412a7210d7723cb9cba9c008c",
+    ".build/claim-lineage/regressions/adversarial.log": "800dc82d12cd197a4043e10938b7674df936164b179b93ac7dd6fca77d4b3589",
+    ".build/claim-lineage/regressions/leakage.log": "9d777794f824eb4f6cc9c632fbf3e649088c7e53b07707f83c995609d7f2b396",
+    ".build/claim-lineage/regressions/adversarial-leakage.log": "c32b765a529ec7428444488ee892851385c1b1c9bc138554a9c0f2e6c4be1d45",
+    ".build/claim-lineage/regressions/research-units.log": "93d99593da1e12cb0433c55cdff8656f1658b028059f5b6f454fc7be014b8e1d",
+    ".build/claim-lineage/regressions/portal.log": "4d2c1641367404ded5dbc643713e61997a008c3f538476c31683bacb79678ff9",
+    ".build/claim-lineage/regressions/frontend.log": "da599a8708ecff94445424dde3d44a76333096ea1c7729183b427fa3647364a1",
+    ".build/claim-lineage/regressions/gateway.log": "af1ab593cf3bca8773cc1d8afa14b38f633c3bca05dd1df630444ded0b735a94",
+    ".build/claim-lineage/frontend-build.log": "8ab6d3cb51618846524e0f8a05c571ed60f642765067660d72ec277f727dfc12",
+    ".build/claim-lineage/gateway-build.log": "d31f0b918ca8e6cd5b3838540b9048ce38c1a721678ca62e3a7b3ac3ff5c631d",
+    ".build/claim-lineage/regressions/preservation.log": "635603b86e81341a8eadb451f62e04bc44dd64d92184774b8f7919f1b1b8fedc",
+    ".build/claim-lineage/regressions/freshness.log": "528b133b0c8b1fa932643d534430b650d532bb32656b351b9c74c448bd7bd88c"
+  },
+  "compiled_frontend_sha256": {
+    "frontend/dist/index.html": "ca46bc606c5cbd0df96b01b0377cd360af4bbb04b7e0d992df7011e87deb5abb",
+    "frontend/dist/assets/AgenticPage-CthVEAVy.js": "af5e238edbe28663b7b64f1ad64f5f8695bcb82d4ec6debd64ffb2bb63e8e19e",
+    "frontend/dist/assets/AuthPage-B88DDWZu.js": "37ab03e1b64209f599fe62202e826d57aefa87d55c93c82bcf5bad1efc43a9be",
+    "frontend/dist/assets/ChatPage-B22TRpyK.js": "b99ffd317a70d3f84039e984da8b37dde4443255e3d2da2cad79d17ec2afa41b",
+    "frontend/dist/assets/ClaimLineagePage-BrmAMR5Y.js": "ae279363591fe145f3ec75828f15f5714d07c5d8fe4ba5bb350e0785b6ed657a",
+    "frontend/dist/assets/ClassicalMLPage-admpdEbJ.js": "79392ff7348b8a06f318a72e83dfc07898e33d639c6d4ea3ccaccdbe3376deb3",
+    "frontend/dist/assets/DecisionPage-DNYPX1w8.js": "85294bc9addc542281734faf052fbec09856a9c4bb90e77fe121dea19c23db30",
+    "frontend/dist/assets/DLPage-DjWaMlp_.js": "61be16a6535714973e9d417fa37a62a7e3f06354d487b9e626238340c8bc4c09",
+    "frontend/dist/assets/DocumentChecksPage-Cx6gzXEQ.js": "323ad026ac972461592becd41a33efae405e52e6eadad5c06f981bde958daa38",
+    "frontend/dist/assets/EvidenceExplorerPage-CNfRaDLD.js": "a1a7675c799ea57bacd7e552ae40d01d740937f542ab45351584888cc8f2aaeb",
+    "frontend/dist/assets/HomePage-CTEPmSY4.js": "e1945260a8ae4377d20b1ad9352ba3adc3df28a36d137fbb0d1ecefa646a0ea8",
+    "frontend/dist/assets/HowToUsePage-6mBQxGGB.js": "7dee15df1448e1bbd2fbfc8501a33ec3335e979c5ca5b5c3924ae4d27cb59e9c",
+    "frontend/dist/assets/index-Ccjh_NTf.css": "012ff1f9d0fafa9ea690f1d63cdc88676052368ecbf9c370fab1bb738af4e530",
+    "frontend/dist/assets/index-DseUNtvD.js": "19a9a6ca819a0a556884cf4d200f45488dba7140b2c2bd023ba279142bf779c7",
+    "frontend/dist/assets/ModelStatusPage-BjvDQ6rV.js": "0b4563e21f3da4315adbcf1810781bb2adf1a3f4d5f430f1db3b5b33c674f821",
+    "frontend/dist/assets/MoneyInput-6BUXyMgv.js": "5a0073c62f58b904e3a11d09ad670f927e15b778546179e514e76672894ee657",
+    "frontend/dist/assets/noto-sans-latin-400-normal-BTkUljjl.woff2": "09aee8065d25508f23a4c3d92cd777ac869c52d93fd868a88f025d888a7937d6",
+    "frontend/dist/assets/noto-sans-latin-400-normal-DPpKfCgK.woff": "18e2e5b23a9bc5e8e636d6c7984b8ac6635aefc1c497ed1c5012f3c637761b91",
+    "frontend/dist/assets/noto-sans-latin-600-normal-Dkgu5AE5.woff2": "79e274470d1c5a0118eb325e2ea6f2eb2a449336d7fde1a4f20a2f32fe1119ed",
+    "frontend/dist/assets/noto-sans-latin-600-normal-DVJMj_t0.woff": "954cd3f8c324a52a0a78a97a48f459a6656400a814e427d2ef62a680b83d82b8",
+    "frontend/dist/assets/noto-sans-latin-700-normal-CrvTEWhy.woff2": "e77bfe1db912f687b0319b60de158cfada67f89c8ee4f8e2bd6020f970accbfb",
+    "frontend/dist/assets/noto-sans-latin-700-normal-ZyrKABVF.woff": "cac2e44ebc446d5c71a9a16fd5592bf80abf6f56dd564a7b90eb01c5f9d29793",
+    "frontend/dist/assets/prevention-BpkTDqg6.css": "d07ab4b5513c12c898c1287296df8d31def48526af1b014789c0cb41669602c7",
+    "frontend/dist/assets/PreventionPage-DGkVnoIo.js": "95c59d05ebfbb6513bbb60b09f1cbfe0927f256f9dab8bc4a500fee7bdc6efd4",
+    "frontend/dist/assets/PrivacyPage-vfOJoCd0.js": "29ccb37c83ed833095501a8d07bc30e9c7f48f567b0323b54547efd71e0f79c5",
+    "frontend/dist/assets/ResearchPage-CWR8wVTX.js": "9fed33d067bcd43ac8dbdc9300ed41e8bdc2b3f4d3f24a6cdfd2ddb4e380b0bf",
+    "frontend/dist/assets/ReviewQueuePage-BjzzyTbh.js": "85b7e79d35a71b1b5d7a65192b1366fd61a0c2db8495e882e73798b4b7f7f539",
+    "frontend/dist/data/major-agent-evaluation.json": "c3535d3c8bca0d44033ee0782f8650fc9d1a0f0917716b8a1d40382a945ce006",
+    "frontend/dist/data/publication-study.json": "f951b8d62b99aab08b0d933c7749d4f033bf6fe499d086ff105910786e612651",
+    "frontend/dist/data/public_evidence.json": "157519343737321ceecbae5ba85f2bd970927b0e85592bb758caa90dfeaaec44",
+    "frontend/dist/data/public_sensitivity.json": "84540946a17b4af3d693994a47aacb79ede97094950755543b742afb71ca518a",
+    "frontend/dist/data/published_observations.csv": "2351ba006c004e995ade6a6cdc23ec4b615c727820fce9aa65a5a2da1d01ef3e",
+    "frontend/dist/licenses/noto-sans-OFL.txt": "54ec7b5a35310ad66f9f3091426f7028484cbf9ae1ab5da30122ee412a3009e1"
+  },
+  "compiled_gateway_sha256": {
+    "backend/node-api/dist/env.js": "143d477a4525feb01c642d386886439a93f894e9170c66f925d1a2f79f761439",
+    "backend/node-api/dist/server.js": "dcb15472c1aa015e47d4663642462b56946cc1b3d33105d9ddbb91679f0b501c",
+    "backend/node-api/dist/agentic/predict.js": "85e30661feabb6e3ed1b8d489f47b32541bec591938a9e99ced20b77fbaf16f7",
+    "backend/node-api/dist/routes/auth.js": "bda110b635aeeb9b3c23c4b51a0bd4eec39cf85f8a8d666b38211ad4527557f8",
+    "backend/node-api/dist/routes/chat.js": "732ae042f5f54089202f7e6bb5baa8b01c96b53efc7997d8de29618c7257c00f",
+    "backend/node-api/dist/routes/config.js": "c5b80e364f25247394564f6345ea631e24df8a05d315245fb9078ceaacb63a63",
+    "backend/node-api/dist/routes/documents.js": "15d99fe8d3482b6d51209464c2af928aaeab2e36f05513debfababa337449f2d",
+    "backend/node-api/dist/routes/health.js": "51a2c4e24d271a19eea6ba8de03fc4aa182046e0febd0e7cca192d916b56825d",
+    "backend/node-api/dist/routes/ml.js": "42461cb47605db6d4d3599021189e548d466c2826410e371c5c5c6872b1b727b",
+    "backend/node-api/dist/routes/prevention.js": "10847bccee8702fd13bf418204a05b92abff4d8deebc7c5c28b0de90c6f0b458",
+    "backend/node-api/dist/shared/authCache.js": "48f062bf47f40b9988cd7236ff396ba3ae06d5a24ad4dba9ef8379b1e1ddfe3c",
+    "backend/node-api/dist/shared/concurrency.js": "09c8b49d9d15861ea7f770a85d57dd95f8f0a44b6db1020b4932a608934e419e",
+    "backend/node-api/dist/shared/config.js": "086da4f491dd471aac40f283eecc442f4e6a7ddd7dd692ad2cfbab196faa03ac",
+    "backend/node-api/dist/shared/context.js": "45fe69db700407a881a3dfd48ac5dcc555bfb57fc4d895692bb7c85f32f214a3",
+    "backend/node-api/dist/shared/currency.js": "13eda4c312f132bee9474bb8ff10b5d3abbc24bf811d60e9181406ff2595f2e3",
+    "backend/node-api/dist/shared/httpMetrics.js": "e51cfbdc38e311c840e538e6b78a08739126499a493a8343f06c25eb8c53e51c",
+    "backend/node-api/dist/shared/logger.js": "db5ec1d968b5014e8415dadbd1836c6826c4b3ec9ce0e52c0eb923ce09f8ba8b",
+    "backend/node-api/dist/shared/metricsFiles.js": "787c5407d8f9038864dcec80e1384207f78464b76f27fa4fd430d41301d1c0f5",
+    "backend/node-api/dist/shared/rateLimits.js": "abf4e376f43f6536deb28334b940df97e7207a6333d39715fe7a95be22b5d2b1",
+    "backend/node-api/dist/shared/schemas.js": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+    "backend/node-api/dist/shared/upstream.js": "760710b704fa0373ccb18d289d445e80b9ddd080fc9971cf02bc89b93bad8b1c"
+  }
+}

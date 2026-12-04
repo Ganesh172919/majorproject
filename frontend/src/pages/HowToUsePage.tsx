@@ -1,10 +1,20 @@
-import { useState } from "react"
+import { apiFetch as fetch } from "../lib/api"
+import { useEffect, useRef, useState } from "react"
+import { usePlatformConfig } from "../lib/platform"
+import { useAuth } from "../lib/auth"
+import { formatMoney, formatNumber, formatPercent, modelClaimToInr } from "../lib/format"
+import featureNames from "../../../Approch-1/data/processed/feature_names.txt?raw"
+const FEATURE_NAMES = featureNames.trim().split(/\r?\n/)
 
 interface HowToUseProps {
   onNavigate?: (tab: string) => void
 }
 
 export function HowToUsePage({ onNavigate }: HowToUseProps) {
+  const { inr_per_model_unit: rate } = usePlatformConfig()
+  const { user } = useAuth()
+  const trace = useRef<AbortController | null>(null)
+  useEffect(() => () => trace.current?.abort(), [])
   const [activeSection, setActiveSection] = useState<string>("quickstart")
   const [selectedDemoPreset, setSelectedDemoPreset] = useState<string>("surgery")
   const [isSimulating, setIsSimulating] = useState<boolean>(false)
@@ -18,20 +28,20 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
     type: string
     cluster: number
     notes: string
-    raw13: Record<string, any>
+    raw11: Record<string, any>
     encoded29Preview: string[]
   }> = {
     surgery: {
-      title: "Inpatient High-Value Surgery ($24,500)",
+      title: `Inpatient High-Value Surgery (${formatMoney(24500 * rate)})`,
       specialty: "Cardiology",
       amount: 24500,
       age: 62,
       type: "Inpatient",
       cluster: 1,
-      notes: "Severe financial spike relative to median cardiology outpatient benchmarks. High likelihood of upcoding or unbundled ancillary charges.",
-      raw13: {
+      notes: "High-amount synthetic example. Review the measured scores and training-range warnings; the preset supplies no verified fraud label.",
+      raw11: {
         PatientAge: 62,
-        PatientGender: "Male",
+        PatientGender: "M",
         PatientIncome: 42000,
         PatientMaritalStatus: "Married",
         PatientEmploymentStatus: "Employed",
@@ -42,32 +52,19 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
         ClaimDate: "2024-03-15",
         Cluster: 1
       },
-      encoded29Preview: [
-        "PatientAge (norm: 0.53)",
-        "PatientIncome (norm: 0.38)",
-        "ClaimAmount (norm: 0.94)",
-        "ClaimDate_Year=2024",
-        "ClaimDate_Month=3",
-        "ClaimDate_Day=15",
-        "ClaimDate_DayOfWeek=4",
-        "Gender_Male=1.0",
-        "Specialty_Cardiology=1.0",
-        "Type_Inpatient=1.0",
-        "Method_Paper=1.0",
-        "Cluster_1=1.0"
-      ]
+      encoded29Preview: FEATURE_NAMES
     },
     pediatric: {
-      title: "Adult Patient Under Pediatric Specialty ($8,719)",
+      title: `Adult Patient Under Pediatric Specialty (${formatMoney(8719 * rate)})`,
       specialty: "Pediatrics",
       amount: 8719,
       age: 48,
       type: "Outpatient",
       cluster: 0,
-      notes: "Direct clinical contradiction: 48-year-old adult receiving pediatric care at 12x normal pediatric billing ceiling ($720). Triggers Agent K Tool #2.",
-      raw13: {
+      notes: "Adult age with paediatric specialty triggers a study review rule. The clinical records would need human verification; this is not proof of incorrect care.",
+      raw11: {
         PatientAge: 48,
-        PatientGender: "Female",
+        PatientGender: "F",
         PatientIncome: 31000,
         PatientMaritalStatus: "Single",
         PatientEmploymentStatus: "Unemployed",
@@ -78,35 +75,22 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
         ClaimDate: "2024-02-18",
         Cluster: 0
       },
-      encoded29Preview: [
-        "PatientAge (norm: 0.39)",
-        "PatientIncome (norm: 0.27)",
-        "ClaimAmount (norm: 0.34)",
-        "ClaimDate_Year=2024",
-        "ClaimDate_Month=2",
-        "ClaimDate_Day=18",
-        "ClaimDate_DayOfWeek=6",
-        "Gender_Female=1.0",
-        "Specialty_Pediatrics=1.0",
-        "Type_Outpatient=1.0",
-        "Method_Online=1.0",
-        "Cluster_0=1.0"
-      ]
+      encoded29Preview: FEATURE_NAMES
     },
     routine: {
-      title: "Routine Pediatric Wellness Exam ($380)",
+      title: `Routine Pediatric Wellness Exam (${formatMoney(380 * rate)})`,
       specialty: "Pediatrics",
       amount: 380,
       age: 3,
       type: "Routine",
       cluster: 0,
-      notes: "Prototypical legitimate pediatric checkup with standard preventive vaccine administration. Consensus risk < 1.0%.",
-      raw13: {
+      notes: "Low-amount synthetic child example. Read the actual outputs; no consensus score is assumed in advance.",
+      raw11: {
         PatientAge: 3,
-        PatientGender: "Male",
+        PatientGender: "M",
         PatientIncome: 65000,
         PatientMaritalStatus: "Single",
-        PatientEmploymentStatus: "Child/Student",
+        PatientEmploymentStatus: "Student",
         ProviderSpecialty: "Pediatrics",
         ClaimType: "Routine",
         ClaimSubmissionMethod: "Online",
@@ -114,49 +98,50 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
         ClaimDate: "2024-04-10",
         Cluster: 0
       },
-      encoded29Preview: [
-        "PatientAge (norm: 0.02)",
-        "PatientIncome (norm: 0.59)",
-        "ClaimAmount (norm: 0.01)",
-        "ClaimDate_Year=2024",
-        "ClaimDate_Month=4",
-        "ClaimDate_Day=10",
-        "ClaimDate_DayOfWeek=2",
-        "Gender_Male=1.0",
-        "Specialty_Pediatrics=1.0",
-        "Type_Routine=1.0",
-        "Method_Online=1.0",
-        "Cluster_0=1.0"
-      ]
+      encoded29Preview: FEATURE_NAMES
     }
   }
 
-  const runPipelineSimulation = () => {
+  const runPipelineSimulation = async () => {
+    if (!user) { setSimulationLog(['Sign in to run the live local trace.']); return }
+    trace.current?.abort()
+    const controller = new AbortController()
+    trace.current = controller
     setIsSimulating(true)
     setSimulationLog([])
-    const preset = DEMO_PRESETS[selectedDemoPreset]
-
-    const steps = [
-      `[0.00ms] [STAGE 1: INTAKE] Ingested raw 13-field claim payload | Age=${preset.raw13.PatientAge}, Specialty=${preset.raw13.ProviderSpecialty}, Billed=$${preset.raw13.ClaimAmount.toLocaleString()}`,
-      `[0.45ms] [STAGE 2: SANITIZATION & LEAKAGE CHECK] Target leakage guard verified: ClaimStatus strictly absent from predictor vector. Input limits validated.`,
-      `[1.20ms] [STAGE 3: 29-FEATURE TRANSFORMATION] ColumnTransformer applied: StandardScaler on numeric, OneHotEncoder on categoricals, temporal decomposition on ClaimDate. Output shape=(1, 29).`,
-      `[2.85ms] [STAGE 4: APPROACH 1 CLASSICAL ML] XGBoost (scale_pos_weight=15.67) inference -> Fraud Prob: ${preset.amount > 5000 ? "99.4%" : "0.3%"} (Latency: 1.65ms)`,
-      `[4.10ms] [STAGE 4: APPROACH 1 CLASSICAL ML] LogisticRegression, RandomForest, HistGradientBoosting, SVM, DenseMLP evaluated synchronously.`,
-      `[6.50ms] [STAGE 5: APPROACH 2 TABULAR DEEP LEARNING] PyTorch TabTransformer inference on :8000 -> Risk Score: ${preset.amount > 5000 ? "96.2%" : "0.5%"} (Latency: 2.40ms)`,
-      `[9.10ms] [STAGE 6: APPROACH 3 AGENTIC REASONING] Agent K 7-tool graph triggered on :8020 -> Evaluating Specialty Consistency, Ratio Check, and KNN Peer Retrieval.`,
-      `[11.80ms] [STAGE 7: XAI MARGINAL WATERFALL] Baseline reference vector subtracted; computing exact directional feature contributions. Dominant driver: ${preset.amount > 5000 ? "+ClaimAmount ($" + preset.amount.toLocaleString() + ")" : "-PatientAge and Preventive CPT alignment"}`,
-      `[14.20ms] [STAGE 8: TIER-2 DECISION INTELLIGENCE] Synthesizing multi-paradigm verdict with OpenRouter free reasoning engine (fallback: deterministic clinical heuristic rulebook).`,
-      `[15.50ms] [STAGE 9: AUDIT LEDGER PERSISTENCE] Generated official adjudication record in SQLite database claims_decision.db. Status: COMPLETE.`
+    const claim = modelClaimToInr(DEMO_PRESETS[selectedDemoPreset].raw11, rate)
+    const append = (line: string) => setSimulationLog(previous => [...previous, line])
+    const started = performance.now()
+    append(`11 intake fields; claim amount ${formatMoney(claim.ClaimAmount)}. No identifiers or outcome label are sent.`)
+    const operations = [
+      { label: 'Six classical models', path: '/api/ml/compare', body: claim },
+      { label: 'Five neural models', path: '/api/dl/compare', body: claim },
+      { label: 'Six-stage rule chain', path: '/agentic/predict', body: claim },
+      { label: 'Agent K local tools', path: '/api/agentic/investigate', body: { ...claim, agent_reasoning: 'local' } },
+      { label: 'Heuristic decision support', path: '/api/decision/custom', body: { ...claim, decision_provider: 'heuristic' } },
     ]
-
-    steps.forEach((line, idx) => {
-      setTimeout(() => {
-        setSimulationLog(prev => [...prev, line])
-        if (idx === steps.length - 1) {
-          setIsSimulating(false)
+    try {
+      for (const operation of operations) {
+        const before = performance.now()
+        const response = await fetch(operation.path, { method: 'POST', credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(operation.body), signal: controller.signal })
+        const data = await response.json()
+        if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : data.error ?? `HTTP ${response.status}`)
+        append(`${operation.label}: HTTP ${response.status}; measured browser elapsed ${formatNumber(performance.now() - before, { maximumFractionDigits: 1 })} ms.`)
+        if (Array.isArray(data.results)) for (const result of data.results) {
+          append(`${result.model_name}: ${result.prediction}; score ${formatPercent(result.fraud_score)}; ${result.feature_count} features; ${result.score_kind ?? 'uncalibrated score'}.`)
         }
-      }, (idx + 1) * 160)
-    })
+        if (data.fraud_score !== undefined) append(`Rule-chain result: ${data.prediction}; score ${formatPercent(data.fraud_score)}.`)
+        if (data.investigation) append(`Agent K route: ${data.investigation.review_route}; ${data.investigation.agent_tools?.length ?? 0} recorded tools.`)
+        if (data.decision) append(`Decision source: ${data.decision.decision_source}; recommendation: ${data.decision.verdict}.`)
+        if (data.input_warnings?.length) append(`${data.input_warnings.length} training-range warning(s); inspect the corresponding claim tab before interpreting the score.`)
+      }
+      append(`Completed in ${formatNumber(performance.now() - started, { maximumFractionDigits: 1 })} ms. These are live previews; no official adjudication or automatic history save is implied.`)
+    } catch (error) {
+      if (!controller.signal.aborted) append(`Trace stopped: ${error instanceof Error ? error.message : 'Service unavailable'}`)
+    } finally {
+      if (trace.current === controller) { trace.current = null; setIsSimulating(false) }
+    }
   }
 
   return (
@@ -195,6 +180,14 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
       </div>
 
       {/* Navigation Sub-Tabs */}
+      <section className="card" style={{marginBottom:'1.25rem'}}>
+        <h3>Major Project: inspect the evidence-verified investigator</h3>
+        <ol><li>Sign in, open Agentic AI and choose <strong>Evidence-Verified Investigator</strong>.</li>
+          <li>Choose a synthetic preset. Inspect the 28-feature model score, grouped TreeSHAP, empirical prediction set and study-policy references.</li>
+          <li>Read the executed plan and independently rechecked changes. The browser checks the investigation digest before display; download the evidence only to a private location.</li></ol>
+        <p>The agent uses at most three fixed local model-tool calls. Empty sets require review. Reference membership, numerical consistency and content digests do not establish clinical truth or state-of-the-art accuracy.</p>
+        <button className="btn-secondary" onClick={()=>onNavigate?.('agentic')}>Open the agent investigation workspace</button>
+      </section>
       <div className="inner-tabs" style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem", marginBottom: "1.5rem" }}>
         {[
           { id: "quickstart", label: "⚡ 5-Minute Quickstart" },
@@ -225,7 +218,7 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
               ⚡ How to Evaluate Your First Insurance Claim in 3 Steps
             </h3>
             <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginBottom: "1.25rem" }}>
-              This platform enables healthcare adjudicators, SIU fraud investigators, and medical auditors to test claims against 4 distinct AI paradigms simultaneously.
+              This research demonstration compares four AI approaches on synthetic examples and an internal workbook. Recommendations require human review and do not adjudicate real claims.
             </p>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1rem" }}>
@@ -235,7 +228,7 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
                   <h4 style={{ fontSize: "0.92rem", fontWeight: 700, margin: 0 }}>Select or Customize Intake</h4>
                 </div>
                 <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0 }}>
-                  Navigate to <strong>Classical ML</strong> or <strong>Agentic AI</strong>. Click one of the 4 calibrated clinical intake presets (e.g. <em>High-Value Inpatient Surgery</em>, <em>Pediatric Discrepancy</em>, or <em>Routine Checkup</em>) or input custom claim amounts, specialty, and age.
+                  Navigate to <strong>Classical ML</strong> or <strong>Agentic AI</strong>. Click one of the four synthetic intake presets (e.g. <em>High-Value Inpatient Surgery</em>, <em>Pediatric Discrepancy</em>, or <em>Routine Checkup</em>) or input custom claim amounts, specialty, and age.
                 </p>
               </div>
 
@@ -245,7 +238,7 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
                   <h4 style={{ fontSize: "0.92rem", fontWeight: 700, margin: 0 }}>Execute Real-Time Inference</h4>
                 </div>
                 <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0 }}>
-                  Click <strong>Run Adjudication & Evaluation</strong>. The platform transforms the 13 raw clinical attributes into the 29-feature contract and delivers probability scores across 11 models with sub-5ms latency.
+                  Click <strong>Run Adjudication & Evaluation</strong>. The platform transforms eleven intake fields into the frozen 29-feature contract and returns scores from eleven fitted models. Latency depends on the selected operation and host load.
                 </p>
               </div>
 
@@ -255,7 +248,7 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
                   <h4 style={{ fontSize: "0.92rem", fontWeight: 700, margin: 0 }}>Inspect XAI Waterfall & Trace</h4>
                 </div>
                 <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0 }}>
-                  Review the Explainable AI (XAI) feature attribution bars showing which factors pushed the claim toward fraud or legitimacy, inspect the Agent K 7-tool step-by-step trace, and view the OpenRouter clinical rationale.
+                  Inspect the measured feature sensitivity bars, Agent K tool observations and human-review recommendation. These diagnostics do not establish causality or fraud.
                 </p>
               </div>
             </div>
@@ -279,8 +272,8 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
                 <tbody>
                   <tr>
                     <td><strong>Classical ML</strong></td>
-                    <td>XGBoost (Champion), RF, LR, SVM, HistGB, DenseMLP</td>
-                    <td>PR-AUC 99.78% · F1 98.77% · Latency 1.8ms</td>
+                    <td>XGBoost, RandomForest, LogisticRegression, SVM, GradientBoosting, DenseMLP</td>
+                    <td>See Overview for measured metrics and the evaluation cohort.</td>
                     <td>
                       <button onClick={() => onNavigate?.("classical")} className="btn btn-secondary" style={{ padding: "0.25rem 0.5rem", fontSize: "0.75rem" }}>
                         Open Tab
@@ -290,7 +283,7 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
                   <tr>
                     <td><strong>Deep Learning</strong></td>
                     <td>TabTransformer, CNN-1D, ResNet, MLP, Autoencoder</td>
-                    <td>TabTransformer F1 95.24% · Self-Attention Representation</td>
+                    <td>Four supervised checkpoints and an unsupervised reconstruction baseline.</td>
                     <td>
                       <button onClick={() => onNavigate?.("dl")} className="btn btn-secondary" style={{ padding: "0.25rem 0.5rem", fontSize: "0.75rem" }}>
                         Open Tab
@@ -319,8 +312,8 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
                   </tr>
                   <tr>
                     <td><strong>Research & Viva</strong></td>
-                    <td>61 Defense Questions, Batch Triage, Hospital Invoicing</td>
-                    <td>IEEE Paper PDF, Master Package ZIP, Presentation PPTX</td>
+                    <td>11 viva questions, batch triage, synthetic bill comparison</td>
+                    <td>Research manuscript, submission package and presentation</td>
                     <td>
                       <button onClick={() => onNavigate?.("research")} className="btn btn-secondary" style={{ padding: "0.25rem 0.5rem", fontSize: "0.75rem" }}>
                         Open Tab
@@ -351,10 +344,10 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
             🌲 Approach 1: Classical Machine Learning & The Frozen 29-Feature Contract
           </h3>
           <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
-            Engineered by <strong>J. Ganesh (23BDS024)</strong>. Implements 6 baseline and gradient-boosted classifiers trained with mathematical class-weight rebalancing on the 6.0% minority fraud class.
+            Engineered by <strong>J. Ganesh (23BDS024)</strong>. Implements six fitted classifiers on an internally evaluated dataset with a 6.0% minority fraud label. Training settings vary by model.
           </p>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1.25rem" }}>
+          <div className="guide-grid" style={{ gap: "1rem", marginBottom: "1.25rem" }}>
             <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "8px", padding: "1rem" }}>
               <h4 style={{ fontSize: "0.92rem", fontWeight: 700, color: "var(--accent)", marginBottom: "0.4rem" }}>
                 1. Zero Target Leakage Safeguard
@@ -369,7 +362,7 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
                 2. Handling 94:6 Extreme Class Imbalance
               </h4>
               <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0, lineHeight: 1.5 }}>
-                With only 270 fraud cases among 4,500 total claims (6.0%), unweighted models default to predicting legitimacy. In XGBoost, we configure <code>scale_pos_weight = 4230 / 270 = 15.67</code>, penalizing false negatives 15.67&times; more heavily to maximize Precision-Recall AUC (PR-AUC 99.78%).
+                The workbook contains 270 fraud labels among 4,500 claims (6.0%). XGBoost derives its positive-class weight from the training split. Class weighting changes the fitting objective; it does not guarantee calibrated scores or a particular PR-AUC.
               </p>
             </div>
           </div>
@@ -379,10 +372,10 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
               How to Read the Explainable AI (XAI) Waterfall
             </h4>
             <ul style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0, paddingLeft: "1.2rem", lineHeight: 1.6 }}>
-              <li><strong>Baseline Reference Vector:</strong> Represents median values of an un-flagged, legitimate routine claim.</li>
-              <li><strong style={{ color: "var(--danger, #ef4444)" }}>Red Positive Bars (+):</strong> Features pushing the claim toward fraud (e.g. <code>+ClaimAmount</code>, <code>+SubmissionMethod_Paper</code>, <code>+SpecialtyMismatch</code>).</li>
-              <li><strong style={{ color: "var(--success, #22c55e)" }}>Green Negative Bars (-):</strong> Features reinforcing legitimacy (e.g. <code>-PatientIncome</code> alignment, <code>-RoutineCare</code>).</li>
-              <li><strong>What-If Sensitivity Sliders:</strong> Drag the claim amount slider in real time to observe the exact threshold at which the model flips its verdict!</li>
+              <li><strong>Baseline Reference Vector:</strong> The grouped sensitivity method replaces each feature group with its training mean. This reference is not a verified legitimate patient.</li>
+              <li><strong style={{ color: "var(--danger, #ef4444)" }}>Red Positive Bars (+):</strong> A positive sensitivity difference means the submitted feature group increases this model score relative to the training-mean replacement.</li>
+              <li><strong style={{ color: "var(--success, #22c55e)" }}>Green Negative Bars (-):</strong> A negative difference means the submitted feature group lowers this model score relative to that replacement. It does not prove legitimacy.</li>
+              <li><strong>What-If Sensitivity Sliders:</strong> Compare synthetic presets and inspect conditional peer-median amount checks when Agent K selects that tool.</li>
             </ul>
           </div>
         </div>
@@ -398,13 +391,13 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
             Engineered by <strong>M. Jagadeshwar (23BDS033)</strong>. Evaluates 5 PyTorch neural architectures comparing self-attention tokenization against unsupervised reconstruction error.
           </p>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+          <div className="guide-grid" style={{ gap: "1rem", marginBottom: "1rem" }}>
             <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "8px", padding: "1rem" }}>
               <h4 style={{ fontSize: "0.92rem", fontWeight: 700, color: "var(--accent)", marginBottom: "0.4rem" }}>
-                TabTransformer Architecture (F1: 95.24%)
+                TabTransformer-inspired architecture
               </h4>
               <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0, lineHeight: 1.5 }}>
-                Embeds categorical clinical features into a 32-dimensional latent space and processes them through multi-head self-attention layers before concatenating with continuous features. Learns non-linear interactions between demographic clusters and clinical billing codes.
+                Projects each of the 29 numeric and one-hot input features into an embedding, applies self-attention and flattens the tokens before classification. This implementation is inspired by TabTransformer; it is not the original categorical-only architecture.
               </p>
             </div>
 
@@ -413,7 +406,7 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
                 Autoencoder Failure Analysis (F1: 2.99%)
               </h4>
               <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0, lineHeight: 1.5 }}>
-                An instructive student research finding: the unsupervised Autoencoder trained to minimize Mean Squared Error (MSE) reconstruction loss achieved only 2.99% F1. Fraudulent claims in this dataset are subtle clinical discrepancies rather than high Euclidean geometric outliers. Supervised cross-entropy loss is essential.
+                The served Autoencoder achieved 2.99% F1 on the internal held-out cohort at its selected threshold. Reconstruction error did not separate the workbook labels well in this experiment. The experiment does not establish a clinical explanation or rule out other unsupervised methods.
               </p>
             </div>
           </div>
@@ -427,7 +420,7 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
             🕵️ Approach 3: Autonomous Multi-Agent Reasoning & &ldquo;Agent K&rdquo;
           </h3>
           <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
-            Engineered by <strong>B. Varshith (23BDS011)</strong>. Combines deterministic policy heuristics with autonomous multi-tool investigation graphs for full regulatory compliance and SIU referral.
+            Engineered by <strong>B. Varshith (23BDS011)</strong>. Combines deterministic study rules with an orchestrated tool graph for human review. Regulatory compliance and external clinical validity have not been established.
           </p>
 
           <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "8px", padding: "1rem", marginBottom: "1rem" }}>
@@ -436,32 +429,32 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
             </h4>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "0.75rem" }}>
               <div style={{ fontSize: "0.78rem", background: "var(--surface-muted)", padding: "0.6rem", borderRadius: "6px" }}>
-                <strong>Tool 1: Demographic Profiler</strong><br />
-                Validates age, gender, and income brackets.
+                <strong>Tool 1: get_claim_details</strong><br />
+                Normalises the validated intake fields and records their study context.
               </div>
               <div style={{ fontSize: "0.78rem", background: "var(--surface-muted)", padding: "0.6rem", borderRadius: "6px" }}>
-                <strong>Tool 2: Specialty Consistency</strong><br />
-                Flags adult patients (age &gt; 18) under Pediatrics.
+                <strong>Tool 2: run_ml_predictions</strong><br />
+                Runs available baseline and cluster-free intake classical checkpoints.
               </div>
               <div style={{ fontSize: "0.78rem", background: "var(--surface-muted)", padding: "0.6rem", borderRadius: "6px" }}>
-                <strong>Tool 3: Financial Exposure Ratio</strong><br />
-                Checks ClaimAmount &ge; 20% of annual income.
+                <strong>Tool 3: run_dl_predictions</strong><br />
+                Runs available supervised neural checkpoints and the anomaly baseline.
               </div>
               <div style={{ fontSize: "0.78rem", background: "var(--surface-muted)", padding: "0.6rem", borderRadius: "6px" }}>
-                <strong>Tool 4: Temporal Billing Spike</strong><br />
-                Flags routine/wellness exams exceeding $6,500.
+                <strong>Tool 4: run_fraud_rules</strong><br />
+                Applies the versioned study thresholds; flags are review prompts, not proof of fraud.
               </div>
               <div style={{ fontSize: "0.78rem", background: "var(--surface-muted)", padding: "0.6rem", borderRadius: "6px" }}>
-                <strong>Tool 5: Counterfactual Amount</strong><br />
-                Tests claim stability across &plusmn;50% dollar perturbations.
+                <strong>Tool 5: find_similar_claims</strong><br />
+                Retrieves nearest claims from the training partition only.
               </div>
               <div style={{ fontSize: "0.78rem", background: "var(--surface-muted)", padding: "0.6rem", borderRadius: "6px" }}>
-                <strong>Tool 6: Peer Similarity ($k$-NN)</strong><br />
-                Retrieves nearest training-only historical claims.
+                <strong>Tool 6: compare_models</strong><br />
+                Compares measured signals, missing outputs and disagreement.
               </div>
               <div style={{ fontSize: "0.78rem", background: "var(--surface-muted)", padding: "0.6rem", borderRadius: "6px" }}>
-                <strong>Tool 7: Reflection & Synthesis</strong><br />
-                Produces the final consensus verdict and evidence chain.
+                <strong>Tool 7: get_explanations</strong><br />
+                Summarises measured feature sensitivity. A conditional eighth tool tests the peer-median amount.
               </div>
             </div>
           </div>
@@ -475,25 +468,25 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
             ⚖️ Tier-2 Decision Intelligence: OpenRouter Synthesis & Deterministic Fallback
           </h3>
           <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
-            The Decision Model acts as a clinical adjudicator that ingests the patient profile, multi-model probability scores, and XAI feature contributions to formulate an official SIU recommendation.
+            The local policy combines measured model scores and study rules into a recommendation for a human reviewer. Optional cloud Decisions models receive aggregate evidence only and can add a review referral; they cannot authorise payment or denial.
           </p>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+          <div className="guide-grid" style={{ gap: "1rem", marginBottom: "1rem" }}>
             <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "8px", padding: "1rem" }}>
               <h4 style={{ fontSize: "0.92rem", fontWeight: 700, color: "var(--accent)", marginBottom: "0.4rem" }}>
                 OpenRouter Free Cloud Reasoning
               </h4>
               <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0, lineHeight: 1.5 }}>
-                Queries free-tier reasoning models (such as <code>nvidia/nemotron-3.5-lightning:free</code> or <code>openrouter/free</code>) using structured JSON schema output with strict temperature control. Formulates natural-language clinical justifications and SIU next steps.
+                Uses the configured <code>respan/span-01-lite:free</code> and <code>parallel/decisions-fast:free</code> typed Decisions endpoints. The returned review signal is not a calibrated fraud probability. Availability depends on provider access and quota.
               </p>
             </div>
 
             <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "8px", padding: "1rem" }}>
               <h4 style={{ fontSize: "0.92rem", fontWeight: 700, color: "var(--accent)", marginBottom: "0.4rem" }}>
-                0.5ms Deterministic Offline Failover
+                Labelled local fallback
               </h4>
               <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0, lineHeight: 1.5 }}>
-                If external API keys hit rate limits (HTTP 429), encounter network timeouts, or when evaluating in an air-gapped clinical environment, the engine seamlessly switches to the embedded deterministic Rule-Based Expert Adjudicator with zero downtime.
+                When provider requests are unavailable, rejected or exceed the request budget, the engine returns the labelled local study policy. The output records the fallback reason and measured latency.
               </p>
             </div>
           </div>
@@ -507,7 +500,7 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
             📊 Batch Portfolio Triage & Hospital Invoicing Verification
           </h3>
           <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
-            Available in the <strong>Research & Viva</strong> tab. Designed for enterprise claim operations to evaluate incoming portfolios and detect forged documentation.
+            Available in the <strong>Research & Viva</strong> tab. Evaluates synthetic portfolios and compares parsed document fields with tabular records for research demonstrations.
           </p>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
@@ -516,16 +509,16 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
                 1. 20-Claim Batch Adjudication
               </h4>
               <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0, lineHeight: 1.5 }}>
-                Evaluates a simulated daily intake portfolio in under 2 seconds. Computes the <em>Simulated Financial Fraud Exposure</em> ($ billed on escalated claims) and groups claims into high-risk, review, and auto-approval buckets.
+                Evaluates a synthetic daily intake portfolio and reports measured run latency. Computes the <em>Simulated Financial Fraud Exposure</em> (rupees billed on escalated claims) and groups claims into high-risk, review, and routine human-review buckets.
               </p>
             </div>
 
             <div style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "8px", padding: "1rem" }}>
               <h4 style={{ fontSize: "0.92rem", fontWeight: 700, marginBottom: "0.4rem" }}>
-                2. CMS-1500 / UB-04 Invoicing Cross-Check
+                2. Hospital bill and claim form comparison
               </h4>
               <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: 0, lineHeight: 1.5 }}>
-                100 paired synthetic hospital billing statement PDFs (CPT codes, attending physician NPI, hospital address, and itemized charges). Features bi-modal cross-validation and SHA-256 digital seals to detect PDF alteration.
+                The catalogue contains 150 archived synthetic source PDFs. INR display copies are generated separately on demand. Local checks compare parsed source fields with the claim; SHA-256 identifies file bytes and does not establish issuer authenticity.
               </p>
             </div>
           </div>
@@ -538,10 +531,10 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.75rem", flexWrap: "wrap", gap: "0.5rem" }}>
             <div>
               <h3 style={{ fontSize: "1.1rem", fontWeight: 700, margin: 0 }}>
-                🔬 Interactive End-to-End Pipeline Simulator & Detailed Execution Logs
+                🔬 Interactive Local Trace & Measured Execution Logs
               </h3>
               <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", margin: "0.2rem 0 0 0" }}>
-                Trace the journey of a claim through all 9 operational stages in real time.
+                Run real requests across the four approaches. Browser timings and returned scores are measured; no cloud provider is called by this trace.
               </p>
             </div>
             <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
@@ -550,34 +543,34 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
                 onChange={e => setSelectedDemoPreset(e.target.value)}
                 style={{ fontSize: "0.8rem", padding: "0.35rem 0.6rem" }}
               >
-                <option value="surgery">Surgery ($24,500 - Fraud)</option>
-                <option value="pediatric">Pediatric Adult ($8,719 - Fraud)</option>
-                <option value="routine">Routine Child ($380 - Legit)</option>
+                <option value="surgery">Surgery ({formatMoney(24500 * rate)})</option>
+                <option value="pediatric">Adult / paediatrics ({formatMoney(8719 * rate)})</option>
+                <option value="routine">Routine child ({formatMoney(380 * rate)})</option>
               </select>
               <button
                 onClick={runPipelineSimulation}
-                disabled={isSimulating}
+                disabled={isSimulating || !user}
                 className="btn btn-primary"
                 style={{ fontSize: "0.8rem", padding: "0.35rem 0.75rem" }}
               >
-                {isSimulating ? "Simulating..." : "▶ Run Step-by-Step Trace"}
+                {isSimulating ? "Running local requests…" : "▶ Run Step-by-Step Trace"}
               </button>
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginBottom: "1rem" }}>
+          <div className="guide-grid" style={{ gap: "1rem", marginBottom: "1rem" }}>
             <div>
               <div style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.3rem" }}>
-                Input: Raw 13-Field Clinical Intake
+                Input: Eleven Synthetic Intake Fields (₹)
               </div>
               <pre style={{ background: "#0f172a", color: "#38bdf8", padding: "0.75rem", borderRadius: "6px", fontSize: "0.72rem", overflowX: "auto", maxHeight: "200px" }}>
-                {JSON.stringify(DEMO_PRESETS[selectedDemoPreset].raw13, null, 2)}
+                {JSON.stringify(modelClaimToInr(DEMO_PRESETS[selectedDemoPreset].raw11, rate), null, 2)}
               </pre>
             </div>
 
             <div>
               <div style={{ fontSize: "0.8rem", fontWeight: 600, marginBottom: "0.3rem" }}>
-                Output: Frozen 29-Feature Contract (Sample Dims)
+                Frozen 29-Feature Contract (Names; transformed values are not fabricated)
               </div>
               <div style={{ background: "#0f172a", color: "#a5f3fc", padding: "0.75rem", borderRadius: "6px", fontSize: "0.72rem", overflowY: "auto", maxHeight: "200px" }}>
                 {DEMO_PRESETS[selectedDemoPreset].encoded29Preview.map((item, i) => (
@@ -594,7 +587,7 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.3rem" }}>
               <span style={{ fontSize: "0.8rem", fontWeight: 600 }}>Real-Time Stage Execution Telemetry:</span>
               <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                {simulationLog.length > 0 ? `${simulationLog.length} / 10 stages completed` : "Click Run to start"}
+                {simulationLog.length > 0 ? `${simulationLog.length} measured trace entries` : "Click Run to start"}
               </span>
             </div>
             <div style={{
@@ -611,7 +604,7 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
             }}>
               {simulationLog.length === 0 ? (
                 <div style={{ color: "#64748b" }}>
-                  &gt; Pipeline simulator ready. Select a clinical scenario above and click &ldquo;Run Step-by-Step Trace&rdquo; to visualize the microsecond-level execution flow across all four paradigms.
+                  &gt; Live trace ready. Sign in, select a synthetic scenario and click &ldquo;Run Step-by-Step Trace&rdquo; to measure real local requests across the four approaches.
                 </div>
               ) : (
                 simulationLog.map((line, i) => (
@@ -646,12 +639,12 @@ export function HowToUsePage({ onNavigate }: HowToUseProps) {
                 a: "In the XGBoost log-loss gradient computation, each gradient and hessian term corresponding to a positive (fraudulent) instance is multiplied by 15.67 (ratio of negative to positive training samples: 4,230 / 270). This directly increases the loss penalty for false negatives, shifting the optimal classification threshold."
               },
               {
-                q: "Q3: Why did TabTransformer outperform standard MLP?",
-                a: "Standard Multi-Layer Perceptrons treat one-hot encoded categories as flat vectors without structural relationship. TabTransformer converts discrete variables into high-dimensional embeddings and applies multi-head self-attention, allowing the network to contextualize demographic indicators within clinical specialties."
+                q: "Q3: How should the attention comparator be compared with MLP?",
+                a: "Read each recorded cohort and operating point. In the legacy 675-case replay the attention comparator has F1 0.9091 and MLP 0.9070; this small internal difference does not establish external superiority. The project's feature-token attention implementation is labelled TabTransformer for continuity and should not be presented as an exact reproduction of the original categorical-token architecture."
               },
               {
                 q: "Q4: What ensures the OpenRouter Decision Model does not hallucinate during defense?",
-                a: "Strict prompt grounding and deterministic failover. The prompt strictly limits the LLM to evidence in the patient profile, model probabilities, and XAI attributions. If OpenRouter is slow, unreachable, or rate-limited, the system falls back to a deterministic 0.5ms Rule-Based Expert Adjudicator."
+                a: "Configured provider requests use bounded evidence and explicit provenance. A failed or unavailable provider selects labelled local study rules. Actual response timing is recorded; no fixed latency, clinical adjudication or explanation-truth guarantee is established. The major-project investigator independently verifies local model evidence without an LLM call."
               }
             ].map((faq, i) => (
               <div key={i} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: "6px", padding: "0.85rem" }}>

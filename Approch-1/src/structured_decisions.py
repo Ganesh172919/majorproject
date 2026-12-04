@@ -5,6 +5,7 @@ import re
 import time
 
 import requests
+from .provider_runtime import provider_post, accept_response, LANGUAGE
 
 from .config import DECISION_MAX_KEYS_PER_PROVIDER
 
@@ -63,13 +64,16 @@ def read_answer(payload, requested_model):
 
 
 def request_decision(base_url, keys, model, state, focus, deadline, retry_after_seconds):
+    if model not in DECISION_MODELS:
+        raise ValueError('Only the fixed free Decisions allowlist is permitted')
     url = f"{base_url.rstrip('/').removesuffix('/v1').removesuffix('/alpha')}/{ENDPOINT}"
     payload = {
         "model": model,
+        "provider": {"max_price": {"prompt": 0, "completion": 0, "request": 0, "image": 0}},
         # Respan accepts plain text or a conversation span. A JSON string keeps
         # the same aggregate evidence without adding a fabricated conversation.
         "state": json.dumps(state, separators=(",", ":"), allow_nan=False) if model == RESPAN_MODEL else state,
-        "questions": {"review_signal": {"type": "noul", "instructions": DECISION_QUESTIONS[focus]}},
+        "questions": {"review_signal": {"type": "noul", "instructions": DECISION_QUESTIONS[focus] + f" Respond in {LANGUAGE.get()}."}},
     }
     attempts = []
     for index, key in enumerate(keys[:DECISION_MAX_KEYS_PER_PROVIDER]):
@@ -81,17 +85,25 @@ def request_decision(base_url, keys, model, state, focus, deadline, retry_after_
                    "endpoint": ENDPOINT, "status": "failed"}
         attempts.append(attempt)
         try:
-            response = requests.post(url, json=payload, timeout=min(remaining, ATTEMPT_TIMEOUT_SECONDS),
+            response = provider_post(url, json=payload, timeout=min(remaining, ATTEMPT_TIMEOUT_SECONDS),
                                      headers={"Authorization": f"Bearer {key}"}, allow_redirects=False)
             status = response.status_code
             attempt["http_status"] = status
             if status == 200 and time.perf_counter() <= deadline:
-                actual, probability = read_answer(response.json(), model)
-                attempt.update(status="valid", actual_model=actual)
+                content = response.json()
+                actual, probability = read_answer(content, model)
+                cost = (content.get('usage') or {}).get('cost')
+                if cost is not None and (not valid_probability(cost) or cost != 0):
+                    raise ValueError('Nonzero or invalid reported usage cost')
+                accept_response(response)
+                attempt.update(status='cached' if getattr(response,'hf_cache_hit',False) else 'valid', actual_model=actual,
+                               zero_price_ceiling=True, reported_cost=cost)
                 return probability, attempts
             reason = {400: "request rejected", 401: "authentication rejected", 403: "access rejected",
                       404: "model not found", 429: "rate limited"}.get(status, f"HTTP {status}")
-            attempt["failure_reason"] = "reply exceeded scheduling budget" if status == 200 else reason
+            attempt["failure_reason"] = getattr(response,'hf_local_reason',None) or ("reply exceeded scheduling budget" if status == 200 else reason)
+            if getattr(response,'hf_local_reason',None):
+                attempt['network_request_made'] = False
             if status == 429:
                 attempt["retry_after_seconds"] = retry_after_seconds(response.headers.get("Retry-After"))
         except requests.Timeout:

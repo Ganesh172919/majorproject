@@ -4,6 +4,7 @@ All paths are resolved dynamically relative to this file's location.
 """
 from pathlib import Path
 import os
+import math
 from dotenv import load_dotenv
 
 # Base paths
@@ -14,6 +15,10 @@ PROJECT_ROOT = APPROACH_ROOT.parent
 # Shell values take priority, then the approach config, then the project config.
 load_dotenv(APPROACH_ROOT / ".env")
 load_dotenv(PROJECT_ROOT / ".env")
+
+INR_PER_MODEL_UNIT = float(os.getenv('INR_PER_MODEL_UNIT', '83'))
+if not math.isfinite(INR_PER_MODEL_UNIT) or INR_PER_MODEL_UNIT <= 0:
+    raise ValueError('INR_PER_MODEL_UNIT must be finite and positive')
 
 # Data paths
 RAW_DATA_PATH = APPROACH_ROOT / "data" / "raw" / "Health Insurance Fraud Claims.xlsx"
@@ -41,7 +46,10 @@ for d in [PROCESSED_DATA_DIR, MODELS_DIR, EVALUATION_DIR, LOGS_DIR, DATABASE_DIR
 ID_COLUMNS = ['ClaimID', 'PatientID', 'ProviderID']
 HIGH_CARDINALITY_COLUMNS = ['DiagnosisCode', 'ProcedureCode', 'ProviderLocation']
 DATE_COLUMN = 'ClaimDate'
-DROP_COLUMNS = ID_COLUMNS + HIGH_CARDINALITY_COLUMNS + [DATE_COLUMN]
+INDIA_METADATA_COLUMNS = ['india_metadata', 'claim_mode', 'policy_type', 'tpa_name',
+    'hospital_network_status', 'state', 'state_code', 'pin_code', 'abha_number',
+    'aadhaar_number', 'policy_number', 'tpa_claim_number', 'hospital_rohini_id']
+DROP_COLUMNS = ID_COLUMNS + HIGH_CARDINALITY_COLUMNS + INDIA_METADATA_COLUMNS + [DATE_COLUMN]
 
 # Leakage control: ClaimStatus is the insurer's post-adjudication decision
 LEAKY_COLUMNS = ['ClaimStatus']
@@ -146,6 +154,9 @@ FIREWORKS_BASE_URL = os.getenv("FIREWORKS_BASE_URL", "https://api.fireworks.ai/i
 # Web Application
 WEBAPP_HOST = os.getenv("WEBAPP_HOST", "127.0.0.1")
 WEBAPP_PORT = int(os.getenv("WEBAPP_PORT", "8001"))
+WEBAPP_WORKERS = max(1, int(os.getenv('WEBAPP_WORKERS', '1')))
+LLM_MAX_CONCURRENCY_PER_WORKER = max(1, int(os.getenv('LLM_MAX_CONCURRENCY_PER_WORKER', '2')))
+LLM_CACHE_TTL_SECONDS = max(1, int(os.getenv('LLM_CACHE_TTL_SECONDS', '86400')))
 WEBAPP_DEBUG = os.getenv("WEBAPP_DEBUG", "True").lower() in ("true", "1", "yes")
 
 # Authentication. Model-running routes require a signed-in account.

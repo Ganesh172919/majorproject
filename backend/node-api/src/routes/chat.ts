@@ -1,42 +1,47 @@
 import { Router, type Request, type Response } from "express"
-import { readFileSync } from "fs"
 import path from "path"
 import { fileURLToPath } from "url"
-import { recordNodeChatExchange } from "./auth.js"
+import { recordNodeChatExchange, requireAuth } from "./auth.js"
+import { metricsJson } from '../shared/metricsFiles.js'
+import { upstreamFetch } from '../shared/upstream.js'
+import { decisionLimit } from '../shared/rateLimits.js'
+import { BusyError } from '../shared/concurrency.js'
+import { logger } from '../shared/logger.js'
+import { requestToUnits, responseToInr, MoneyInputError } from '../shared/currency.js'
 
 const router = Router()
+router.use((_req,res,next)=>{res.setHeader('Cache-Control','private, no-store');next()})
 
-const UNIFIED_URL = process.env.UNIFIED_WEBAPP_URL ?? "http://127.0.0.1:8001"
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../")
 
-function readJson(...parts: string[]): any {
+async function readJson(...parts: string[]): Promise<any> {
   try {
-    return JSON.parse(readFileSync(path.join(PROJECT_ROOT, ...parts), "utf-8"))
+    return await metricsJson(path.join(PROJECT_ROOT, ...parts))
   } catch {
     return null
   }
 }
 
 /** Offline answers quote the saved metric files, so they cannot drift from the artifacts. */
-function measuredSummaries(): { ml: string; dl: string } {
-  const ml = (readJson("Approch-1", "evaluation", "model_results.json") ?? []) as Array<Record<string, number | string>>
+async function measuredSummaries(): Promise<{ ml: string; dl: string }> {
+  const ml = (await readJson("Approch-1", "evaluation", "model_results.json") ?? []) as Array<Record<string, number | string>>
   const mlText = ml.length
     ? [...ml].sort((a, b) => Number(b.Test_PR_AUC) - Number(a.Test_PR_AUC))
         .map((r) => `${r.Model} F1=${Number(r.Test_F1).toFixed(4)}, PR-AUC=${Number(r.Test_PR_AUC).toFixed(4)}`).join("; ")
     : "metric file Approch-1/evaluation/model_results.json not found"
-  const dlRows = ["mlp", "residualmlp", "cnn1d", "tabtransformer", "autoencoder"]
-    .map((name) => ({ name, data: readJson("Approch-2-DL", "results", `${name}_metrics.json`) }))
-    .filter((row) => row.data?.metrics?.test)
+  const dlRows = (await Promise.all(["mlp", "residualmlp", "cnn1d", "tabtransformer", "autoencoder"]
+    .map(async name => ({ name, data: await readJson("Approch-2-DL", "results", `${name}_metrics.json`) }))))
+    .filter(row => row.data?.metrics?.test)
   const dlText = dlRows.length
     ? dlRows.map(({ name, data }) => `${data.model ?? name} F1=${Number(data.metrics.test.f1).toFixed(4)}, PR-AUC=${Number(data.metrics.test.pr_auc).toFixed(4)}`).join("; ")
     : "Approach 2 metric files not found"
   return { ml: mlText, dl: dlText }
 }
 
-function buildOfflineConsensus(message: string, target: string) {
+async function buildOfflineConsensus(message: string, target: string) {
   const wantAll = target === "all" || target === "everything"
   const responses: Record<string, { title: string; answer: string }> = {}
-  const measured = measuredSummaries()
+  const measured = await measuredSummaries()
   if (wantAll || target === "approach1") {
     responses.approach1 = {
       title: "Approach 1: Classical ML (held-out 675-claim test split)",
@@ -53,7 +58,7 @@ function buildOfflineConsensus(message: string, target: string) {
     responses.approach3 = {
       title: "Approach 3: Autonomous Multi-Agent Pipeline",
       answer:
-        "Executes deterministic clinical and economic policy rules (Claim-to-Income Ratio >=20%, Pediatrics-Age Mismatch, Routine Billing Spike >=$6,500) plus KNN evidence retrieval and immutable chain-of-custody XAI audit trails.",
+        "The standard pipeline evaluates six bounded study-rule stages. The separate Agent K workflow also retrieves training-only neighbors and records a tool trace. These outputs support human review and do not certify fraud or compliance.",
     }
   }
   if (wantAll || target === "approach4") {
@@ -71,9 +76,9 @@ function formatResponsesMarkdown(responses: Record<string, { title?: string; ans
     .join("\n\n")
 }
 
-router.post("/", async (req: Request, res: Response) => {
+router.post("/", requireAuth, decisionLimit, async (req: Request, res: Response, next) => {
   try {
-    const { message, target = "all", claim_data = null, claim_id = null } = req.body ?? {}
+    const { message, target = "all", claim_data = null, claim_id = null, decision_options = null } = req.body ?? {}
     if (!message || !String(message).trim()) {
       res.status(400).json({ error: "Message is required" })
       return
@@ -82,8 +87,8 @@ router.post("/", async (req: Request, res: Response) => {
     const cleanTarget = String(target || "all").toLowerCase()
 
     // 1. Primary path: Proxy to Unified FastAPI Hub (:8001/api/chat) for live Approaches 1-4 + SQLite history
-    try {
-      const upstream = await fetch(`${UNIFIED_URL}/api/chat`, {
+    if (res.locals.authSource !== 'node-fallback') try {
+      const upstream = await upstreamFetch('portal', '/api/chat', {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -93,11 +98,12 @@ router.post("/", async (req: Request, res: Response) => {
           message: cleanMsg,
           target: cleanTarget,
           claim_id,
-          claim_data,
+          decision_options,
+          claim_data: claim_data ? requestToUnits(claim_data) : null,
         }),
         // Claim analysis runs 11 models and may call a cloud LLM.
-        signal: AbortSignal.timeout(60000),
-      })
+        signal: AbortSignal.timeout(45000),
+      }, true)
       // 401/403/404/422 from the portal are real answers (sign in, wrong owner,
       // invalid claim) and must reach the user instead of a canned fallback.
       if (upstream.status >= 400 && upstream.status < 500) {
@@ -110,32 +116,36 @@ router.post("/", async (req: Request, res: Response) => {
           saved_for_user?: string | null
           claim_analyzed?: boolean
           chat_id?: number
+          explanation_claim?: Record<string, unknown> | null
+          claim_context_source?: string
         }
-        const formattedReply = formatResponsesMarkdown(data.responses ?? {})
-        if (data.saved_for_user && data.responses) {
-          recordNodeChatExchange(data.saved_for_user, cleanTarget, cleanMsg, data.responses)
-        }
-        res.json({
-          reply: formattedReply || "All 4 paradigms responded.",
+        const response = responseToInr({
           responses: data.responses ?? {},
           saved_for_user: data.saved_for_user ?? null,
           claim_analyzed: Boolean(data.claim_analyzed),
+          explanation_claim: data.explanation_claim ?? null,
+          claim_context_source: data.claim_context_source ?? 'none',
           source: "unified-hub-8001",
-        })
+        }, 'chat')
+        res.setHeader('Cache-Control','private, no-store')
+        res.json({ ...response, reply: formatResponsesMarkdown(response.responses) || 'All 4 paradigms responded.' })
         return
       }
-    } catch {
+    } catch (error) {
+      if (error instanceof BusyError || error instanceof MoneyInputError) throw error
       // The portal is the only service that evaluates claims and calls Decision models.
     }
 
-    const fallbackResponses = buildOfflineConsensus(cleanMsg, cleanTarget)
-    res.json({
+    const fallbackResponses = await buildOfflineConsensus(cleanMsg, cleanTarget)
+    if (res.locals.authSource === 'node-fallback') await recordNodeChatExchange(res.locals.user.username, cleanTarget, cleanMsg, fallbackResponses)
+    res.json(responseToInr({
       reply: formatResponsesMarkdown(fallbackResponses),
       responses: fallbackResponses,
       source: "empirical-consensus-fallback",
-    })
+    }, 'chat'))
   } catch (error: any) {
-    console.error("Chat error:", error?.message ?? error)
+    if (error instanceof BusyError || error instanceof MoneyInputError) { next(error); return }
+    logger.error('chat.request.failed', { error_type: error?.name ?? 'Error' })
     res.status(500).json({ error: "Failed to generate response" })
   }
 })

@@ -1,6 +1,7 @@
 """Exercise the typed Decisions contract and separate Agent K fallback."""
 import json
 import sys
+import time
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,6 +38,21 @@ def error(status, retry=None):
 
 class DecisionsTests(unittest.TestCase):
     def setUp(self):
+        # The production runtime now requires consent and shared cooldown state.
+        # These provider-schema tests use explicit mocked consent and isolated
+        # cooldowns; the privacy/cache suites test the real controls separately.
+        cooldowns = {}
+        remaining = lambda key: max(0, cooldowns.get(key, 0) - time.monotonic())
+        def cool(key, seconds, _reason): cooldowns[key] = time.monotonic() + seconds
+        fixtures = [patch('src.decision_model.cloud_allowed', return_value=True),
+                    patch('src.provider_runtime.cloud_allowed', return_value=True),
+                    patch('src.decision_model.cooldown_remaining', side_effect=remaining),
+                    patch('src.provider_runtime.cooldown_remaining', side_effect=remaining),
+                    patch('src.provider_runtime.set_cooldown', side_effect=cool),
+                    patch('src.provider_runtime.cached_response', return_value=None),
+                    patch('src.provider_runtime.cache_response')]
+        for fixture in fixtures:
+            fixture.start(); self.addCleanup(fixture.stop)
         self.engine = ClaimDecisionModel()
         self.engine.openrouter_keys = ["fixture-1", "fixture-2"]
         self.engine.gemini_keys = []

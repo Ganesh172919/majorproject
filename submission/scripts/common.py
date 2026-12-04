@@ -40,15 +40,38 @@ def select_threshold(y, score):
     # Ties choose the larger threshold, reducing alerts at equal validation F1.
     return float(thresholds[np.flatnonzero(np.isclose(f, f.max(), rtol=0, atol=1e-12))[-1]])
 
+class ModelOutputError(RuntimeError):
+    """A checkpoint cannot provide valid evidence for this request."""
+
+
 def scores(model, x, neural=False):
+    if np.asarray(x).ndim!=2 or not len(x) or not np.isfinite(x).all():
+        raise ModelOutputError('Invalid feature matrix')
     if neural:
         import torch
         model.eval()
         with torch.inference_mode():
-            return torch.sigmoid(model(torch.tensor(x, dtype=torch.float32))).numpy()
+            logits=model(torch.tensor(x, dtype=torch.float32))
+            if logits.numel()!=len(x) or not torch.isfinite(logits).all():
+                raise ModelOutputError('Invalid neural logits')
+            return torch.sigmoid(logits).numpy()
+    if not np.array_equal(getattr(model,'classes_',None),[0,1]):
+        raise ModelOutputError('Unexpected classifier class contract')
     if hasattr(model, 'predict_proba'):
-        return model.predict_proba(x)[:, 1]
-    return expit(model.decision_function(x))
+        probabilities=np.asarray(model.predict_proba(x))
+        if probabilities.dtype.kind not in 'fiu':
+            raise ModelOutputError('Invalid classifier probability type')
+        if (probabilities.shape!=(len(x),2) or not np.isfinite(probabilities).all()
+                or np.any(probabilities<0) or np.any(probabilities>1)
+                or not np.allclose(probabilities.sum(axis=1),1.,rtol=0,atol=1e-5)):
+            raise ModelOutputError('Invalid classifier probabilities')
+        return probabilities[:,1]
+    if not hasattr(model,'decision_function'):
+        raise ModelOutputError('No supported classifier score method')
+    margins=np.asarray(model.decision_function(x))
+    if margins.shape!=(len(x),) or not np.isfinite(margins).all():
+        raise ModelOutputError('Invalid classifier margins')
+    return expit(margins)
 
 def load_model(scenario, name):
     import joblib

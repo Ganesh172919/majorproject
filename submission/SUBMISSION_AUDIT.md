@@ -1,3 +1,9 @@
+# Current major-project verification, 4 December 2026
+
+Read [CURRENT_SUBMISSION.md](CURRENT_SUBMISSION.md) for current measured results, deliverables and limitations. Current receipts supersede stale mutable claims; the historical review below remains intact.
+
+---
+
 # Submission verification, 1 December 2026
 
 The revised paper and shareable source package are supported by the checks below.

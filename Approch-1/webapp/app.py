@@ -28,11 +28,11 @@ Institution:
 
 from typing import Dict, Any, List, Optional, Literal
 from datetime import date, datetime, timezone
-from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
+from contextvars import copy_context
+import asyncio
 from tempfile import TemporaryDirectory
-from threading import Lock
 from functools import lru_cache
 from uuid import uuid4
 from pathlib import Path
@@ -40,6 +40,8 @@ import os
 import sys
 import json
 import time
+import re
+from starlette.concurrency import run_in_threadpool
 import numpy as np
 import pandas as pd
 import joblib
@@ -49,7 +51,9 @@ from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.exceptions import RequestValidationError
+from starlette.background import BackgroundTask
 from pydantic import BaseModel, Field, ConfigDict, field_validator, ValidationError
+from src.decision_binding import decision_request_binding
 
 # Ensure Approach 1 root and siblings are in sys.path
 APPROACH_ROOT = Path(__file__).resolve().parents[1]
@@ -75,6 +79,7 @@ from src.config import (
 )
 from src.preprocessor import transform_single_claim, transform_batch_claims
 from src.xai import explain_single_claim
+from src.inference_integrity import InferenceIntegrityError, classifier_scores
 from src.decision_model import ClaimDecisionModel, build_review_handoff, validate_model_override
 from src.structured_decisions import DECISION_MODELS
 from src.database import (
@@ -87,10 +92,16 @@ from src.database import (
     get_claim_details,
     get_users
 )
+from src.runtime_state import record_telemetry, read_telemetry
+from src.provider_runtime import LANGUAGE, REQUEST_USER_ID, language_from_header
+from src.privacy import run_retention, PRIVACY_NOTICE_VERSION
 from src.logger import get_webapp_logger
 from src.auth_and_chat import demo_login_available, router as auth_and_chat_router, resolve_current_user, require_user
 from webapp.library import PRESENTATION, pdf_metadata, pdf_page_response, router as library_router
 from webapp.operations import router as operations_router
+from webapp.prevention_routes import router as prevention_router
+from webapp.document_review_routes import router as document_review_router
+from webapp.privacy_routes import router as privacy_router
 from src.agentic_engine import (
     get_intake_resources,
     evaluate_intake_suite,
@@ -110,6 +121,7 @@ async def lifespan(_app: FastAPI):
     """Preload checkpoints once at startup (replaces deprecated ``on_event``)."""
     logger.info("FastAPI server starting up; preloading models and resources...")
     get_loaded_resources()
+    await run_in_threadpool(run_retention)
     for warmup in (get_intake_resources, get_historical_knn_index, get_dl_laboratory_summary, get_four_regime_matrix):
         try:
             warmup()
@@ -118,7 +130,22 @@ async def lifespan(_app: FastAPI):
     logger.info("FastAPI server initialization complete; ready to receive requests.")
     with ThreadPoolExecutor(max_workers=4, thread_name_prefix="agent-summary") as summaries:
         _app.state.agent_summaries = summaries
-        yield
+        async def daily_retention():
+            while True:
+                await asyncio.sleep(86400)
+                try:
+                    await run_in_threadpool(run_retention)
+                except Exception as exc:
+                    logger.warning('Retention task unavailable: %s', type(exc).__name__)
+        retention_task = asyncio.create_task(daily_retention())
+        try:
+            yield
+        finally:
+            retention_task.cancel()
+            with suppress(asyncio.CancelledError):
+                await retention_task
+            from src.pdf_runtime import shutdown
+            shutdown()
 
 
 # Initialize FastAPI App
@@ -131,6 +158,14 @@ app = FastAPI(
 app.include_router(auth_and_chat_router)
 app.include_router(library_router)
 app.include_router(operations_router)
+app.include_router(prevention_router)
+app.include_router(document_review_router)
+app.include_router(privacy_router)
+
+
+@app.exception_handler(InferenceIntegrityError)
+async def unavailable_model_evidence(request: Request, exc: InferenceIntegrityError):
+    return JSONResponse(status_code=503, content={"detail": "Valid model evidence is unavailable; no score or verdict was generated"})
 
 
 @app.exception_handler(RequestValidationError)
@@ -143,21 +178,23 @@ async def invalid_intake_response(request: Request, exc: RequestValidationError)
     ]})
 
 # Request logs contain timings and routes only: never patient data, credentials,
-# cookies, request bodies or query strings. A bounded ring avoids memory growth.
-REQUEST_LOG = deque(maxlen=200)
-REQUEST_LOG_LOCK = Lock()
+# cookies, request bodies or query strings. SQLite retains 200 rows per user.
 
 
 @app.middleware("http")
 async def record_request_telemetry(request: Request, call_next):
-    request_id = uuid4().hex[:12]
+    incoming = request.headers.get('x-request-id', '')
+    request_id = incoming if re.fullmatch(r'[A-Za-z0-9-]{1,64}', incoming) else uuid4().hex[:12]
     request.state.request_id = request_id
+    language_token = LANGUAGE.set(language_from_header(request.headers.get('accept-language','')))
+    principal_token = REQUEST_USER_ID.set(None)
     start = time.perf_counter()
     status = 500
     try:
         response = await call_next(request)
         status = response.status_code
         response.headers["X-Request-ID"] = request_id
+        response.headers['X-Worker-Pid'] = str(os.getpid())
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
     finally:
@@ -170,8 +207,12 @@ async def record_request_telemetry(request: Request, call_next):
                 "status": status,
                 "latency_ms": round((time.perf_counter() - start) * 1000, 2),
             }
-            with REQUEST_LOG_LOCK:
-                REQUEST_LOG.append((owner, record))
+            try:
+                await run_in_threadpool(record_telemetry, owner, record)
+            except Exception as exc:
+                logger.warning('Request telemetry unavailable: %s', type(exc).__name__)
+        LANGUAGE.reset(language_token)
+        REQUEST_USER_ID.reset(principal_token)
 
 # Setup directories and templates
 WEBAPP_DIR = Path(__file__).resolve().parent
@@ -224,6 +265,8 @@ def get_loaded_resources():
             m_path = MODELS_DIR / f"{name}.joblib"
             if m_path.exists():
                 CACHE['models'][name] = joblib.load(m_path)
+                if hasattr(CACHE['models'][name], 'get_params') and 'n_jobs' in CACHE['models'][name].get_params():
+                    CACHE['models'][name].set_params(n_jobs=1)
                 logger.info(f"Preloaded model '{name}' into memory cache")
             else:
                 logger.warning(f"Model checkpoint not found: {m_path}")
@@ -234,21 +277,25 @@ def get_loaded_resources():
     return CACHE
 
 
+from src.india_metadata import IndiaMetadata
+
+
 class ClaimInput(BaseModel):
     """Validate intake before inference; unknown categories must not become all-zero OHE."""
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     user_id: int = Field(default=1, ge=1, description="Demo adjudicator persona ID")
-    PatientAge: int = Field(default=45, ge=0, le=120)
-    PatientGender: Literal["F", "M"] = "F"
-    PatientIncome: float = Field(default=55000.0, ge=0, le=1e9)
-    PatientMaritalStatus: Literal["Divorced", "Married", "Single", "Widowed"] = "Married"
-    PatientEmploymentStatus: Literal["Employed", "Retired", "Student", "Unemployed"] = "Employed"
-    ProviderSpecialty: Literal["Cardiology", "General Practice", "Neurology", "Orthopedics", "Pediatrics"] = "Cardiology"
-    ClaimType: Literal["Emergency", "Inpatient", "Outpatient", "Routine"] = "Inpatient"
-    ClaimSubmissionMethod: Literal["Online", "Paper", "Phone"] = "Online"
-    ClaimAmount: float = Field(default=12500.0, ge=0, le=1e9)
-    ClaimDate: str = Field(default="2024-03-15")
-    Cluster: int = Field(default=1, ge=0, le=3)
+    PatientAge: int = Field(ge=0, le=120)
+    PatientGender: Literal["F", "M"]
+    PatientIncome: float = Field(ge=0, le=1e9)
+    PatientMaritalStatus: Literal["Divorced", "Married", "Single", "Widowed"]
+    PatientEmploymentStatus: Literal["Employed", "Retired", "Student", "Unemployed"]
+    ProviderSpecialty: Literal["Cardiology", "General Practice", "Neurology", "Orthopedics", "Pediatrics"]
+    ClaimType: Literal["Emergency", "Inpatient", "Outpatient", "Routine"]
+    ClaimSubmissionMethod: Literal["Online", "Paper", "Phone"]
+    ClaimAmount: float = Field(ge=0, le=1e9)
+    ClaimDate: str
+    Cluster: int = Field(ge=0, le=3)
+    india_metadata: Optional[IndiaMetadata] = None
     feature_track: Literal["both", "baseline", "intake"] = "both"
     decision_provider: Literal["auto", "openrouter", "heuristic"] = "heuristic"
     decision_model_id: Optional[str] = Field(default=None, min_length=2, max_length=120)
@@ -320,13 +367,7 @@ def score_baseline_models(models: Dict[str, Any], feat_vec: np.ndarray) -> Dict[
     results: Dict[str, Dict[str, Any]] = {}
     for name, model in models.items():
         t0 = time.perf_counter()
-        if hasattr(model, 'predict_proba'):
-            p = float(model.predict_proba(feat_vec)[:, 1][0])
-        elif hasattr(model, 'decision_function'):
-            from scipy.special import expit
-            p = float(expit(model.decision_function(feat_vec))[0])
-        else:
-            raise HTTPException(status_code=503, detail=f"Model {name} has no supported score method")
+        p = float(classifier_scores(model, feat_vec)[0])
         pred = 1 if p >= 0.50 else 0
         results[name] = {
             'probability': round(p, 4), 'prediction': pred,
@@ -343,6 +384,8 @@ def decision_stage_status(decision: Dict[str, Any]) -> str:
     """PASS = a cloud model answered; LOCAL = rules chosen; FALLBACK = cloud failed."""
     if decision.get("decision_source") in {"live_decisions", "live_llm"}:
         return "PASS"
+    if decision.get("decision_source") in {"cached_decisions", "cached_llm"}:
+        return "CACHED"
     return "LOCAL" if decision.get("requested_provider") == "heuristic" else "FALLBACK"
 
 
@@ -463,6 +506,7 @@ def serve_home(request: Request):
         request=request,
         name="index.html",
         context={
+            "privacy_notice_version": PRIVACY_NOTICE_VERSION,
             "openrouter_configured": bool(OPENROUTER_KEY_POOL),
             "decision_models": DECISION_MODELS,
             "gemini_model": GEMINI_MODEL,
@@ -486,6 +530,7 @@ def health_check():
         "preprocessor_ready": resources['preprocessor'] is not None,
         "features_count": len(resources['feature_names']) if resources['feature_names'] else 0,
         "database_connected": True,
+        "worker_pid": os.getpid(),
         "runtime": sys.version.split()[0],
         "application": "student research prototype",
         "expected_models": 6,
@@ -496,22 +541,34 @@ def health_check():
 def get_request_log(request: Request):
     """Return only the signed-in reviewer's server timing metadata."""
     user = require_user(request)
-    with REQUEST_LOG_LOCK:
-        return {"items": [record for owner, record in REQUEST_LOG if owner == user["id"]][-100:]}
+    return {"items": read_telemetry(user['id'])}
 
 
 @app.get("/api/decision/models")
 def list_decision_models():
     """Return the Decision allowlist and the local key availability."""
     engine = get_loaded_resources().get('decision_model') or ClaimDecisionModel()
+    from src.free_decision_catalogue import catalogue
+    observed = catalogue()
     return {
         "providers": engine.configured_providers(),
-        "openrouter_free_models": [{"id": model, "name": label} for model, label in DECISION_MODELS.items()],
+        "openrouter_free_models": observed['models'],
+        'catalogue': observed,
         "openrouter_catalogue_live": False,
         "openrouter_paid_allowed": False,
         "suggested_models": {"openrouter": list(DECISION_MODELS)},
         "note": "OpenRouter returns typed review signals. Local policy determines the recommendation.",
     }
+
+
+@app.post('/api/decision/models/refresh')
+def refresh_decision_models(request: Request):
+    require_user(request)
+    from src.free_decision_catalogue import catalogue
+    result = list_decision_models()
+    result['catalogue'] = catalogue(refresh=True)
+    result['openrouter_free_models'] = result['catalogue']['models']
+    return result
 
 
 @app.get("/api/validation/latest")
@@ -906,8 +963,7 @@ def simulate_claim(claim: ClaimInput, request: Request):
     vector = transform_single_claim(claim_dict, resources["preprocessor"])
     from scipy.special import expit
     scores = {
-        name: float(model.predict_proba(vector)[0, 1]) if hasattr(model, "predict_proba")
-        else float(expit(model.decision_function(vector))[0])
+        name: float(classifier_scores(model, vector)[0])
         for name, model in resources["models"].items()
     }
     risk = float(np.mean(list(scores.values())))
@@ -992,9 +1048,19 @@ def preview_billing_page(claim_id: str, number: int, request: Request):
 
 
 @app.get("/api/benchmark/bills/{claim_id}")
-def download_claim_billing_pdf(claim_id: str, request: Request, format: Optional[str] = None):
+def download_claim_billing_pdf(claim_id: str, request: Request, format: Optional[str] = None, currency: Optional[str] = None):
     """Serve the billing PDF or its parsed JSON."""
     claim, pdf_path = get_billing_statement(claim_id, request)
+
+    if currency is not None:
+        if currency != 'INR':
+            raise HTTPException(status_code=422, detail='Only the INR display-copy currency is supported')
+        from src.india_billing import inr_bill
+        data, variant_path = inr_bill(claim, pdf_path)
+        if format == 'json' or 'application/json' in request.headers.get('accept', ''):
+            return JSONResponse(data, headers={'Cache-Control': 'private, no-store'})
+        return FileResponse(variant_path, filename=variant_path.name, media_type='application/pdf',
+                            headers={'Cache-Control': 'private, no-store', 'X-Amount-Currency': 'INR'})
 
     # If JSON is explicitly requested via query parameter or Accept header
     accept_hdr = request.headers.get("accept", "")
@@ -1048,11 +1114,9 @@ def download_claim_billing_pdf(claim_id: str, request: Request, format: Optional
             "tamper_hash": tamper_hash,
             "is_flagged": is_fraud,
             "anomaly_notes": [
-                f"Disproportionate charges relative to {spec} baseline.",
-                "Unusual billing volume flagged for Special Investigation Unit review."
-            ] if is_fraud else [
-                "Billed itemization matches documented clinical specialty.",
-                "Authentic digital checksum verified against billing registry."
+                "Illustrative allocation of the tabular total, not extracted source line items.",
+                "Benchmark labels are study annotations, not document verification findings.",
+                "The checksum identifies archived bytes; issuer authenticity was not assessed."
             ]
         }
 
@@ -1102,12 +1166,20 @@ def download_claim_dossier_pdf_endpoint(claim_id: int, request: Request):
     from src.dossier_generator import generate_claim_dossier_pdf
 
     claim = get_authorized_dossier_claim(claim_id, request)
-    pdf_path = generate_claim_dossier_pdf(claim)
+    directory = TemporaryDirectory(prefix='hf-review-download-')
+    try:
+        pdf_path = generate_claim_dossier_pdf(claim, Path(directory.name)/'review.pdf')
+    except Exception:
+        directory.cleanup()
+        raise
     ref = claim.get("claim_reference", f"claim_{claim_id}")
+    from src.atomic_output import filename_token
     return FileResponse(
         path=str(pdf_path),
-        filename=f"ADJUDICATION_CERTIFICATE_{ref}.pdf",
-        media_type="application/pdf"
+        filename=f"CLAIM_REVIEW_{filename_token(ref)}.pdf",
+        media_type="application/pdf",
+        headers={'Cache-Control':'private, no-store'},
+        background=BackgroundTask(directory.cleanup),
     )
 
 
@@ -1209,12 +1281,9 @@ def evaluate_batch_endpoint(payload: BatchClaimInput, request: Request):
     from scipy.special import expit
     model_probs = {}
     for name, model in models.items():
-        if hasattr(model, 'predict_proba'):
-            model_probs[name] = model.predict_proba(feat_matrix)[:, 1]
-        elif hasattr(model, 'decision_function'):
-            model_probs[name] = expit(model.decision_function(feat_matrix))
-        else:
-            model_probs[name] = np.full(len(claims), 0.5)
+        model_probs[name] = classifier_scores(model, feat_matrix)
+    if not model_probs:
+        raise InferenceIntegrityError('No batch model evidence available')
 
     # Average consensus across all models
     consensus_matrix = np.column_stack(list(model_probs.values()))
@@ -1371,12 +1440,14 @@ def custom_decision_call(claim: CustomDecisionInput, request: Request):
     scope = options['decision_evidence_scope']
     upstream = None
     investigation = None
+    method_evidence = None
     if scope == 'investigation':
         measured = measure_claim_investigation(claim_dict, options['agent_reasoning'])
         ml_results = measured['ml_evaluations']
         xai_explanation = measured['xai_explanation']
         stages = measured['stages']
         investigation = measured['investigation']
+        method_evidence = {key: measured[key] for key in ('intake_evaluations','dl_evaluations','investigation')}
         upstream = decision_signals(measured['intake_evaluations'], measured['dl_evaluations'], investigation)
     else:
         t0 = time.perf_counter()
@@ -1410,7 +1481,7 @@ def custom_decision_call(claim: CustomDecisionInput, request: Request):
 
     stages += [
         {"stage": f"{a['provider']} attempt {index}",
-         "status": {"valid": "PASS", "skipped": "SKIPPED"}.get(a.get("status"), "FAILED"),
+         "status": {"valid": "PASS", "cached": "CACHED", "skipped": "SKIPPED"}.get(a.get("status"), "FAILED"),
          "latency_ms": a.get("latency_ms", 0.0),
          "detail": f"{a.get('actual_model') or a.get('requested_model')} · HTTP {a.get('http_status', '-')}"
                    + (f" · {a['failure_reason']}" if a.get("failure_reason") else "")
@@ -1435,8 +1506,10 @@ def custom_decision_call(claim: CustomDecisionInput, request: Request):
         "success": True,
         "request_id": getattr(request.state, "request_id", uuid4().hex[:12]),
         "saved_to_claim_id": target_claim["id"] if target_claim else None,
+        "request_binding": decision_request_binding(claim_dict, options),
         "evidence_scope": scope,
         "additional_evidence": upstream,
+        "method_evidence": method_evidence,
         "ml_evaluations": ml_results,
         "xai_explanation": xai_explanation,
         "decision_audit": decision,
@@ -1484,11 +1557,7 @@ def evaluate_claim_endpoint(claim: ClaimInput, request: Request):
         if problem:
             raise HTTPException(status_code=422, detail=problem)
 
-    logger.info(
-        f"[POST /api/evaluate] Incoming Claim: Billed=${claim_dict.get('ClaimAmount', 0):,.2f} | "
-        f"Specialty={claim_dict.get('ProviderSpecialty')} | Type={claim_dict.get('ClaimType')} | "
-        f"Cluster={claim_dict.get('Cluster')}"
-    )
+    logger.info('Evaluation request accepted; request_id=%s', getattr(request.state, 'request_id', None))
 
     # 1. Transform claim to 29-feature vector
     t_prep_start = time.perf_counter()
@@ -1512,13 +1581,7 @@ def evaluate_claim_endpoint(claim: ClaimInput, request: Request):
 
     for name, model in models.items():
         t0 = time.perf_counter()
-        if hasattr(model, 'predict_proba'):
-            p = float(model.predict_proba(feat_vec)[:, 1][0])
-        elif hasattr(model, 'decision_function'):
-            from scipy.special import expit
-            p = float(expit(model.decision_function(feat_vec))[0])
-        else:
-            raise HTTPException(status_code=503, detail=f"Model {name} has no supported score method")
+        p = float(classifier_scores(model, feat_vec)[0])
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
         th = thresholds.get(name, 0.50)
@@ -1585,7 +1648,7 @@ def evaluate_claim_endpoint(claim: ClaimInput, request: Request):
     if overlapping:
         cloud_start = time.perf_counter()
         summary = request.app.state.agent_summaries.submit(
-            agent_synthesis_stages, agentic_pipeline, resources['decision_model'])
+            copy_context().run, agent_synthesis_stages, agentic_pipeline, resources['decision_model'])
     elif wants_summary:
         synthesis_stages = agent_synthesis_stages(agentic_pipeline, resources['decision_model'])
 

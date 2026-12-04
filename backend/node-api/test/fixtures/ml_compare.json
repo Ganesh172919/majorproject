@@ -1,0 +1,51 @@
+{
+  "fixture_scope": "Shape observed from a local fabricated request; all primitive values replaced; not benchmark evidence.",
+  "route": "/api/ml/compare",
+  "response": {
+    "results": [
+      {
+        "model_name": "FIXTURE",
+        "model_version": "FIXTURE",
+        "prediction": "FIXTURE",
+        "fraud_score": 0.25,
+        "score_is_calibrated": false,
+        "feature_count": 0.25,
+        "feature_contract": "FIXTURE",
+        "consumed_input_fields": [
+          "FIXTURE",
+          "FIXTURE"
+        ],
+        "excluded_input_fields": [
+          "FIXTURE",
+          "FIXTURE"
+        ],
+        "score_kind": "FIXTURE",
+        "reconstruction_error": null,
+        "anomaly_threshold": null,
+        "latency_ms": 0.25
+      },
+      {
+        "model_name": "FIXTURE",
+        "model_version": "FIXTURE",
+        "prediction": "FIXTURE",
+        "fraud_score": 0.25,
+        "score_is_calibrated": false,
+        "feature_count": 0.25,
+        "feature_contract": "FIXTURE",
+        "consumed_input_fields": [
+          "FIXTURE",
+          "FIXTURE"
+        ],
+        "excluded_input_fields": [
+          "FIXTURE",
+          "FIXTURE"
+        ],
+        "score_kind": "FIXTURE",
+        "reconstruction_error": null,
+        "anomaly_threshold": null,
+        "latency_ms": 0.25
+      }
+    ],
+    "total_latency_ms": 0.25
+  }
+}

@@ -24,6 +24,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 import datetime
+import hashlib
 import json
 import logging
 import sys
@@ -35,7 +36,9 @@ import pandas as pd
 import torch
 from scipy.special import expit
 
+from .money import format_model_money
 from .config import RAW_DATA_PATH
+from .inference_integrity import InferenceIntegrityError, classifier_scores, require_finite_logit
 
 logger = logging.getLogger(__name__)
 
@@ -117,18 +120,26 @@ def get_intake_resources() -> Dict[str, Any]:
     if not prep_path.exists():
         return {"ready": False, "error": f"Intake preprocessor missing at {prep_path}"}
 
-    prep = joblib.load(prep_path)
+    artifact_sha256 = {}
+    def load_intake(path):
+        before = hashlib.sha256(path.read_bytes()).hexdigest()
+        loaded = joblib.load(path)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != before:
+            raise InferenceIntegrityError('Intake artifact changed while loading')
+        artifact_sha256[path.name] = before
+        return loaded
+    prep = load_intake(prep_path)
     contract = json.loads(contract_path.read_text(encoding="utf-8")) if contract_path.exists() else {}
 
     ml_models: Dict[str, Any] = {}
     for name in ["XGBoost", "RandomForest", "GradientBoosting", "SVM", "LogisticRegression"]:
         p = INTAKE_MODELS_DIR / f"{name}.joblib"
         if p.exists():
-            loaded = joblib.load(p)
+            loaded = load_intake(p)
             # Old checkpoints can request every CPU core. Bound parallelism in
             # serving so a single browser evaluation leaves other routes usable.
             if hasattr(loaded, "get_params") and "n_jobs" in loaded.get_params():
-                loaded.set_params(n_jobs=2)
+                loaded.set_params(n_jobs=1)
             ml_models[name] = loaded
 
     dl_models: Dict[str, torch.nn.Module] = {}
@@ -155,6 +166,7 @@ def get_intake_resources() -> Dict[str, Any]:
         "ml_models": ml_models,
         "dl_models": dl_models,
         "thresholds": get_intake_thresholds(),
+        "artifact_sha256": artifact_sha256,
     }
 
 
@@ -194,6 +206,8 @@ def build_intake_frame(claim_dict: Dict[str, Any]) -> pd.DataFrame:
 
 
 def _score_intake_features(res: Dict[str, Any], feat: np.ndarray, tree_only: bool) -> Dict[str, Any]:
+    if feat.ndim != 2 or feat.shape[0] != 1 or not np.isfinite(feat).all():
+        raise InferenceIntegrityError('Invalid intake feature matrix')
     thresholds = res["thresholds"]
 
     ml_out: Dict[str, Any] = {}
@@ -203,14 +217,7 @@ def _score_intake_features(res: Dict[str, Any], feat: np.ndarray, tree_only: boo
         if tree_only and name not in tree_names:
             continue
         t0 = time.perf_counter()
-        if hasattr(mdl, "predict_proba"):
-            prob = float(mdl.predict_proba(feat)[0, 1])
-        elif hasattr(mdl, "decision_function"):
-            prob = float(expit(mdl.decision_function(feat)[0]))
-        else:
-            continue
-        if not np.isfinite(prob) or not 0 <= prob <= 1:
-            continue
+        prob = float(classifier_scores(mdl, feat)[0])
         lat = (time.perf_counter() - t0) * 1000.0
         thr = thresholds.get(name, 0.5)
         pred = 1 if prob >= thr else 0
@@ -230,6 +237,7 @@ def _score_intake_features(res: Dict[str, Any], feat: np.ndarray, tree_only: boo
         for name, net in ({} if tree_only else res["dl_models"]).items():
             t0 = time.perf_counter()
             logit = net(tensor_x)
+            require_finite_logit(logit)
             prob = float(torch.sigmoid(logit).item())
             if not np.isfinite(prob):
                 continue
@@ -457,42 +465,47 @@ def run_deterministic_fraud_rules(claim_dict: Dict[str, Any]) -> Dict[str, Any]:
     if claim_type == "Routine" and amount >= 6500.0:
         triggered.append({
             "rule_id": "RULE_ROUTINE_UPCODING",
+            "params": {"amount_units": amount, "threshold_units": 6500},
             "severity": "HIGH",
-            "metric": f"${amount:,.2f}",
-            "detail": f"Routine encounter billed at ${amount:,.2f}, indicating potential DRG/CPT code upcoding.",
+            "metric": format_model_money(amount),
+            "detail": f"Routine encounter billed at {format_model_money(amount)} meets the study billing threshold; verify the procedure/package code.",
         })
     elif amount >= 15000.0:
         triggered.append({
             "rule_id": "RULE_HIGH_COST_INPATIENT",
+            "params": {"amount_units": amount, "threshold_units": 15000},
             "severity": "MEDIUM",
-            "metric": f"${amount:,.2f}",
-            "detail": f"High-cost procedure charge (${amount:,.2f}) exceeds secondary medical-necessity audit threshold ($15,000).",
+            "metric": format_model_money(amount),
+            "detail": f"Procedure charge {format_model_money(amount)} exceeds the {format_model_money(15000)} study review threshold.",
         })
     else:
-        passed.append(f"RULE_TARIFF_CEILING_OK (${amount:,.2f} within {claim_type} tariff)")
+        passed.append(f"RULE_TARIFF_CEILING_OK ({format_model_money(amount)} within the study {claim_type} band)")
 
     if claim_type == "Emergency" and 0 < amount < 200.0:
         triggered.append({
             "rule_id": "RULE_EMERGENCY_SPLIT_BILLING",
+            "params": {"amount_units": amount, "threshold_units": 200},
             "severity": "MEDIUM",
-            "metric": f"${amount:,.2f}",
-            "detail": f"Unusually low Emergency charge (${amount:,.2f} < $200), warranting split-claim verification.",
+            "metric": format_model_money(amount),
+            "detail": f"Emergency charge {format_model_money(amount)} is below the {format_model_money(200)} study threshold; verify source records.",
         })
 
     if income <= 53000.0 and amount >= 6000.0:
         triggered.append({
             "rule_id": "RULE_INCOME_BAND_BILLING_SKEW",
+            "params": {"amount_units": amount, "income_units": income, "threshold_units": 6000, "income_threshold_units": 53000},
             "severity": "HIGH",
-            "metric": f"Inc ${income:,.0f} / Amt ${amount:,.0f}",
-            "detail": "Subscriber income falls inside empirical high-risk economic band (<= $53,000) alongside elevated claim cost.",
+            "metric": f"Income {format_model_money(income)} / Amount {format_model_money(amount)}",
+            "detail": f"Annual income is at most {format_model_money(53000)} alongside elevated claim cost, triggering a study screening rule.",
         })
 
     if method == "Paper" and amount >= 8000.0:
         triggered.append({
             "rule_id": "RULE_PAPER_CHANNEL_HIGH_VALUE",
+            "params": {"amount_units": amount, "threshold_units": 8000},
             "severity": "MEDIUM",
-            "metric": f"Paper / ${amount:,.2f}",
-            "detail": "High-value manual Paper claim submission lacks EDI clearinghouse provenance.",
+            "metric": f"Paper / {format_model_money(amount)}",
+            "detail": "The study rule requests review of the hospital bill and claim form for a high-value paper submission.",
         })
 
     if dparts["is_weekend"] and claim_type == "Routine":
@@ -643,7 +656,7 @@ def run_agentic_investigation(
     ratio_pct = round((amt / inc) * 100.0, 1)
     dparts = _extract_date_parts(claim_dict.get("ClaimDate"))
     details_summary = (
-        f"Normalized ${amt:,.2f} {claim_dict.get('ClaimType', 'Outpatient')} claim "
+        f"Normalized {format_model_money(amt)} {claim_dict.get('ClaimType', 'Outpatient')} claim "
         f"({claim_dict.get('ProviderSpecialty', 'General Practice')}), {age}y/{claim_dict.get('PatientGender', 'F')}, "
         f"claim/income={ratio_pct:.1f}%, {dparts['date_str']} (weekend={dparts['is_weekend']})."
     )
@@ -792,8 +805,8 @@ def run_agentic_investigation(
             logger.exception("Agent K peer-amount rescore failed")
             deep_dive = {"ready": False, "reason": "Peer-amount rescore could not complete"}
         cf_summary = (
-            f"At the {deep_dive['peer_group']} training median ${deep_dive['peer_median_amount']:,.2f} "
-            f"(submitted ${deep_dive['submitted_amount']:,.2f}) intake-28 tree risk moves "
+            f"At the {deep_dive['peer_group']} training median {format_model_money(deep_dive['peer_median_amount'])} "
+            f"(submitted {format_model_money(deep_dive['submitted_amount'])}) intake-28 tree risk moves "
             f"{deep_dive['original_intake_tree_pct']:.1f}% -> {deep_dive['counterfactual_intake_tree_pct']:.1f}% "
             f"({deep_dive['delta_pct_points']:+.1f} pts). {deep_dive['interpretation']}"
             if deep_dive.get("ready") else f"Counterfactual skipped: {deep_dive.get('reason')}"
@@ -1052,9 +1065,8 @@ def read_documentation_item(doc_key: str, max_chars: int = 18000) -> Dict[str, A
     ext = p.suffix.lower()
     content = ""
     if ext == ".pdf":
-        import pymupdf
-        doc = pymupdf.open(p)
-        content = "\n\n".join(f"--- Page {i+1} ---\n{pg.get_text()}" for i, pg in enumerate(doc))
+        from .pdf_runtime import execute
+        content = execute('text',str(p),max_chars+1)
     elif ext == ".docx":
         import docx
         dx = docx.Document(p)

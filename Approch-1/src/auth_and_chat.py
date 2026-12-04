@@ -12,13 +12,15 @@ from __future__ import annotations
 
 import json
 import re
-import threading
 import time
-from collections import defaultdict, deque
+import ipaddress
+import hashlib
 from typing import Any, Dict, List, Optional, Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, StrictBool
+from .privacy import PRIVACY_NOTICE_VERSION, consent_status, security_event
+from .provider_runtime import REQUEST_USER_ID
 
 from .config import EVALUATION_DIR, SESSION_TTL_HOURS, ENABLE_DEMO_LOGIN, DEMO_LOGIN_USERNAME
 from .database import (
@@ -33,7 +35,9 @@ from .database import (
     get_user_id_by_username,
     invalidate_session,
     start_user_session,
+    hash_session_token,
 )
+from .runtime_state import reserve_login, finish_login, sign_out_other_sessions
 from .logger import get_logger
 
 logger = get_logger("approach1.auth_and_chat")
@@ -44,42 +48,42 @@ SESSION_COOKIE_NAME = "hf_session"
 SESSION_MAX_AGE_SECONDS = int(SESSION_TTL_HOURS * 3600)
 LOOPBACK_HOSTS = {"127.0.0.1", "::1", "localhost", "testclient", "::ffff:127.0.0.1"}
 
-# Simple in-memory brute-force guard: 5 failed sign-ins for the same
+# Shared brute-force guard: 5 failed sign-ins for the same
 # (client address, identifier) within 10 minutes returns HTTP 429.
 LOGIN_FAILURE_LIMIT = 5
 LOGIN_FAILURE_WINDOW_SECONDS = 600
-_login_failures: Dict[str, deque] = defaultdict(deque)
-_login_lock = threading.Lock()
+
+def client_address(request: Request) -> str:
+    peer = request.client.host if request.client else 'unknown'
+    if peer in {'127.0.0.1', '::ffff:127.0.0.1'}:
+        forwarded = request.headers.get('x-forwarded-for', '').split(',')[0].strip()
+        if forwarded:
+            try:
+                return str(ipaddress.ip_address(forwarded))
+            except ValueError:
+                pass
+    return peer
 
 
 def _login_key(request: Request, identifier: str) -> str:
-    host = request.client.host if request.client else "unknown"
+    host = client_address(request)
     return f"{host}|{identifier.strip().lower()}"
 
 
-def _login_blocked(key: str) -> int:
-    """Return seconds until retry is allowed (0 when not blocked)."""
-    now = time.monotonic()
-    with _login_lock:
-        window = _login_failures[key]
-        while window and now - window[0] > LOGIN_FAILURE_WINDOW_SECONDS:
-            window.popleft()
-        if len(window) >= LOGIN_FAILURE_LIMIT:
-            return int(LOGIN_FAILURE_WINDOW_SECONDS - (now - window[0])) + 1
-    return 0
-
-
-def _record_login_failure(key: str) -> None:
-    with _login_lock:
-        _login_failures[key].append(time.monotonic())
-
-
 def _set_session_cookie(response: Response, request: Request, token: str) -> None:
+    agent_hash = hashlib.sha256(request.headers.get('user-agent', '').encode()).hexdigest()
+    conn = get_connection()
+    try:
+        with conn:
+            conn.execute('UPDATE user_sessions SET user_agent_hash=? WHERE token_hash=?', (agent_hash,hash_session_token(token)))
+    finally:
+        conn.close()
     response.set_cookie(
         key=SESSION_COOKIE_NAME,
         value=token,
         httponly=True,
-        secure=request.url.scheme == "https",
+        secure=request.url.scheme == "https" or (request.client is not None and request.client.host in LOOPBACK_HOSTS
+                                                   and request.headers.get('x-forwarded-proto') == 'https'),
         samesite="lax",
         max_age=SESSION_MAX_AGE_SECONDS,
     )
@@ -110,6 +114,8 @@ def _ensure_chat_table() -> None:
         """
     )
     conn.commit()
+    conn.execute('CREATE INDEX IF NOT EXISTS idx_chat_user_page ON user_chat_logs(user_id,id DESC)')
+    conn.commit()
     conn.close()
 
 
@@ -133,6 +139,7 @@ def resolve_current_user(request: Request) -> Optional[Dict[str, Any]]:
         return None
     if user:
         request.state.auth_user_id = user["id"]
+        REQUEST_USER_ID.set(user['id'])
     return user
 
 
@@ -143,14 +150,14 @@ def require_user(request: Optional[Request]) -> Dict[str, Any]:
     """
     user = resolve_current_user(request) if request is not None else None
     if not user:
-        raise HTTPException(status_code=401, detail="Sign in to run the models. Every evaluation is saved to your account.")
+        raise HTTPException(status_code=401, detail="Sign in to run the models. Saved portal evaluations belong to your account.")
     return user
 
 
 def demo_login_available(request: Request) -> bool:
     if not ENABLE_DEMO_LOGIN:
         return False
-    host = request.client.host if request.client else ""
+    host = client_address(request)
     return (
         host in LOOPBACK_HOSTS
         or host.startswith("127.")
@@ -166,11 +173,23 @@ class RegisterRequest(BaseModel):
     password: str = Field(..., min_length=8, max_length=128)
     role: str = Field("Healthcare Fraud Analyst", max_length=80)
     sign_in: bool = True
+    consent_account: StrictBool
+    consent_cloud: StrictBool = False
+    adult_confirmed: StrictBool
+    notice_version: str = Field(min_length=1, max_length=100)
 
 
 class LoginRequest(BaseModel):
     identifier: str = Field(..., min_length=2, max_length=160)
     password: str = Field(..., min_length=1, max_length=128)
+
+
+class ChatDecisionOptions(BaseModel):
+    model_config = ConfigDict(extra='forbid', strict=True)
+    provider: Literal['heuristic', 'openrouter'] = 'heuristic'
+    model: Optional[Literal['respan/span-01-lite:free', 'parallel/decisions-fast:free']] = None
+    focus: Literal['screening', 'disagreement', 'missing_evidence'] = 'screening'
+    allow_backup: bool = False
 
 
 class ModelChatRequest(BaseModel):
@@ -179,11 +198,16 @@ class ModelChatRequest(BaseModel):
     target: Literal["all", "everything", "approach1", "approach2", "approach3", "approach4"] = "all"
     claim_id: Optional[int] = Field(default=None, ge=1)
     claim_data: Optional[Dict[str, Any]] = None
+    decision_options: Optional[ChatDecisionOptions] = None
 
 
 @router.post("/api/auth/register")
 def api_register(payload: RegisterRequest, response: Response, request: Request):
     """Register a new account, optionally starting a session for older clients."""
+    if not payload.consent_account or not payload.adult_confirmed:
+        raise HTTPException(status_code=422, detail='Account/history consent and adult confirmation are required')
+    if payload.notice_version != PRIVACY_NOTICE_VERSION:
+        raise HTTPException(status_code=409, detail='The privacy notice changed. Reload it before registering.')
     try:
         user = create_user_account(
             username=payload.username,
@@ -192,13 +216,16 @@ def api_register(payload: RegisterRequest, response: Response, request: Request)
             password=payload.password,
             role=payload.role,
             sign_in=payload.sign_in,
+            consent_choices={'account_history': True, 'cloud_summary': payload.consent_cloud,
+                             'adult_declaration': True, 'notice_version': payload.notice_version},
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
     if payload.sign_in:
         _set_session_cookie(response, request, user["session_token"])
-    logger.info("Account registered: user_id=%s", user.get("id"))
+    logger.info("Account registered")
+    security_event('registration', user['id'])
     return {"success": True, "user": _public_user(user)}
 
 
@@ -206,13 +233,18 @@ def api_register(payload: RegisterRequest, response: Response, request: Request)
 def api_login(payload: LoginRequest, response: Response, request: Request):
     """Sign in with username/email and password."""
     key = _login_key(request, payload.identifier)
-    retry_after = _login_blocked(key)
+    attempt, retry_after = reserve_login(key, LOGIN_FAILURE_LIMIT, LOGIN_FAILURE_WINDOW_SECONDS)
     if retry_after:
         raise HTTPException(status_code=429, detail=f"Too many failed sign-in attempts. Retry in {retry_after} s.",
                             headers={"Retry-After": str(retry_after)})
-    user = authenticate_user(payload.identifier, payload.password, allow_demo=demo_login_available(request))
+    try:
+        user = authenticate_user(payload.identifier, payload.password, allow_demo=demo_login_available(request))
+    except Exception:
+        finish_login(attempt, True)
+        raise
+    finish_login(attempt, bool(user))
+    security_event('login_success' if user else 'login_failed', user['id'] if user else None)
     if not user:
-        _record_login_failure(key)
         raise HTTPException(status_code=401, detail="Invalid username/email or password.")
     _set_session_cookie(response, request, user["session_token"])
     return {"success": True, "user": _public_user(user)}
@@ -251,24 +283,34 @@ def api_me(request: Request, response: Response):
     user = resolve_current_user(request)
     response.headers["Cache-Control"] = "no-store"
     return {"authenticated": user is not None, "user": _public_user(user),
+            "consents": consent_status(user['id']) if user else None,
             "demo_login_available": demo_login_available(request),
             "session_ttl_hours": SESSION_TTL_HOURS}
 
 
+@router.post('/api/auth/logout-others')
+def api_logout_other_sessions(request: Request):
+    user = require_user(request)
+    sign_out_other_sessions(user['id'], hash_session_token(resolve_session_token(request)))
+    return {'success': True}
+
+
 @router.get("/api/claims/my-history")
-def api_my_history(request: Request, limit: int = Query(default=50, ge=1, le=200)):
+def api_my_history(request: Request, limit: int = Query(default=50, ge=1, le=200),
+                   before_id: Optional[int] = Query(default=None, ge=1),
+                   before_chat_id: Optional[int] = Query(default=None, ge=1)):
     """Retrieve all claim evaluations and saved chat answers for the signed-in user."""
     user = resolve_current_user(request)
     if not user:
         raise HTTPException(status_code=401, detail="Sign in required to retrieve saved user evaluations.")
-    claims = get_claims_by_user(user["id"], limit=limit)
+    claims = get_claims_by_user(user["id"], limit=limit, before_id=before_id)
 
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute(
         "SELECT id, target_scope, user_message, claim_id, responses_json, created_at "
-        "FROM user_chat_logs WHERE user_id = ? ORDER BY id DESC LIMIT 30",
-        (user["id"],),
+        "FROM user_chat_logs WHERE user_id = ? AND id < ? ORDER BY id DESC LIMIT ?",
+        (user["id"], before_chat_id or 9223372036854775807, limit),
     )
     chats = []
     for r in cursor.fetchall():
@@ -280,7 +322,9 @@ def api_my_history(request: Request, limit: int = Query(default=50, ge=1, le=200
         chats.append(entry)
     conn.close()
 
-    return {"user": _public_user(user), "claims_count": len(claims), "claims": claims, "chat_answers": chats}
+    return {"user": _public_user(user), "claims_count": len(claims), "claims": claims, "chat_answers": chats,
+            'next_before_id': claims[-1]['id'] if len(claims) == limit else None,
+            'next_before_chat_id': chats[-1]['id'] if len(chats) == limit else None}
 
 
 @router.get("/api/benchmark/indian")
@@ -383,6 +427,9 @@ def api_talk_with_all_models(payload: ModelChatRequest, request: Request):
             raise HTTPException(status_code=401, detail="Sign in to analyse a claim with the models.")
     else:
         decision_model_id = None
+    if payload.decision_options and claim_ctx:
+        decision_provider = payload.decision_options.provider
+        decision_model_id = payload.decision_options.model
 
     ml_live: Dict[str, Any] = {}
     dl_live: Dict[str, Any] = {}
@@ -405,7 +452,8 @@ def api_talk_with_all_models(payload: ModelChatRequest, request: Request):
             if not hasattr(clf, "predict_proba"):
                 raise HTTPException(status_code=503, detail=f"Model {m_name} has no probability interface; no score invented.")
             model_started = time.perf_counter()
-            p = float(clf.predict_proba(X_proc)[0, 1])
+            from .inference_integrity import classifier_scores
+            p = float(classifier_scores(clf, X_proc)[0])
             ml_live[m_name] = {"probability": round(p, 4), "prediction": int(p >= 0.50),
                                "latency_ms": round((time.perf_counter() - model_started) * 1000, 3)}
         if want_all or target in {"approach2", "approach3"}:
@@ -444,11 +492,7 @@ def api_talk_with_all_models(payload: ModelChatRequest, request: Request):
                 "Compare the cluster-free intake results because Cluster is a synthetic artifact."
             )
         else:
-            answer = (
-                "Approach 1 compares Logistic Regression, Random Forest, XGBoost, SVM, "
-                "HistGradientBoosting, and DenseMLP. Include claim data to run the trained models. "
-                "Use the benchmark page for the latest measured results and experimental split details."
-            )
+            answer = _query_cloud_advisor(None, payload.message, ind_summary, {}, {})
         responses["approach1"] = {
             "title": "Approach 1: Classical ML and DenseMLP",
             "answer": answer, "scores": ml_live,
@@ -472,6 +516,8 @@ def api_talk_with_all_models(payload: ModelChatRequest, request: Request):
         )
         if dl_live.get("error"):
             answer += " Deep-learning inference is currently unavailable; no substitute prediction was generated."
+        if not claim_ctx:
+            answer = _query_cloud_advisor(None, payload.message, ind_summary, {}, {})
         responses["approach2"] = {
             "title": "Approach 2: Deep Learning", "answer": answer,
             "scores": dl_models, "evidence_source": "live_local_inference" if lines else "project_description",
@@ -489,11 +535,7 @@ def api_talk_with_all_models(payload: ModelChatRequest, request: Request):
                 "This is a deterministic research orchestrator, not an independently validated autonomous investigator."
             )
         else:
-            answer = (
-                "Approach 3 coordinates intake checks, ML/DL outputs, study rules, similar-claim retrieval, "
-                "disagreement checks and explanations. Include a valid claim to inspect its actual tool trace. "
-                "Synthetic cohort agreement is a software stress test, not clinical deployment evidence."
-            )
+            answer = _query_cloud_advisor(None, payload.message, ind_summary, {}, {})
         responses["approach3"] = {
             "title": "Approach 3: Agentic Investigation", "answer": answer, "audit": agentic_live,
             "evidence_source": "live_local_orchestration" if agentic_live else "project_description",
@@ -506,8 +548,8 @@ def api_talk_with_all_models(payload: ModelChatRequest, request: Request):
                 claim_ctx, ml_live, preferred_provider=decision_provider,
                 force_heuristic=decision_provider == "heuristic",
                 model_override=decision_model_id,
-                decision_focus=validated_claim.decision_focus,
-                allow_backup=validated_claim.decision_allow_backup,
+                decision_focus=payload.decision_options.focus if payload.decision_options else validated_claim.decision_focus,
+                allow_backup=payload.decision_options.allow_backup if payload.decision_options else validated_claim.decision_allow_backup,
             )
             kind = decision.get("confidence_kind", "not_calibrated")
             label = "rule support (not calibrated)" if kind == "policy_support_not_calibrated" else "typed answer probability (not calibrated on claims)"
@@ -528,22 +570,27 @@ def api_talk_with_all_models(payload: ModelChatRequest, request: Request):
             "evidence_source": decision.get("decision_source") if decision else "local_project_guide",
         }
 
-    # Save chat exchange to SQLite so logged-in user can retrieve all answers later
-    conn = get_connection()
-    cursor = conn.cursor()
-    cursor.execute(
-        "INSERT INTO user_chat_logs (user_id, target_scope, user_message, claim_id, responses_json) VALUES (?, ?, ?, ?, ?)",
-        (user["id"] if user else None, target, payload.message, payload.claim_id, json.dumps(responses)),
-    )
-    chat_id = cursor.lastrowid
-    conn.commit()
-    conn.close()
+    # Guest guide requests are ephemeral; save only signed-in history.
+    chat_id = None
+    if user:
+        conn = get_connection()
+        try:
+            with conn:
+                cursor = conn.execute('INSERT INTO user_chat_logs (user_id,target_scope,user_message,claim_id,responses_json) VALUES (?,?,?,?,?)',
+                    (user['id'], target, payload.message, payload.claim_id, json.dumps(responses)))
+                chat_id = cursor.lastrowid
+        finally:
+            conn.close()
 
     return {
         "success": True,
         "chat_id": chat_id,
         "saved_for_user": user["username"] if user else None,
         "claim_analyzed": claim_ctx is not None,
+        'explanation_claim': {field: claim_ctx[field] for field in (
+            'ClaimAmount', 'PatientIncome', 'PatientAge', 'PatientGender', 'PatientMaritalStatus',
+            'PatientEmploymentStatus', 'ProviderSpecialty', 'ClaimType', 'ClaimSubmissionMethod', 'ClaimDate')
+            if field in claim_ctx} if claim_ctx else None,
         "claim_context_source": "submitted_form" if payload.claim_data is not None else (
             "saved_claim" if payload.claim_id else ("inline_text_with_study_defaults" if claim_ctx else "none")),
         "latency_ms": round((time.perf_counter() - started) * 1000, 3),
@@ -563,6 +610,28 @@ def _query_cloud_advisor(
     remains for compatibility with callers.
     """
     lower = question.lower()
+    if any(term in lower for term in ("claimstatus", "leakage", "target leak")):
+        return (
+            "[Local project guide] ClaimStatus is recorded after adjudication. It is excluded before fitting "
+            "and transforming features because Approved, Denied and Pending can reveal downstream decisions "
+            "that are unavailable at intake. ClaimID, PatientID and ProviderID are also removed to prevent "
+            "identifier memorization. This control does not remove every dataset shortcut: Cluster is synthetic, "
+            "so the separate cluster-free intake results and untouched external labels remain necessary."
+        )
+    if "scale_pos_weight" in lower:
+        return (
+            "[Local project guide] At 6% positive prevalence, the negative-to-positive ratio is 94/6 = 15.6667. "
+            "XGBoost scale_pos_weight applies this factor to positive-class training gradients and Hessians. "
+            "It changes the optimization objective; it does not create more fraud cases, calibrate probabilities "
+            "or guarantee generalization. Thresholds and precision/recall require held-out evaluation."
+        )
+    if "7" in lower and any(term in lower for term in ("tool", "agent k")):
+        return (
+            "[Local project guide] Agent K combines seven local tools: intake checks, trained ML, deep learning, "
+            "study policy rules, similar-claim retrieval, cross-model disagreement and explanation/counterfactual "
+            "sensitivity. Attach a synthetic benchmark claim to inspect the measured trace. Tool completion and "
+            "agreement do not establish clinical validity or independently verified fraud."
+        )
     if any(term in lower for term in ("accuracy", "pr-auc", "imbalance", "precision", "recall")):
         return (
             "[Local project guide] With 6% fraud prevalence, predicting every claim legitimate already yields 94% accuracy. "

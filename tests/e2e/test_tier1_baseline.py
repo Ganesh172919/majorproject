@@ -66,7 +66,7 @@ class TestTier1Baseline(unittest.TestCase):
             self.assertIn(cat, content, f"Category '{cat}' missing from inventory summary")
 
     def test_t1_f01_04_inventory_sha256_verification_sample(self):
-        """TC-T1-F01-04: Cryptographic SHA-256 verification of 10 sampled files against FILE_INVENTORY.md."""
+        """TC-T1-F01-04: Verify frozen inventory and explicit current-source addendum."""
         inv_path = PROJECT_ROOT / "documentation" / "agent" / "FILE_INVENTORY.md"
         inv_content = inv_path.read_text(encoding="utf-8")
         sample_files = [
@@ -82,12 +82,25 @@ class TestTier1Baseline(unittest.TestCase):
             "ml-service/app/main.py",
         ]
         self.assertEqual(len(sample_files), 10)
+        # The November inventory is immutable. Approved December edits have an
+        # additive manifest; protected baseline files can never use this escape.
+        allowed_updates = {'AGENTS.md', 'Approch-1/src/config.py',
+                           'Approach-3-Agentic-AI/app/main.py', 'ml-service/app/main.py'}
+        current = json.loads((PROJECT_ROOT/'docs/_meta/2026-12-source-hashes.json').read_text())
+        self.assertEqual(set(current['files']), allowed_updates)
+        self.assertEqual(hashlib.sha256(inv_path.read_bytes()).hexdigest(), current['historical_inventory_sha256'])
         for rel_path in sample_files:
             file_path = PROJECT_ROOT / rel_path
             self.assertTrue(file_path.is_file(), f"Sample file {rel_path} does not exist")
             computed_sha = hashlib.sha256(file_path.read_bytes()).hexdigest()
             self.assertEqual(len(computed_sha), 64, f"Invalid SHA-256 hash length for {rel_path}")
-            self.assertIn(computed_sha, inv_content, f"SHA-256 hash {computed_sha} for {rel_path} missing from FILE_INVENTORY.md")
+            if rel_path in allowed_updates:
+                record = current['files'][rel_path]
+                self.assertIn(record['historical_sha256'], inv_content)
+                self.assertEqual(computed_sha, record['current_sha256'], f'Current-source manifest is stale for {rel_path}')
+                self.assertTrue(record['reason'])
+            else:
+                self.assertIn(computed_sha, inv_content, f"SHA-256 hash {computed_sha} for {rel_path} missing from FILE_INVENTORY.md")
 
     def test_t1_f01_05_inventory_owner_attribution(self):
         """TC-T1-F01-05: Verify student and infrastructure owner attributions."""

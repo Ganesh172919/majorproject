@@ -1,0 +1,476 @@
+{
+  "recorded_utc": "2026-12-03T14:01:33.750903+00:00",
+  "status": "verified_with_limitations",
+  "scope": "Academic synthetic-data demonstration; English only; localhost; no production or external-accuracy certification",
+  "load": {
+    "vus": 100,
+    "registered_fixture_accounts": 1000,
+    "ramp_seconds": 120.0,
+    "hold_seconds": 600.0,
+    "actual_hold_start_seconds": 120.519,
+    "harness_version": 3,
+    "workload": "Per-user 60 s cycles: 2 predictions, 2 SPA GETs, 1 auth/me and Bernoulli .3 compare/.5 agentic/.2 investigation/.1 decision/.3 chat; deterministic varied in-range synthetic INR packets and configured think time. Not directly comparable to fixed-packet v2 runs. Static requests fetch the SPA shell, not its complete asset graph.",
+    "inr_per_model_unit": 83.0,
+    "distinct_synthetic_packets": 1150,
+    "routes": {
+      "login": {
+        "requests": 100,
+        "p50_ms": 365.03,
+        "p95_ms": 705.05,
+        "p99_ms": 833.17,
+        "statuses": {
+          "200": 100
+        }
+      },
+      "auth_me": {
+        "requests": 1119,
+        "p50_ms": 9.85,
+        "p95_ms": 56.62,
+        "p99_ms": 113.71,
+        "statuses": {
+          "200": 1119
+        }
+      },
+      "static": {
+        "requests": 2247,
+        "p50_ms": 10.41,
+        "p95_ms": 22.1,
+        "p99_ms": 40.57,
+        "statuses": {
+          "200": 2247
+        }
+      },
+      "agentic": {
+        "requests": 573,
+        "p50_ms": 17.76,
+        "p95_ms": 70.33,
+        "p99_ms": 140.99,
+        "statuses": {
+          "200": 573
+        }
+      },
+      "prediction_ml": {
+        "requests": 1128,
+        "p50_ms": 65.53,
+        "p95_ms": 149.06,
+        "p99_ms": 234.36,
+        "statuses": {
+          "200": 1128
+        }
+      },
+      "compare": {
+        "requests": 351,
+        "p50_ms": 77.22,
+        "p95_ms": 162.02,
+        "p99_ms": 220.84,
+        "statuses": {
+          "200": 351
+        }
+      },
+      "prediction_dl": {
+        "requests": 1111,
+        "p50_ms": 28.0,
+        "p95_ms": 86.45,
+        "p99_ms": 188.23,
+        "statuses": {
+          "200": 1111
+        }
+      },
+      "chat": {
+        "requests": 311,
+        "p50_ms": 54.7,
+        "p95_ms": 151.18,
+        "p99_ms": 940.07,
+        "statuses": {
+          "200": 311
+        }
+      },
+      "decision": {
+        "requests": 117,
+        "p50_ms": 156.98,
+        "p95_ms": 368.05,
+        "p99_ms": 744.79,
+        "statuses": {
+          "200": 117
+        }
+      },
+      "investigate": {
+        "requests": 225,
+        "p50_ms": 294.86,
+        "p95_ms": 654.83,
+        "p99_ms": 1504.61,
+        "statuses": {
+          "200": 225
+        }
+      }
+    },
+    "hold_routes": {
+      "static": {
+        "requests": 2006,
+        "p50_ms": 10.34,
+        "p95_ms": 21.75,
+        "p99_ms": 40.21,
+        "statuses": {
+          "200": 2006
+        }
+      },
+      "prediction_ml": {
+        "requests": 1017,
+        "p50_ms": 63.1,
+        "p95_ms": 142.63,
+        "p99_ms": 229.42,
+        "statuses": {
+          "200": 1017
+        }
+      },
+      "agentic": {
+        "requests": 516,
+        "p50_ms": 17.13,
+        "p95_ms": 69.89,
+        "p99_ms": 138.5,
+        "statuses": {
+          "200": 516
+        }
+      },
+      "prediction_dl": {
+        "requests": 985,
+        "p50_ms": 26.98,
+        "p95_ms": 81.71,
+        "p99_ms": 125.88,
+        "statuses": {
+          "200": 985
+        }
+      },
+      "compare": {
+        "requests": 313,
+        "p50_ms": 73.0,
+        "p95_ms": 154.68,
+        "p99_ms": 217.0,
+        "statuses": {
+          "200": 313
+        }
+      },
+      "auth_me": {
+        "requests": 994,
+        "p50_ms": 9.63,
+        "p95_ms": 53.34,
+        "p99_ms": 78.53,
+        "statuses": {
+          "200": 994
+        }
+      },
+      "investigate": {
+        "requests": 201,
+        "p50_ms": 269.45,
+        "p95_ms": 586.47,
+        "p99_ms": 736.64,
+        "statuses": {
+          "200": 201
+        }
+      },
+      "chat": {
+        "requests": 272,
+        "p50_ms": 54.4,
+        "p95_ms": 141.69,
+        "p99_ms": 340.58,
+        "statuses": {
+          "200": 272
+        }
+      },
+      "decision": {
+        "requests": 104,
+        "p50_ms": 115.82,
+        "p95_ms": 343.14,
+        "p99_ms": 445.7,
+        "statuses": {
+          "200": 104
+        }
+      }
+    },
+    "http_status_counts": {
+      "200": 7282
+    },
+    "hold_http_status_counts": {
+      "200": 6408
+    },
+    "errors": {},
+    "hold_errors": {},
+    "peak_service_working_set_bytes": 651857920,
+    "proposed_hold_checks": {
+      "static": {
+        "target_p95_ms_below": 300,
+        "observed_p95_ms": 21.75,
+        "passed": true
+      },
+      "prediction_ml": {
+        "target_p95_ms_below": 800,
+        "observed_p95_ms": 142.63,
+        "passed": true
+      },
+      "prediction_dl": {
+        "target_p95_ms_below": 800,
+        "observed_p95_ms": 81.71,
+        "passed": true
+      },
+      "compare": {
+        "target_p95_ms_below": 1500,
+        "observed_p95_ms": 154.68,
+        "passed": true
+      },
+      "agentic": {
+        "target_p95_ms_below": 500,
+        "observed_p95_ms": 69.89,
+        "passed": true
+      },
+      "investigate": {
+        "target_p95_ms_below": 3000,
+        "observed_p95_ms": 586.47,
+        "passed": true
+      },
+      "decision": {
+        "target_p95_ms_below": 2000,
+        "observed_p95_ms": 343.14,
+        "passed": true
+      },
+      "auth_me": {
+        "target_p95_ms_below": 100,
+        "observed_p95_ms": 53.34,
+        "passed": true
+      },
+      "unhandled_5xx": {
+        "fraction": 0.0,
+        "target_below": 0.005,
+        "passed": true
+      },
+      "busy": {
+        "fraction": 0.0,
+        "target_below": 0.01,
+        "passed": true
+      },
+      "working_set": {
+        "bytes": 651857920,
+        "target_at_most": 4500000000,
+        "passed": true
+      },
+      "authenticated_workload": {
+        "successful_logins": 100,
+        "target": 100,
+        "passed": true
+      },
+      "resource_coverage": {
+        "samples": 146,
+        "required_service_roots": 8,
+        "passed": true
+      },
+      "process_stability": {
+        "disappeared_pids": [],
+        "passed": true
+      }
+    },
+    "all_measured_hold_targets_passed": true,
+    "http_requests": 7282,
+    "http_errors": 0,
+    "resource_samples": 146,
+    "service_processes": 8,
+    "resource_summary_by_service": {
+      "ml-1": {
+        "samples": 146,
+        "peak_working_set_bytes": 48644096,
+        "mean_cpu_percent_one_core": 6.17,
+        "peak_cpu_percent_one_core": 17.78
+      },
+      "ml-2": {
+        "samples": 146,
+        "peak_working_set_bytes": 48476160,
+        "mean_cpu_percent_one_core": 6.36,
+        "peak_cpu_percent_one_core": 18.53
+      },
+      "portal-1": {
+        "samples": 146,
+        "peak_working_set_bytes": 69394432,
+        "mean_cpu_percent_one_core": 4.27,
+        "peak_cpu_percent_one_core": 17.68
+      },
+      "portal-2": {
+        "samples": 146,
+        "peak_working_set_bytes": 277319680,
+        "mean_cpu_percent_one_core": 4.36,
+        "peak_cpu_percent_one_core": 24.89
+      },
+      "portal-3": {
+        "samples": 146,
+        "peak_working_set_bytes": 70561792,
+        "mean_cpu_percent_one_core": 4.32,
+        "peak_cpu_percent_one_core": 24.29
+      },
+      "portal-4": {
+        "samples": 146,
+        "peak_working_set_bytes": 70053888,
+        "mean_cpu_percent_one_core": 3.98,
+        "peak_cpu_percent_one_core": 19.31
+      },
+      "agentic": {
+        "samples": 146,
+        "peak_working_set_bytes": 18317312,
+        "mean_cpu_percent_one_core": 0.49,
+        "peak_cpu_percent_one_core": 1.59
+      },
+      "gateway": {
+        "samples": 146,
+        "peak_working_set_bytes": 167145472,
+        "mean_cpu_percent_one_core": 4.74,
+        "peak_cpu_percent_one_core": 14.66
+      }
+    }
+  },
+  "login_burst": {
+    "statuses": {
+      "200": 50
+    },
+    "p95_ms": 6643.05,
+    "p50_ms": 4139.81,
+    "target_p95_ms": 5000,
+    "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+  },
+  "login_repetitions": {
+    "recorded_utc": "2026-12-03T13:43:49.271422+00:00",
+    "scope": "Three sequential full-platform checks; separate 50-login portal bursts; no cloud calls.",
+    "hash_slots_per_portal_worker": 1,
+    "portal_workers": 4,
+    "pbkdf2_iterations": 600000,
+    "runs": [
+      {
+        "repetition": 1,
+        "exit_code": 0,
+        "passed": 5,
+        "failed": 0,
+        "login_burst": {
+          "statuses": {
+            "200": 50
+          },
+          "p95_ms": 3991.31,
+          "p50_ms": 2555.61,
+          "target_p95_ms": 5000,
+          "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+        }
+      },
+      {
+        "repetition": 2,
+        "exit_code": 1,
+        "passed": 4,
+        "failed": 1,
+        "login_burst": {
+          "statuses": {
+            "200": 50
+          },
+          "p95_ms": 6643.05,
+          "p50_ms": 4139.81,
+          "target_p95_ms": 5000,
+          "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+        }
+      },
+      {
+        "repetition": 3,
+        "exit_code": 1,
+        "passed": 4,
+        "failed": 1,
+        "login_burst": {
+          "statuses": {
+            "200": 50
+          },
+          "p95_ms": 5129.92,
+          "p50_ms": 3119.89,
+          "target_p95_ms": 5000,
+          "scope": "portal HTTP; gateway ten/minute/IP rate admission tested separately"
+        }
+      }
+    ],
+    "worst_p95_ms": 6643.05,
+    "all_passed": false
+  },
+  "browser": {
+    "passed": true,
+    "locale": "en-IN",
+    "initial_js_gzip_bytes": 84612,
+    "font_download_bytes": 40080,
+    "budget": {
+      "js_at_most": 153600,
+      "font_at_most": 307200
+    },
+    "budget_method": "Fresh Chrome context on production gateway. Decoded initial script bodies recompressed with Python gzip; WOFF2 body bytes. Includes all scripts requested by the initial Overview route, not just the entry chunk."
+  },
+  "privacy_http": {
+    "passed": true,
+    "checks": 6,
+    "synthetic_accounts_created_and_erased": 1,
+    "cloud_calls": 0
+  },
+  "integrity": {
+    "recorded_utc": "2026-12-03T13:58:49.527497+00:00",
+    "passed": true,
+    "protected_files_checked": 148,
+    "frozen_artifacts_checked": 204,
+    "quarantined_rows_losslessly_matched": 155,
+    "active_fixture_foreign_key_errors": 0,
+    "original_ledger_unmigrated": true,
+    "original_ledger_legacy_fk_errors": 155,
+    "changed_or_missing": []
+  },
+  "research": {
+    "recorded_utc": "2026-12-02T10:26:44.249772+00:00",
+    "status": "passed",
+    "research_sha256": "b11e284a519794b05044d1ae08bbefa69b6a4cb8879f2012f95838d9ea66d39a",
+    "metric_values_recomputed": 36,
+    "paired_models": 6,
+    "synthetic_cohort_rates_recomputed": 1,
+    "scope": "Saved scores, private labels and agreement replay. No external validation or production artifact modification."
+  },
+  "e2e": {
+    "passed": 173,
+    "failed": 0,
+    "skipped": 0
+  },
+  "runtime_and_frozen_artifact_hashes_unchanged": 402,
+  "public_sensitivity_verification": {
+    "recorded_utc": "2026-12-02T15:35:12.700920+00:00",
+    "status": "passed",
+    "result_sha256": "84540946a17b4af3d693994a47aacb79ede97094950755543b742afb71ca518a",
+    "published_observations_checked": 23,
+    "independent_wdi_responses_matched": 2,
+    "sensitivity_rates_recomputed": 2,
+    "model_case_scores_checked": 1200,
+    "scope": "Public national aggregates and agreement replay on existing synthetic cases; no external fraud accuracy."
+  },
+  "evidence_sha256": {
+    ".build/load/20261203T134558734056Z/report.json": "6fc38fa002402326382613c2d555f320e7a78ea019f623081464142a42c56b22",
+    ".build/ai-depth/login-repetitions-idle/report.json": "9468dd40bd8725c665c5103982d3e9f49a412a3dc82b46e8ccb4b5d41a675f68",
+    ".build/platform-logs/20261203T133139340076Z/processes.json": "0c923ce0faf88c0fc2d8f52b7d66249fae45b172fdf3f9bd09617305ac55098c"
+  },
+  "limitations": [
+    "Privacy notice remains draft pending grievance contact and faculty approval; no DPDP compliance claim.",
+    "Eight loopback HTTPS checks passed with existing public test fixtures and client-local trust; deployment certificates remain unverified.",
+    "Published aggregate ingestion and synthetic PPP sensitivity are complete; aggregates contain no independent individual fraud labels or complete claim records.",
+    "No sustained batch/PDF or live-provider load measurement; no 1000-concurrent-user claim.",
+    "The original ledger is unmigrated. Legacy quarantine and backups require operator reconciliation.",
+    "Unknown source provenance, label shortcuts and historical test reuse preclude external SOTA claims.",
+    "Current login series misses the proposed 5,000 ms latency target; worst p95 6643.05 ms. All 150 logins returned HTTP 200."
+  ],
+  "target_outcomes": {
+    "sustained_hold_passed": true,
+    "login_latency_target_passed": false,
+    "login_repetitions_meeting_target": 1,
+    "production_ready": false,
+    "scope": "Observed local research demonstration; failed proposed targets remain failures and preclude readiness claims."
+  },
+  "earlier_login_series_this_followup": {
+    "repetitions": 3,
+    "successful_http_logins": 150,
+    "p95_ms": [
+      5374.99,
+      7349.31,
+      4458.09
+    ],
+    "latency_target_misses": 2,
+    "scope": "Overlapped the filesystem coverage scan; later repetitions followed completed checks. Causality is not established."
+  }
+}

@@ -2,10 +2,18 @@ import { Router, type Request, type Response } from "express"
 import { AgentResponse } from "../shared/schemas.js"
 import { requireAuth } from "../routes/auth.js"
 import { logger } from "../shared/logger.js"
+import { upstreamFetch } from '../shared/upstream.js'
+import { inferenceLimit } from '../shared/rateLimits.js'
+import { BusyError } from '../shared/concurrency.js'
+import { requestToUnits, responseToInr, inputWarnings, stripModelMetadata, MoneyInputError, formatModelMoney } from '../shared/currency.js'
 
 const router = Router()
 
-const AGENTIC_SERVICE_URL = process.env.AGENTIC_SERVICE_URL ?? "http://127.0.0.1:8020"
+export function missingAgenticFields(raw: Record<string, any>): string[] {
+  const fields = [['claim_amount','ClaimAmount'],['patient_age','PatientAge'],['patient_income','PatientIncome'],
+    ['claim_type','ClaimType'],['provider_specialty','ProviderSpecialty'],['submission_method','ClaimSubmissionMethod']]
+  return fields.filter(names=>names.every(name=>!Object.hasOwn(raw,name)||raw[name]===null||raw[name]===undefined||raw[name]==='')).map(names=>names[0])
+}
 
 interface NormalizedClaim {
   claim_amount: number
@@ -33,8 +41,8 @@ function normalizeClaimPayload(raw: Record<string, any>): NormalizedClaim {
   }
 }
 
-function evaluateClinicalRulesFallback(input: NormalizedClaim): AgentResponse {
-  const findings: Array<{ rule: string; severity: string; detail: string }> = []
+export function evaluateClinicalRulesFallback(input: NormalizedClaim): AgentResponse {
+  const findings: Array<{ rule: string; severity: string; detail: string; params?: Record<string, number> }> = []
   const income = Math.max(input.patient_income, 1)
   const amount = input.claim_amount
   const ratioPct = (amount / income) * 100
@@ -72,7 +80,8 @@ function evaluateClinicalRulesFallback(input: NormalizedClaim): AgentResponse {
     findings.push({
       rule: "ROUTINE_BILLING_SPIKE",
       severity: "HIGH",
-      detail: `Routine claim amount ($${amount.toLocaleString()}) exceeds $6,500 threshold.`,
+      params: { amount_units: amount, threshold_units: 6500 },
+      detail: `Routine claim amount ${formatModelMoney(amount)} meets or exceeds the ${formatModelMoney(6500)} study threshold.`,
     })
   }
 
@@ -81,7 +90,8 @@ function evaluateClinicalRulesFallback(input: NormalizedClaim): AgentResponse {
     findings.push({
       rule: "EMERGENCY_UNDER_BILLING",
       severity: "MEDIUM",
-      detail: `Emergency claim amount ($${amount.toLocaleString()}) unusually below $200.`,
+      params: { amount_units: amount, threshold_units: 200 },
+      detail: `Emergency claim amount ${formatModelMoney(amount)} is below the ${formatModelMoney(200)} study threshold.`,
     })
   }
 
@@ -90,7 +100,8 @@ function evaluateClinicalRulesFallback(input: NormalizedClaim): AgentResponse {
     findings.push({
       rule: "HIGH_VALUE_LOW_INCOME",
       severity: "HIGH",
-      detail: "Claim >=$6,000 paired with annual income <=$53,000.",
+      params: { amount_units: amount, income_units: input.patient_income, threshold_units: 6000, income_threshold_units: 53000 },
+      detail: `Claim at least ${formatModelMoney(6000)} with annual income at most ${formatModelMoney(53000)} triggers a study screening rule.`,
     })
   }
 
@@ -99,7 +110,8 @@ function evaluateClinicalRulesFallback(input: NormalizedClaim): AgentResponse {
     findings.push({
       rule: "MANUAL_PAPER_HIGH_VALUE",
       severity: "MEDIUM",
-      detail: "Manual Paper submission >=$8,000 lacks automated validation.",
+      params: { amount_units: amount, threshold_units: 8000 },
+      detail: `Paper submission at least ${formatModelMoney(8000)} requires source-document review under the study rule.`,
     })
   }
 
@@ -129,23 +141,26 @@ function evaluateClinicalRulesFallback(input: NormalizedClaim): AgentResponse {
     prediction,
     fraud_score: fraudScore,
     model_name: "Approach-3-ClinicalRules-Fallback",
-    feature_count: 29,
+    feature_count: 6,
     agent_id: "agent-node-parity",
     audit_trail: auditTrail,
   }
 }
 
-router.post("/predict", requireAuth, async (req: Request, res: Response) => {
+router.post("/predict", requireAuth, inferenceLimit, async (req: Request, res: Response, next) => {
   const startedAt = performance.now()
   const requestId = res.getHeader("x-request-id")?.toString() ?? "unknown"
   try {
-    const normalized = normalizeClaimPayload(req.body ?? {})
+    const missing = missingAgenticFields(req.body ?? {})
+    if (missing.length) {
+      res.status(422).json({error:'Complete source-supported claim inputs are required; no demo defaults are applied.',
+        detail:missing.map(field=>({type:'missing',loc:['body',field],msg:'Field required'}))})
+      return
+    }
+    const normalized = normalizeClaimPayload(stripModelMetadata(requestToUnits(req.body ?? {})))
+    const warnings = inputWarnings(req.body ?? {})
     logger.info("agentic.predict.started", {
       request_id: requestId,
-      claim_type: normalized.claim_type,
-      submission_method: normalized.submission_method,
-      has_diagnosis_codes: normalized.diagnosis_codes.length > 0,
-      has_procedure_codes: normalized.procedure_codes.length > 0,
     })
     if (!Number.isFinite(normalized.claim_amount) || normalized.claim_amount < 0) {
       res.status(400).json({ error: "claim_amount must be a valid non-negative number." })
@@ -161,7 +176,7 @@ router.post("/predict", requireAuth, async (req: Request, res: Response) => {
     }
 
     try {
-      const upstream = await fetch(`${AGENTIC_SERVICE_URL}/agentic/predict`, {
+      const upstream = await upstreamFetch('agentic', '/agentic/predict', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(normalized),
@@ -174,7 +189,7 @@ router.post("/predict", requireAuth, async (req: Request, res: Response) => {
           status: upstream.status,
           duration_ms: Math.round(performance.now() - startedAt),
         })
-        res.json({ ...data, served_by: "approach3-service-8020" })
+        res.json({ ...responseToInr(data, 'chain'), served_by: "approach3-service-8020", input_warnings: warnings })
         return
       }
       // A 4xx is a real validation answer; never hide it behind the fallback.
@@ -193,6 +208,7 @@ router.post("/predict", requireAuth, async (req: Request, res: Response) => {
         duration_ms: Math.round(performance.now() - startedAt),
       })
     } catch (error) {
+      if (error instanceof BusyError) throw error
       logger.warn("agentic.predict.upstream_unavailable", {
         request_id: requestId,
         reason: error instanceof Error ? error.name : "unknown",
@@ -204,11 +220,12 @@ router.post("/predict", requireAuth, async (req: Request, res: Response) => {
       request_id: requestId,
       duration_ms: Math.round(performance.now() - startedAt),
     })
-    res.json({ ...evaluateClinicalRulesFallback(normalized), served_by: "node-fallback-rules" })
+    res.json({ ...responseToInr(evaluateClinicalRulesFallback(normalized), 'chain'), served_by: "node-fallback-rules", input_warnings: warnings })
   } catch (error) {
+    if (error instanceof BusyError || error instanceof MoneyInputError) { next(error); return }
     logger.error("agentic.predict.failed", {
       request_id: requestId,
-      reason: error instanceof Error ? error.message : "unknown",
+      reason: error instanceof Error ? error.name : "unknown",
       duration_ms: Math.round(performance.now() - startedAt),
     })
     res.status(500).json({ error: "Internal server error" })

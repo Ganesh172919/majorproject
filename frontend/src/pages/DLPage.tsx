@@ -1,4 +1,11 @@
-import React, { useEffect, useState } from "react"
+import { apiFetch as fetch, compareModels } from "../lib/api"
+import { IndiaClaimDetails, type IndiaMetadata } from "../components/IndiaClaimDetails"
+import { displayEnum } from "../lib/enums"
+import { usePlatformConfig, type InputWarning } from '../lib/platform'
+import { formatMoney, modelClaimToInr, formatFixed, formatPercentPoints } from "../lib/format"
+import { MoneyInput } from '../components/MoneyInput'
+import { InputWarnings } from '../components/InputWarnings'
+import React, { useEffect, useState, useRef } from "react"
 import type { DLPredictionRequest, DLPredictionResponse } from "../types"
 import { useAuth } from "../lib/auth"
 import { SignInRequired } from "../components/AuthPanel"
@@ -99,8 +106,13 @@ const PRESETS: Array<{ name: string; badge: string; data: DLPredictionRequest }>
 ]
 
 export function DLPage() {
+  const { inr_per_model_unit: rate } = usePlatformConfig()
+  const requestRevision = useRef(0)
+  const intakeForm = useRef<HTMLFormElement>(null)
+  const [warnings, setWarnings] = useState<InputWarning[]>([])
+  const [metadata, setMetadata] = useState<IndiaMetadata>({})
   const [selectedModel, setSelectedModel] = useState<DLModelId>("MLP")
-  const [form, setForm] = useState<DLPredictionRequest>(INITIAL)
+  const [form, setForm] = useState<DLPredictionRequest>(() => modelClaimToInr(INITIAL, rate))
   const [result, setResult] = useState<DLPredictionResponse | null>(null)
   const [multiResults, setMultiResults] = useState<Array<{
     id: string
@@ -110,7 +122,10 @@ export function DLPage() {
     verdict: string
     latency_ms: number
     is_calibrated: boolean
+    reconstruction_error?: number | null
+    anomaly_threshold?: number | null
   }> | null>(null)
+  const [compareTiming, setCompareTiming] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [allMetrics, setAllMetrics] = useState<Record<string, any>>({})
@@ -127,11 +142,17 @@ export function DLPage() {
       .catch(() => {})
   }, [])
 
-  const set = <K extends keyof DLPredictionRequest>(k: K, v: DLPredictionRequest[K]) =>
-    setForm(f => ({ ...f, [k]: v }))
+  const resetAssessment = () => {
+    requestRevision.current += 1
+    setResult(null); setWarnings([]); setError(null); setLoading(false)
+    setMultiResults(null)
+  }
+
+  const set = <K extends keyof DLPredictionRequest>(k: K, v: DLPredictionRequest[K]) => { resetAssessment(); setForm(f => ({ ...f, [k]: v })) }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const ticket = ++requestRevision.current
     setLoading(true)
     setError(null)
     setResult(null)
@@ -140,9 +161,10 @@ export function DLPage() {
       const res = await fetch(`/api/dl/predict?model=${encodeURIComponent(selectedModel)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, india_metadata: metadata }),
       })
       const data = await res.json()
+      if (ticket !== requestRevision.current) throw new Error("Assessment inputs changed")
       if (!res.ok) {
         setError(res.status === 401 ? "Your session has ended. Sign in again to run the models."
           : typeof data?.detail === "string" ? data.detail
@@ -150,47 +172,38 @@ export function DLPage() {
           : String(data?.error ?? "Prediction failed"))
         return
       }
-      setResult(data)
+      setWarnings(data.input_warnings ?? []); setResult(data)
     } catch {
+      if (ticket !== requestRevision.current) return
       setError("Cannot reach prediction service. Make sure the Node API and FastAPI ml-service are running.")
     } finally {
-      setLoading(false)
+      if (ticket === requestRevision.current) setLoading(false)
     }
   }
 
   const handleCompareAll = async () => {
+    if (!intakeForm.current?.reportValidity()) return
+    const ticket = ++requestRevision.current
     setLoading(true)
     setError(null)
     setResult(null)
     setMultiResults(null)
     try {
-      const results = await Promise.all(
-        DL_MODELS.map(async (m) => {
-          const t0 = performance.now()
-          const res = await fetch(`/api/dl/predict?model=${encodeURIComponent(m.id)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(form),
-          })
-          const latency_ms = Math.round(performance.now() - t0)
-          const data = await res.json()
-          if (!res.ok) throw new Error(data?.detail || data?.error || `Failed on ${m.id}`)
-          return {
-            id: m.id,
-            name: m.name,
-            type: m.type,
-            score: typeof data.fraud_score === "number" ? data.fraud_score : 0,
-            verdict: data.prediction ?? "Unknown",
-            latency_ms,
-            is_calibrated: data.score_is_calibrated ?? false,
-          }
-        })
-      )
-      setMultiResults(results)
+      const compared = await compareModels('dl', { ...form, india_metadata: metadata }, DL_MODELS.map(model => model.id))
+      if (ticket !== requestRevision.current) return
+      setMultiResults(compared.results.map(row => {
+        const model = DL_MODELS.find(model => model.id === row.model_name)!
+        return { id: model.id, name: model.name, type: model.type, score: row.fraud_score, verdict: row.prediction,
+          latency_ms: row.latency_ms, is_calibrated: row.score_is_calibrated,
+          reconstruction_error: row.reconstruction_error, anomaly_threshold: row.anomaly_threshold }
+      }))
+      setWarnings(compared.warnings)
+      setCompareTiming(compared.timingScope)
     } catch (err: any) {
+      if (ticket !== requestRevision.current) return
       setError(err?.message || "Failed to compare deep learning architectures")
     } finally {
-      setLoading(false)
+      if (ticket === requestRevision.current) setLoading(false)
     }
   }
 
@@ -225,6 +238,7 @@ export function DLPage() {
               key={m.id}
               type="button"
               onClick={() => {
+                resetAssessment()
                 setSelectedModel(m.id)
                 setResult(null)
                 setError(null)
@@ -258,16 +272,16 @@ export function DLPage() {
           <h4>{selectedModel} — Architecture & Test Metrics</h4>
           {selectedModel === "Autoencoder" ? (
             <p>
-              Unsupervised Reconstruction Anomaly Detector · Fitted validation threshold: {typeof anomalyThreshold === 'number' ? anomalyThreshold.toFixed(4) : 'unavailable'} · Ranking PR-AUC: {typeof testM?.pr_auc === 'number' ? `${(testM.pr_auc * 100).toFixed(2)}%` : 'unavailable'} · <em>Anomaly scores are normalized MSE reconstruction errors. They are not calibrated fraud probabilities.</em>
+              Unsupervised Reconstruction Anomaly Detector · Fitted validation threshold: {typeof anomalyThreshold === 'number' ? formatFixed(anomalyThreshold, 4) : 'unavailable'} · Ranking PR-AUC: {typeof testM?.pr_auc === 'number' ? `${formatPercentPoints((testM.pr_auc * 100), 2)}` : 'unavailable'} · <em>Anomaly scores are normalized MSE reconstruction errors. They are not calibrated fraud probabilities.</em>
             </p>
           ) : testM ? (
             <p>
-              Accuracy {(testM.accuracy * 100).toFixed(1)}% ·
-              Precision {(testM.precision * 100).toFixed(1)}% ·
-              Recall {(testM.recall * 100).toFixed(1)}% ·
-              F1 {(testM.f1 * 100).toFixed(1)}% ·
-              PR-AUC {(testM.pr_auc * 100).toFixed(1)}%
-              {testM.roc_auc != null ? ` · ROC-AUC ${(testM.roc_auc * 100).toFixed(1)}%` : ""}
+              Accuracy {formatPercentPoints((testM.accuracy * 100), 1)} ·
+              Precision {formatPercentPoints((testM.precision * 100), 1)} ·
+              Recall {formatPercentPoints((testM.recall * 100), 1)} ·
+              F1 {formatPercentPoints((testM.f1 * 100), 1)} ·
+              PR-AUC {formatPercentPoints((testM.pr_auc * 100), 1)}
+              {testM.roc_auc != null ? ` · ROC-AUC ${formatPercentPoints((testM.roc_auc * 100), 1)}` : ""}
             </p>
           ) : (
             <p>Trained and evaluated on frozen 29-feature contract with zero data leakage.</p>
@@ -285,9 +299,9 @@ export function DLPage() {
               type="button"
               className="btn-secondary"
               style={{ fontSize: "0.8rem", padding: "0.4rem 0.75rem" }}
-              onClick={() => setForm(p.data)}
+              onClick={() => { resetAssessment(); setMetadata({}); setForm(modelClaimToInr(p.data, rate)) }}
             >
-              <strong>{p.name}</strong> (${p.data.ClaimAmount.toLocaleString()})
+              <strong>{p.name}</strong> ({formatMoney(p.data.ClaimAmount * rate)})
               <span style={{ fontSize: "0.7rem", opacity: 0.8, marginLeft: "0.3rem" }}>· {p.badge}</span>
             </button>
           ))}
@@ -298,14 +312,11 @@ export function DLPage() {
       <div className="predict-layout">
         {/* Form */}
         <div className="card">
-          <form onSubmit={handleSubmit}>
+          <form ref={intakeForm} onSubmit={handleSubmit}>
             <div className="form-grid">
               <div className="form-group">
-                <label className="form-label" htmlFor="dl-claim-amount">Claim Amount (USD)</label>
-                <input id="dl-claim-amount" className="form-input" type="number" min={0} step="0.01"
-                  value={form.ClaimAmount}
-                  onChange={e => set("ClaimAmount", parseFloat(e.target.value) || 0)}
-                  required />
+                <label className="form-label" htmlFor="dl-claim-amount">Claim amount (₹)</label>
+                <MoneyInput id="dl-claim-amount" value={form.ClaimAmount} onChange={value => set("ClaimAmount", value)} />
               </div>
 
               <div className="form-group">
@@ -319,8 +330,8 @@ export function DLPage() {
               <div className="form-group">
                 <label className="form-label" htmlFor="dl-patient-age">Patient Age</label>
                 <input id="dl-patient-age" className="form-input" type="number" min={0} max={120}
-                  value={form.PatientAge}
-                  onChange={e => set("PatientAge", parseInt(e.target.value) || 0)}
+                  value={Number.isFinite(form.PatientAge) ? form.PatientAge : ""}
+                  onChange={e => set("PatientAge", e.currentTarget.valueAsNumber)}
                   required />
               </div>
 
@@ -340,19 +351,16 @@ export function DLPage() {
                   value={form.ProviderSpecialty}
                   onChange={e => set("ProviderSpecialty", e.target.value as any)}>
                   <option value="Cardiology">Cardiology</option>
-                  <option value="General Practice">General Practice</option>
+                  <option value="General Practice">{displayEnum("General Practice")}</option>
                   <option value="Neurology">Neurology</option>
-                  <option value="Orthopedics">Orthopedics</option>
-                  <option value="Pediatrics">Pediatrics</option>
+                  <option value="Orthopedics">{displayEnum("Orthopedics")}</option>
+                  <option value="Pediatrics">{displayEnum("Pediatrics")}</option>
                 </select>
               </div>
 
               <div className="form-group">
-                <label className="form-label" htmlFor="dl-income">Patient Annual Income (USD)</label>
-                <input id="dl-income" className="form-input" type="number" min={0} step="any"
-                  value={form.PatientIncome}
-                  onChange={e => set("PatientIncome", parseFloat(e.target.value) || 0)}
-                  required />
+                <label className="form-label" htmlFor="dl-income">Patient annual income (₹)</label>
+                <MoneyInput id="dl-income" value={form.PatientIncome} onChange={value => set("PatientIncome", value)} />
               </div>
 
               <div className="form-group">
@@ -385,9 +393,9 @@ export function DLPage() {
                   value={form.ClaimType}
                   onChange={e => set("ClaimType", e.target.value as any)}>
                   <option value="Emergency">Emergency</option>
-                  <option value="Inpatient">Inpatient</option>
-                  <option value="Outpatient">Outpatient</option>
-                  <option value="Routine">Routine</option>
+                  <option value="Inpatient">{displayEnum("Inpatient")}</option>
+                  <option value="Outpatient">{displayEnum("Outpatient")}</option>
+                  <option value="Routine">{displayEnum("Routine")}</option>
                 </select>
               </div>
 
@@ -396,17 +404,17 @@ export function DLPage() {
                 <select id="dl-submission" className="form-select"
                   value={form.ClaimSubmissionMethod}
                   onChange={e => set("ClaimSubmissionMethod", e.target.value as any)}>
-                  <option value="Online">Online</option>
-                  <option value="Paper">Paper</option>
-                  <option value="Phone">Phone</option>
+                  <option value="Online">{displayEnum("Online")}</option>
+                  <option value="Paper">{displayEnum("Paper")}</option>
+                  <option value="Phone">{displayEnum("Phone")}</option>
                 </select>
               </div>
 
               <div className="form-group">
-                <label className="form-label" htmlFor="dl-cluster">Risk Cluster (0–3)</label>
+                <label className="form-label" htmlFor="dl-cluster">Patient cohort (K-means cluster 0–3)</label>
                 <input id="dl-cluster" className="form-input" type="number" min={0} max={3}
-                  value={form.Cluster}
-                  onChange={e => set("Cluster", parseInt(e.target.value) || 0)}
+                  value={Number.isFinite(form.Cluster) ? form.Cluster : ""}
+                  onChange={e => set("Cluster", e.currentTarget.valueAsNumber)}
                   required />
               </div>
             </div>
@@ -430,25 +438,28 @@ export function DLPage() {
                 ⚡ Compare All 5 DL Architectures
               </button>
             </div>
+          <IndiaClaimDetails id="dl-metadata" value={metadata} onChange={value => { resetAssessment(); setMetadata(value) } } />
           </form>
         </div>
 
         {/* Multi-Architecture Comparison Matrix */}
         {multiResults && (
           <div className="result-panel">
+                <InputWarnings warnings={warnings} />
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
               <div>
                 <div style={{ fontSize: "1.05rem", fontWeight: 700, color: "var(--text-primary)" }}>
                   Simultaneous 5-Architecture Deep Learning Matrix
                 </div>
+              <p className="form-help">{compareTiming}</p>
                 <div style={{ fontSize: "0.78rem", color: "var(--text-muted)" }}>
-                  Supervised neural models and unsupervised Autoencoder anomaly detector run concurrently.
+                  Four supervised checkpoints and an anomaly detector share one preprocessing pass.
                 </div>
               </div>
               <div style={{ textAlign: "right" }}>
                 <div style={{ fontSize: "0.7rem", color: "var(--text-muted)" }}>Mean Supervised Risk</div>
                 <div style={{ fontSize: "1.1rem", fontWeight: 800, color: (multiResults.filter(r => r.id !== "Autoencoder").reduce((acc, r) => acc + r.score, 0) / 4) >= 0.5 ? "#f87171" : "#4ade80" }}>
-                  {((multiResults.filter(r => r.id !== "Autoencoder").reduce((acc, r) => acc + r.score, 0) / 4) * 100).toFixed(1)}%
+                  {formatPercentPoints(((multiResults.filter(r => r.id !== "Autoencoder").reduce((acc, r) => acc + r.score, 0) / 4) * 100), 1)}
                 </div>
               </div>
             </div>
@@ -457,7 +468,7 @@ export function DLPage() {
               {multiResults.map(r => {
                 const isFlagged = r.score >= 0.5 || r.verdict === "Fraud"
                 return (
-                  <div key={r.id} style={{ background: "var(--bg)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "0.75rem" }}>
+                  <div key={r.id} data-testid={`dl-result-${r.id}`} style={{ background: "var(--bg)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "0.75rem" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.3rem" }}>
                       <span style={{ fontSize: "0.8rem", fontWeight: 700 }}>{r.name}</span>
                       <span style={{ fontSize: "0.65rem", padding: "0.1rem 0.35rem", borderRadius: "3px", background: isFlagged ? "#fee2e2" : "#dcfce7", color: isFlagged ? "#991b1b" : "#166534", fontWeight: 600 }}>
@@ -466,7 +477,7 @@ export function DLPage() {
                     </div>
                     <div style={{ fontSize: "0.65rem", color: "var(--text-muted)", marginBottom: "0.2rem" }}>{r.type}</div>
                     <div style={{ fontSize: "1.2rem", fontWeight: 800, color: isFlagged ? "#ef4444" : "#10b981", margin: "0.2rem 0" }}>
-                      {(r.score * 100).toFixed(1)}%
+                      {formatPercentPoints((r.score * 100), 1)}
                     </div>
                     <div className="score-bar-track" style={{ height: "4px", margin: "0.3rem 0" }}>
                       <div
@@ -476,8 +487,13 @@ export function DLPage() {
                     </div>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.65rem", color: "var(--text-muted)" }}>
                       <span>{r.latency_ms} ms</span>
-                      <span>{r.id === "Autoencoder" ? "MSE Error" : "Sigmoid"}</span>
+                      <span>{r.id === "Autoencoder" ? "Normalized anomaly score" : "Uncalibrated sigmoid"}</span>
                     </div>
+                    {r.id === "Autoencoder" && <p className="form-help">
+                      Reconstruction MSE: {typeof r.reconstruction_error === 'number' ? formatFixed(r.reconstruction_error, 4) : 'unavailable'}.
+                      {' '}Fitted threshold: {typeof r.anomaly_threshold === 'number' ? formatFixed(r.anomaly_threshold, 4) : 'unavailable'}.
+                      {' '}This score is not a fraud probability.
+                    </p>}
                   </div>
                 )
               })}
@@ -488,6 +504,7 @@ export function DLPage() {
         {/* Result */}
         {result ? (
           <div className="result-panel">
+                <InputWarnings warnings={warnings} />
             <div className="result-verdict">
               <div className={`verdict-icon ${isFraud ? "verdict-fraud" : "verdict-legit"}`}>
                 {isFraud ? "🚨" : "✅"}
@@ -503,7 +520,7 @@ export function DLPage() {
             <div className="score-bar-wrap">
               <div className="score-bar-label">
                 <span>{selectedModel === "Autoencoder" ? "Anomaly Score" : "Fraud Score"}</span>
-                <span>{(result.fraud_score * 100).toFixed(1)}%</span>
+                <span>{formatPercentPoints((result.fraud_score * 100), 1)}</span>
               </div>
               <div className="score-bar-track">
                 <div className={`score-bar-fill ${isFraud ? "score-bar-danger" : "score-bar-safe"}`}
@@ -527,7 +544,7 @@ export function DLPage() {
               <div className="result-meta-row">
                 <span className="result-meta-key">Score calibrated</span>
                 <span className="result-meta-value">
-                  {result.score_is_calibrated ? "Yes" : selectedModel === "Autoencoder" ? "No — reconstruction MSE" : "No — raw sigmoid"}
+                  {result.score_is_calibrated ? "Yes" : selectedModel === "Autoencoder" ? "No — normalized anomaly score" : "No — raw sigmoid"}
                 </span>
               </div>
               <div className="result-meta-row">
@@ -542,7 +559,7 @@ export function DLPage() {
               <div className="notice notice-info" style={{ marginTop: "1rem" }}>
                 <span>ℹ️</span>
                 <span style={{ fontSize: "0.8rem" }}>
-                  <strong>Autoencoder Anomaly Detection:</strong> Evaluates MSE reconstruction error against the fitted validation threshold ({typeof anomalyThreshold === 'number' ? anomalyThreshold.toFixed(4) : 'n/a'}, 95th percentile of normal claims){typeof (result as any)?.reconstruction_error === 'number' ? `; this claim's error is ${(result as any).reconstruction_error.toFixed(4)}` : ''}. Errors exceeding the threshold trigger an anomalous flag. This measures feature reconstruction discrepancy, not a supervised fraud probability.
+                  <strong>Autoencoder Anomaly Detection:</strong> Evaluates MSE reconstruction error against the fitted validation threshold ({typeof anomalyThreshold === 'number' ? formatFixed(anomalyThreshold, 4) : 'n/a'}, 95th percentile of normal claims){typeof result.reconstruction_error === 'number' ? `; this claim's error is ${formatFixed(result.reconstruction_error, 4)}` : ''}. Errors at or above the threshold trigger an anomalous flag. The displayed percentage is the normalized anomaly score; it is not a supervised fraud probability.
                 </span>
               </div>
             )}

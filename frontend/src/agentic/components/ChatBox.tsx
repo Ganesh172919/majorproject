@@ -1,3 +1,6 @@
+import { MessageText } from "../../components/MessageText"
+import { ReviewExplanation } from '../../components/ReviewExplanation'
+import { useAuth } from '../../lib/auth'
 import {
   useEffect,
   useRef,
@@ -15,7 +18,8 @@ import {
 } from "../../components/Icons"
 import {
   getErrorMessage,
-  sendChatMessage,
+  sendChatTurn,
+  type AssistantTurn,
   type ChatMessage,
 } from "../../lib/api"
 
@@ -33,13 +37,20 @@ const SUGGESTIONS = [
 function getChatErrorMessage(error: unknown): string {
   const message = getErrorMessage(error)
   if (/failed to generate response/i.test(message)) {
-    return "The assistant service couldn't complete the request. Check that GEMINI_API_KEY is set on the backend, then try again."
+    return "The assistant service could not complete the request. Sign in and check Model Status before retrying."
   }
   return message
 }
 
 export function ChatBox({ open, onOpenChange }: ChatBoxProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([])
+  const {user}=useAuth()
+  const [messages, setMessages] = useState<Array<ChatMessage&{evidence?:AssistantTurn}>>([])
+  const [claimReference,setClaimReference]=useState('')
+  const replyEpoch=useRef(0)
+  useEffect(()=>{
+    ++replyEpoch.current;setMessages([]);setInput('');setClaimReference('');setSending(false);setErrorMessage(null);setLastPrompt(null)
+    return()=>{++replyEpoch.current}
+  },[user?.username])
   const [input, setInput] = useState("")
   const [sending, setSending] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
@@ -96,23 +107,26 @@ export function ChatBox({ open, onOpenChange }: ChatBoxProps) {
     )}px`
   }, [input, open])
 
-  const requestReply = async (text: string, history: ChatMessage[]) => {
+  const requestReply = async (text: string, _history: ChatMessage[]) => {
+    const ticket=++replyEpoch.current
     try {
-      const reply = await sendChatMessage(text, history)
-      setMessages((current) => [...current, { role: "assistant", content: reply }])
+      const evidence = await sendChatTurn(text,claimReference)
+      if(ticket!==replyEpoch.current)return
+      setMessages((current) => [...current, { role: "assistant", content: evidence.reply,evidence }])
       setErrorMessage(null)
       setLastPrompt(null)
     } catch (requestError) {
+      if(ticket!==replyEpoch.current)return
       setErrorMessage(getChatErrorMessage(requestError))
       setLastPrompt(text)
     } finally {
-      setSending(false)
+      if(ticket===replyEpoch.current)setSending(false)
     }
   }
 
   const send = async (override?: string) => {
     const text = (override ?? input).trim()
-    if (!text || sending) return
+    if (!text || sending || !user) return
 
     const history = messages.map(({ role, content }) => ({ role, content }))
     const userMessage: ChatMessage = { role: "user", content: text }
@@ -234,7 +248,11 @@ export function ChatBox({ open, onOpenChange }: ChatBoxProps) {
                 </span>
               )}
               <div className={`chat-bubble chat-bubble--${message.role}`}>
-                {message.content}
+                <MessageText text={message.content} />
+                {message.evidence?.explanation_claim&&<details><summary>View claim audit and verified XAI</summary>
+                  <ReviewExplanation claim={message.evidence.explanation_claim} source={message.evidence.claim_context_source}
+                    decision={message.evidence.responses?.approach4?.decision_audit} agentAudit={message.evidence.responses?.approach3?.audit}/>
+                </details>}
               </div>
             </div>
           ))}
@@ -280,6 +298,11 @@ export function ChatBox({ open, onOpenChange }: ChatBoxProps) {
       </div>
 
       <form className="chat-composer" onSubmit={handleSubmit}>
+        <label style={{display:'block',maxWidth:'100%'}}>Assistant claim reference (optional)
+          <input aria-label="Assistant claim reference" value={claimReference} disabled={sending} placeholder="BENCH-1002 or a saved claim ID"
+            onChange={event=>{++replyEpoch.current;setClaimReference(event.target.value);setLastPrompt(null)}} style={{width:'100%',boxSizing:'border-box'}}/>
+        </label>
+        {!user&&<p>Sign in through Auth / History to use the assistant.</p>}
         <div className="chat-composer__field">
           <textarea
             ref={inputRef}
@@ -294,7 +317,7 @@ export function ChatBox({ open, onOpenChange }: ChatBoxProps) {
           <button
             type="submit"
             className="chat-send"
-            disabled={sending || !input.trim()}
+            disabled={!user || sending || !input.trim()}
             aria-label="Send message"
           >
             <SendIcon size={18} />

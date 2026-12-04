@@ -1,0 +1,115 @@
+{
+  "recorded_utc": "2026-12-04T02:07:25.614392+00:00",
+  "locale": "en-IN",
+  "tabs": [
+    {
+      "lang": "en-IN",
+      "width": 360,
+      "scroll_width": 360,
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "rupee": false,
+      "dollar": false,
+      "tab": "home",
+      "passed": true
+    },
+    {
+      "lang": "en-IN",
+      "width": 360,
+      "scroll_width": 360,
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "rupee": false,
+      "dollar": false,
+      "tab": "guide",
+      "passed": true
+    },
+    {
+      "lang": "en-IN",
+      "width": 360,
+      "scroll_width": 360,
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "rupee": true,
+      "dollar": false,
+      "tab": "classical",
+      "passed": true
+    },
+    {
+      "lang": "en-IN",
+      "width": 360,
+      "scroll_width": 360,
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "rupee": true,
+      "dollar": false,
+      "tab": "dl",
+      "passed": true
+    },
+    {
+      "lang": "en-IN",
+      "width": 360,
+      "scroll_width": 360,
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "rupee": true,
+      "dollar": false,
+      "tab": "agentic",
+      "passed": true
+    },
+    {
+      "lang": "en-IN",
+      "width": 360,
+      "scroll_width": 360,
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "rupee": true,
+      "dollar": false,
+      "tab": "decision",
+      "passed": true
+    },
+    {
+      "lang": "en-IN",
+      "width": 360,
+      "scroll_width": 360,
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "rupee": false,
+      "dollar": false,
+      "tab": "research",
+      "passed": true
+    },
+    {
+      "lang": "en-IN",
+      "width": 360,
+      "scroll_width": 360,
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "rupee": false,
+      "dollar": false,
+      "tab": "chat",
+      "passed": true
+    },
+    {
+      "lang": "en-IN",
+      "width": 360,
+      "scroll_width": 360,
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "rupee": false,
+      "dollar": false,
+      "tab": "auth",
+      "passed": true
+    },
+    {
+      "lang": "en-IN",
+      "width": 360,
+      "scroll_width": 360,
+      "font": "\"Noto Sans\", system-ui, sans-serif",
+      "rupee": false,
+      "dollar": false,
+      "tab": "privacy",
+      "passed": true
+    }
+  ],
+  "console_errors": [],
+  "initial_js_gzip_bytes": 84626,
+  "font_download_bytes": 40080,
+  "budget": {
+    "js_at_most": 153600,
+    "font_at_most": 307200
+  },
+  "budget_method": "Fresh Chrome context on production gateway. Decoded initial script bodies recompressed with Python gzip; WOFF2 body bytes. Includes all scripts requested by the initial Overview route, not just the entry chunk.",
+  "passed": true
+}

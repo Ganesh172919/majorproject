@@ -1,0 +1,55 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { apiFetch, clearApiCache, compareModels } from './api'
+
+const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+beforeEach(clearApiCache)
+afterEach(() => vi.unstubAllGlobals())
+
+describe('shared API transport', () => {
+  it('caches public evidence for five minutes and never caches authenticated account responses', async () => {
+    const network = vi.fn((_input: RequestInfo | URL, _init?: RequestInit) => Promise.resolve(reply({ fixture: true })))
+    vi.stubGlobal('fetch', network)
+    await (await apiFetch('/api/results/ml')).json()
+    await (await apiFetch('/api/results/ml')).json()
+    expect(network).toHaveBeenCalledTimes(1)
+    await apiFetch('/api/auth/me'); await apiFetch('/api/auth/me')
+    expect(network).toHaveBeenCalledTimes(3)
+    expect(network.mock.calls[0][1]).toMatchObject({ credentials: 'same-origin' })
+    expect(network.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal)
+  })
+  it('requests one compare operation, validates its roster and does not fall back on server errors', async () => {
+    const network = vi.fn(() => Promise.resolve(reply({ results: [{ model_name: 'A', fraud_score: .1 }], input_warnings: [] })))
+    vi.stubGlobal('fetch', network)
+    expect((await compareModels('ml', { ClaimAmount: 83000 }, ['A'])).results).toHaveLength(1)
+    expect(network).toHaveBeenCalledTimes(1)
+    network.mockImplementation(() => Promise.resolve(reply({ error: 'Fixture outage' }, 503)))
+    await expect(compareModels('ml', {}, ['A'])).rejects.toThrow('Fixture outage')
+    expect(network).toHaveBeenCalledTimes(2)
+  })
+  it('keeps buffered public evidence readable after the originating request is aborted', async () => {
+    const controller=new AbortController()
+    const stream=new ReadableStream<Uint8Array>({start(source){
+      source.enqueue(new TextEncoder().encode('{"models":[]'))
+      controller.signal.addEventListener('abort',()=>source.error(new DOMException('Aborted','AbortError')))
+      setTimeout(()=>{try{source.enqueue(new TextEncoder().encode('}'));source.close()}catch{}},10)
+    }})
+    const network=vi.fn(()=>Promise.resolve(new Response(stream,{headers:{'content-type':'application/json'}})))
+    vi.stubGlobal('fetch',network)
+    const first=await apiFetch('/api/decision/models',{signal:controller.signal})
+    controller.abort()
+    const second=await apiFetch('/api/decision/models')
+    expect(await first.json()).toEqual({models:[]})
+    expect(await second.json()).toEqual({models:[]})
+    expect(network).toHaveBeenCalledTimes(1)
+  })
+  it('uses compatibility single predictions only when the compare endpoint is absent', async () => {
+    const network = vi.fn().mockResolvedValueOnce(reply({ error: 'Absent' }, 404))
+      .mockResolvedValueOnce(reply({ model_name: 'A', fraud_score: .1 }))
+      .mockResolvedValueOnce(reply({ model_name: 'B', fraud_score: .2 }))
+    vi.stubGlobal('fetch', network)
+    const compared = await compareModels('dl', { ClaimAmount: 83000 }, ['A', 'B'])
+    expect(network).toHaveBeenCalledTimes(3)
+    expect(compared.results.map(row => row.model_name)).toEqual(['A', 'B'])
+    expect(compared.timingScope).toContain('Browser request')
+  })
+})

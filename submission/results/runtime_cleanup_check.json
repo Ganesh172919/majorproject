@@ -1,0 +1,34 @@
+{
+  "recorded_utc": "2026-12-04T05:29:07.492037+00:00",
+  "status": "graceful_in_observed_fixtures",
+  "fixtures": {
+    "load_fixture": {
+      "service_roots": 8,
+      "graceful_exit_zero": 8,
+      "not_graceful_before_deadline": 0
+    },
+    "verification_fixture": {
+      "service_roots": 8,
+      "graceful_exit_zero": 8,
+      "not_graceful_before_deadline": 0
+    },
+    "publication_fixture": {
+      "service_roots": 8,
+      "graceful_exit_zero": 8,
+      "not_graceful_before_deadline": 0
+    }
+  },
+  "owned_ports_still_listening": [],
+  "limitation": "These observed shutdowns do not guarantee future teardown. Earlier six-worker deadline misses remain in submission/results/history/2026-12-03-runtime-cleanup.json; the shared grace is now 30 seconds. No causal diagnosis or production readiness guarantee follows.",
+  "scope": "Read-only localhost verification; no process stopped by this checker. Unrelated services were left alone.",
+  "evidence_sha256": {
+    ".build/platform-logs/20261204T001456343301Z/lifecycle.json": "bac1559df82070b66d434166e4a8b54313b19d1fe7cb294fe2a996b814afb6b2",
+    ".build/platform-logs/20261204T000852996080Z/lifecycle.json": "bac1559df82070b66d434166e4a8b54313b19d1fe7cb294fe2a996b814afb6b2",
+    ".build/platform-logs/20261204T013754816208Z/lifecycle.json": "bac1559df82070b66d434166e4a8b54313b19d1fe7cb294fe2a996b814afb6b2"
+  },
+  "runtime_source_sha256": {
+    "submission/START_PLATFORM.ps1": "7905a73a5f3989d52bb52729e238ea8e0b56ef2ecd2b498f06b81c8ebd8a7ef6",
+    "submission/scripts/platform_launcher.py": "5aef05d30c9c956c4226bc4892f5d1f6a5d52817e9ae802c9222e984018783d7",
+    "submission/scripts/run_platform_uvicorn.py": "2a1d984661706e1d4f28d884795f78b7b34863c748d90b32d017bb44befcd4a1"
+  }
+}

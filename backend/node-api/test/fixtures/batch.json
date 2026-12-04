@@ -1,0 +1,79 @@
+{
+  "fixture_scope": "Shape observed from a local fabricated request; all primitive values replaced; not benchmark evidence.",
+  "route": "/api/batch/evaluate",
+  "response": {
+    "success": false,
+    "requires_human_review": false,
+    "exposure_note": "FIXTURE",
+    "summary": {
+      "total_claims": 0.25,
+      "total_billed_volume": 100.25,
+      "flagged_fraud_exposure": 100.25,
+      "approved_count": 0.25,
+      "manual_audit_count": 0.25,
+      "rejected_count": 0.25,
+      "clean_approval_rate_pct": 0.25,
+      "average_risk_pct": 0.25,
+      "prep_latency_ms": 0.25,
+      "inference_latency_ms": 0.25,
+      "total_latency_ms": 0.25,
+      "throughput_claims_per_sec": 0.25
+    },
+    "adjudicated_claims": [
+      {
+        "index": 0.25,
+        "claim_reference": "FIXTURE",
+        "claim_id": null,
+        "PatientAge": 0.25,
+        "PatientGender": "FIXTURE",
+        "ProviderSpecialty": "FIXTURE",
+        "ClaimType": "FIXTURE",
+        "ClaimAmount": 100.25,
+        "PatientIncome": 50000.25,
+        "income_ratio_pct": 0.25,
+        "consensus_risk_pct": 0.25,
+        "verdict": "FIXTURE",
+        "verdict_desc": "FIXTURE",
+        "verdict_class": "FIXTURE",
+        "primary_flag": "FIXTURE",
+        "ground_truth": "FIXTURE"
+      },
+      {
+        "index": 0.25,
+        "claim_reference": "FIXTURE",
+        "claim_id": null,
+        "PatientAge": 0.25,
+        "PatientGender": "FIXTURE",
+        "ProviderSpecialty": "FIXTURE",
+        "ClaimType": "FIXTURE",
+        "ClaimAmount": 100.25,
+        "PatientIncome": 50000.25,
+        "income_ratio_pct": 0.25,
+        "consensus_risk_pct": 0.25,
+        "verdict": "FIXTURE",
+        "verdict_desc": "FIXTURE",
+        "verdict_class": "FIXTURE",
+        "primary_flag": "FIXTURE",
+        "ground_truth": "FIXTURE"
+      }
+    ],
+    "telemetry": {
+      "run_type": "FIXTURE",
+      "total_latency_ms": 0.25,
+      "stages": [
+        {
+          "stage": "FIXTURE",
+          "status": "FIXTURE",
+          "latency_ms": 0.25,
+          "detail": "FIXTURE"
+        },
+        {
+          "stage": "FIXTURE",
+          "status": "FIXTURE",
+          "latency_ms": 0.25,
+          "detail": "FIXTURE"
+        }
+      ]
+    }
+  }
+}

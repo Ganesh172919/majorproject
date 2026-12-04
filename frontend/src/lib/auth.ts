@@ -1,3 +1,5 @@
+import type { ConsentValues } from "./privacy"
+import { apiFetch as fetch } from "./api"
 /**
  * Shared sign-in state for the dashboard.
  *
@@ -72,7 +74,7 @@ export async function signIn(identifier: string, password: string): Promise<void
   setState({ user: (await response.json()).user })
 }
 
-export async function register(fields: { full_name: string; username: string; email: string; password: string; role: string }): Promise<AuthUser> {
+export async function register(fields: { full_name: string; username: string; email: string; password: string; role: string } & ConsentValues): Promise<AuthUser> {
   const response = await fetch("/api/auth/register", {
     method: "POST",
     credentials: "include",

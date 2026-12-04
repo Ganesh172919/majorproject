@@ -63,7 +63,7 @@ def _draw_page_chrome(canvas, doc):
     """Draw minimal subtle IEEE conference header/footer without visual clutter."""
     canvas.saveState()
     page_num = canvas.getPageNumber()
-    canvas.setFont("Times-Roman", 8)
+    canvas.setFont("PaperTimes" if "PaperTimes" in pdfmetrics.getRegisteredFontNames() else "Times-Roman", 8)
     canvas.setFillColor(colors.HexColor("#444444"))
     canvas.drawCentredString(PAGE_W / 2.0, 26.0, str(page_num))
     canvas.restoreState()

@@ -153,10 +153,12 @@ async def documents_analyze(request: Request, file: UploadFile = File(...), clai
     started = time.perf_counter()
     try:
         report = await run_in_threadpool(analyze_document, content, claim, user_id=user["id"],
-                                         allow_cloud_vlm=allow_cloud_vlm,
+                                         allow_cloud_vlm=False,
                                          claim_reference=(claim_reference or "")[:60] or None)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     elapsed = round((time.perf_counter() - started) * 1000, 2)
     stages = [
         {"stage": "Type check and fingerprint", "status": "PASS", "latency_ms": None,

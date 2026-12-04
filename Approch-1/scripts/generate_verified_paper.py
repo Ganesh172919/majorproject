@@ -10,18 +10,23 @@ import json
 import hashlib
 from pathlib import Path
 import shutil
+import re
+from functools import partial
 from xml.sax.saxutils import escape
 
 from reportlab.platypus import (BaseDocTemplate, Frame, FrameBreak, Image, KeepTogether,
                                NextPageTemplate, PageTemplate, Paragraph, Spacer, Table, TableStyle)
 from reportlab.lib import colors
+from reportlab.pdfgen.canvas import Canvas
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 
 import generate_paper_pdf as layout
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "submission"
 PAPER = ROOT / "Approch-1/paper"
-TITLE = "Healthcare Claims Fraud Detection: A Verified Internal Benchmark and Auditable Review Workflow"
+TITLE = "Auditable Claim-Review Agents: Matched Policy Ablations and Explanation-Integrity Stress Tests"
 AUTHORS = "J. Ganesh, B. Varshith, M. Jagadeshwar"
 
 
@@ -29,7 +34,7 @@ def read(relative):
     return json.loads((ROOT / relative).read_text(encoding="utf-8"))
 
 
-def content():
+def legacy_content():
     audit = read("submission/results/research_verification.json")
     replay = read("submission/results/workbook_replay_current.json")
     training = read("submission/results/run_manifest.json")
@@ -51,6 +56,21 @@ def content():
     get = lambda scenario, model: next(r for r in rows if r["scenario"] == scenario and r["model"] == model)
     chosen = get("intake", audit["selection"]["model"])
     legacy = {r["model"]: r for r in replay["metrics"]}
+    india = read('Approch-1/research/india_v1/results/research.json')
+    india_check = read('Approch-1/research/india_v1/results/verification.json')
+    assert india_check['status']=='passed'
+    assert india_check['research_sha256']==hashlib.sha256((ROOT/'Approch-1/research/india_v1/results/research.json').read_bytes()).hexdigest()
+    capacity = read('submission/results/capacity_final.json')
+    ai = read('submission/results/ai_functionality_check.json')
+    assert ai['status']=='passed' and ai['checkpoint_score_comparisons']==792
+    intelligence=read('submission/results/claim_intelligence_check.json')
+    assert intelligence['status']=='passed' and intelligence['cases']==24
+    major=read('submission/results/major_agent_evaluation.json')
+    assert major['status']=='passed' and major['cohort']['cases']==675
+    public_check=read('Approch-1/research/india_v1/results/public_sensitivity_verification.json')
+    public_path=ROOT/'Approch-1/research/india_v1/results/public_sensitivity.json'
+    public=read('Approch-1/research/india_v1/results/public_sensitivity.json')
+    assert public_check['status']=='passed' and public_check['result_sha256']==hashlib.sha256(public_path.read_bytes()).hexdigest()
     blocks = []
     def p(text, kind="p"):
         blocks.append(dict(kind=kind, text=text))
@@ -61,32 +81,29 @@ def content():
     def fig(name, caption):
         blocks.append(dict(kind="figure", name=name, caption=caption))
 
-    p("Abstract - We connect classical machine learning, compact tabular neural networks, bounded investigation tools "
-      "and decision support in a local healthcare-claims prototype. A supplied workbook contains 4,500 claims and 270 "
-      "fraud labels. We verify 32 model-regime checkpoints and 128 stored metric rows against source rows, train-only "
-      "preprocessing and validation-selected thresholds. The validation-selected intake Random Forest attains "
+    p("Abstract - We present an auditable healthcare-claims research platform with bounded model tools and verified explanations. "
+      "A supplied workbook contains 4,500 claims and 270 fraud labels. We verify 32 model-regime checkpoints and 128 "
+      "metric rows against train-only preprocessing and validation-selected thresholds. The selected intake Random Forest attains "
       f"test F1 {chosen['f1']:.4f}, average precision {chosen['ap']:.4f} and recall {chosen['recall']:.3f} "
       f"({chosen['tp']}/{chosen['positives']} fraud labels), with {chosen['fp']} false positives. A separate replay "
-      "of eleven legacy checkpoints retains the Autoencoder failure (F1 0.0299) and distinguishes score classification "
-      "from review referrals. Historical test reuse, unverified clinical provenance and a single source workbook limit "
-      "inference. A post-hoc depth-two amount/income rule matches all workbook labels, revealing a strong shortcut risk. "
-      "The contribution is an auditable internal benchmark and reproducible engineering demonstration; "
-      "external fraud-detection superiority and operational savings are not established." +
+      "of eleven legacy checkpoints retains the Autoencoder failure (F1 0.0299). Historical test reuse and unknown clinical "
+      "provenance limit inference; a post-hoc amount/income rule matches every workbook label. " +
       (f" A supplementary three-seed TabM ensemble attains intake F1 {modern['results'][0]['seed_ensemble']['test']['f1']:.4f} "
        f"and chronological F1 {modern['results'][1]['seed_ensemble']['test']['f1']:.4f} under a fixed local training protocol."
-       if modern else ''), "abstract")
+      if modern else '')+f" A bounded investigator verifies all 675 reused holdout cases and {major['cohort']['counterfactual_rechecks_verified']} displayed threshold crossings. Its policy refers {sum(sum(row[1:]) for row in major['cohort']['referral_matrix'])} claims, including {major['cohort']['referral_matrix'][0][1]} legitimate-labelled rows. Browser content checks preserve attribution, uncertainty and rationale evidence; arithmetic consistency does not establish clinical truth. The contribution is a reproducible internal benchmark and engineering demonstration. External superiority, clinical validity and operational savings are not established.", "abstract")
     p("Index Terms - Healthcare claims, imbalanced classification, tabular learning, target leakage, reproducibility, human review.", "keywords")
     h("I. INTRODUCTION")
     p("Claim triage requires a useful ranking of suspicious records and an explicit account of the resulting review "
       "workload. A model that identifies more positive labels can also send more legitimate claims for investigation. "
       "For this workbook, an always-legitimate classifier achieves 94% accuracy while finding no fraud labels. "
       "Precision-recall measures therefore accompany confusion counts and ROC AUC [1].")
-    p("We study three questions: how predictive performance changes when undocumented cohort information or claim "
+    p("We study four questions: how predictive performance changes when undocumented cohort information or claim "
       "amount is removed; how classical and compact neural models compare under shared partitions; and how deterministic "
-      "review tools change referrals relative to a model score. These are internal research questions. The dataset lacks "
+      "review tools change referrals relative to a model score; and whether bounded model-tool orchestration can preserve "
+      "checkable attribution, uncertainty and counterfactual evidence through the browser. These are internal research questions. The dataset lacks "
       "the independently adjudicated clinical records needed to establish real fraud, medical necessity or savings.")
     p("Our contributions are a checked feature and split contract, a replayable four-regime model comparison, and a "
-      "review workflow that preserves model, rule and provider provenance. We report negative results and uncertainty "
+      "review workflow that preserves model, rule and provider provenance, plus an independently checked bounded evidence investigator. We report negative results and uncertainty "
       "rather than equating a completed demonstration with correct adjudication.")
 
     h("II. RELATED WORK AND COMPARISON SCOPE")
@@ -256,11 +273,13 @@ def content():
 
     h("V. AUDITABLE REVIEW WORKFLOW")
     sub("A. Service boundaries and evidence flow")
-    p("The combined FastAPI portal on localhost:8001 runs the classical models, legacy neural models and Agent K "
-      "tools. A separate React interface on :5173 calls the Express gateway on :3000; checkpoint inference is served "
-      "by the ML service on :8000. The standalone agentic service runs on :8020, while the submission laboratory "
-      "runs on :8080. These entry points preserve distinct model families and execution paths rather than assuming "
-      "one monolithic estimator. The student launcher starts the combined portal; it prints optional stack commands.")
+    p("Development defaults use the React interface on :5173, Express gateway on :3000, ML service on :8000, "
+      "combined research portal on :8001 and independent agentic chain on :8020. The portable laboratory uses :8080. "
+      "The portal provides legacy model inference, Agent K and review tools; the chain consumes six rule fields. "
+      "START_DEMO starts only the portal, with additional commands printed under -IncludeLegacyStack. "
+      "START_PLATFORM supervises two ML instances, four portal instances, the standalone chain and gateway; "
+      "the gateway serves the compiled SPA. Internal loopback ports are configurable. These entry points preserve "
+      "distinct model families and execution paths.")
     p("Agent K validates inputs, runs intake ML and DL scores, evaluates screening rules, retrieves five nearest "
       "training cases and compares signals. A conditional amount counterfactual adds a bounded investigation step. "
       "The replay verifies that retrieval rows equal the training partition. Input labels and identifiers are excluded "
@@ -293,7 +312,41 @@ def content():
       "raw rejected input from validation errors, preventing NaN or Infinity from causing JSON-response serialization "
       "failures. The regression requires HTTP 422 for each non-finite token and checks that the response does not echo "
       "claim values. This is a focused software correction, not an independent penetration test.")
+    p(f"A separate authenticated software audit checks {ai['checkpoint_score_comparisons']} scores from eleven frozen "
+      "checkpoints on 24 existing heldout cases. Independently calculated scores match single and comparison routes "
+      "within 1e-9 after INR conversion and excluded-metadata mutations. Sixteen hand-calculated study-rule boundary "
+      "cases pass 32 HTTP checks; the gateway fallback also passes all sixteen boundary cases and reports six rule inputs. "
+      "Eighteen AI reliability tests reject non-finite logits or margins, invalid probability "
+      "arrays and absent or invalid fitted anomaly thresholds. Invalid evidence returns HTTP 503 without a score or "
+      "verdict. Guards also cover portal/batch scoring, explanations, calibration and the portable laboratory. "
+      "Eight further tests preserve empty prediction sets, reject malformed calibration and prevent false crossings caused by rounding. "
+      "24 additional intake-intelligence HTTP cases match checkpoint/calibration arithmetic and TreeSHAP margins. "
+      "48 two-decimal counterfactual grids are checked, including all 32 displayed crossings. "
+      "This establishes neither global continuous minimality nor clinical validity. Scores and score-weighted amounts remain unvalidated probability/cost proxies. "
+      "A retrospective diagnostic on 675 reused holdout cases preserves 64 empty and 611 singleton sets, with 611 true-label inclusions (90.52%). "
+      "Empty sets require manual review. Reused validation quantiles establish no independent coverage guarantee; the balanced HTTP samples add no accuracy estimate.")
 
+    sub('D. Bounded evidence investigator and verified explanations')
+    mc=major['cohort']
+    p('The major-project extension separates Approach 3 orchestration from Approach 1 model ownership. '
+      'A fixed local tool retrieves intake XGBoost, grouped TreeSHAP, empirical sets and study-policy evidence. '
+      'The planner conditionally rechecks displayed numerical candidates when uncertainty, model referral or a study rule warrants further inspection. '
+      'A critic verifies exact decision values, margin reconstruction, model/configuration fingerprints and rationale JSON references before human handoff. '
+      'This deterministic planner is not an LLM-based ReAct reproduction [7]. At most three model-tool calls are allowed, with a twelve-second elapsed admission budget and five-second per-tool socket-I/O timeouts; these are not hard real-time guarantees.')
+    p(f"Independent arithmetic on all {mc['cases']} reused holdout cases has maximum score difference {major['maximum_score_difference']:.1e}. "
+      f"All {mc['counterfactual_rechecks_verified']} displayed crossings reproduce; {major['metadata_mutation_cases']} balanced-case metadata mutations leave model evidence unchanged. "
+      f"Maximum summed attribution residual is {major['maximum_grouped_attribution_residual']:.6f} log-odds, below the 0.002 display-rounding tolerance. "
+      'TreeSHAP describes model behavior [17], not causal effects. Rationale references prove availability of cited study clauses, not entailment or clinical truth. '
+      'The browser checks the original SHA-256 payload bytes and parsed content before display. An unkeyed content digest is not source identity attestation.')
+    table('Table 6. Major-agent reused-holdout evidence and review workload', ['Quantity','Observed'],
+          [['Cases / source positives',f"{mc['cases']} / {mc['source_positive_labels']}"],
+           ['Verified displayed crossings',str(mc['counterfactual_rechecks_verified'])],
+           ['Routine / manual / SIU',f"{mc['routes']['ROUTINE_REVIEW']} / {mc['routes']['MANUAL_REVIEW']} / {mc['routes']['ESCALATE_TO_SIU']}"],
+           ['Referral TP / FP / FN',f"{mc['referral_matrix'][1][1]} / {mc['referral_matrix'][0][1]} / {mc['referral_matrix'][1][0]}"],
+           ['Referral precision / F1',f"{mc['referral_precision']:.4f} / {mc['referral_f1']:.4f}"]],[145,106])
+    p('The wider referral workload does not improve classifier accuracy and cannot be attributed solely to agent planning; the legacy combined handoff uses a different model-evidence policy. '
+      'Fourteen agent fault-injection tests reject inconsistent scores, attributions, sources and references; two further load-contract tests reject altered content or evidence from another claim. '
+      'These differ from model-randomization saliency sanity checks [18]. Unknown clinical provenance, inspected test data and the workbook shortcut still preclude external accuracy or state-of-the-art claims.')
     h("VI. REPRODUCIBILITY AND VALIDITY")
     sub("A. Evidence lineage and artifact checks")
     p(f"The audit verifies {audit['checkpoints_verified']} shared checkpoints and {audit['metric_rows_verified']} "
@@ -332,15 +385,90 @@ def content():
       "AP, calibration, recall at an agreed referral budget and paired uncertainty for model differences. Temporal "
       "and institution-held-out evaluations should keep all records from a person or provider within one partition "
       "where repeated identities are available. Independent blinded reviewers should measure yield and resolution time.")
+    p("The related-work review is current to 2 December 2026. TabICLv2 [10] and TabPFN-3.5 [11] are newer "
+      "foundation-model comparators. Prior Labs announced TabPFN-4 on 1 December 2026 [12]. None was evaluated "
+      "on this workbook in the present study. Author or vendor benchmark claims do not transfer to healthcare "
+      "fraud detection, and no claim rows were uploaded to their APIs.")
+    sub("D. INR boundary and synthetic India research")
+    p("The English interface presents INR with Indian digit grouping and IST timestamps. A fixed factor of 83 INR "
+      "per model unit is a demonstration mapping, not a verified exchange rate: source currency remains unknown. "
+      "The gateway converts only explicit monetary fields, excludes India metadata from all model vectors, and "
+      "warns on out-of-range inputs without clamping. A 100-case live comparison reproduced 1,100 frozen-model "
+      "scores exactly after the INR round trip, including mutations of excluded identifiers and metadata.")
+    maximum=max(row['maximum_probability_delta'] for row in india['paired_training']['rows'])
+    p(f"A separate paired experiment refitted all six classical models with the same saved partitions, seed 42 "
+      f"and canonical hyperparameters after scaling both monetary columns by 83. Training-only standardization "
+      f"produced identical float32 matrices; the largest probability difference was {maximum:.2e}. "
+      "Average precision was unchanged to numerical precision. This tests unit handling, not transportability.")
+    table('Table 7. Synthetic metadata ablation; one seed, historical test reused',
+          ['Model','Base F1','India F1','AP delta'],
+          [[row['model'],f"{row['baseline_f1']:.4f}",f"{row['india_v1_f1']:.4f}",f"{row['india_v1_ap_delta']:+.4f}"]
+           for row in india['paired_training']['rows']],[91,52,54,54])
+    cohort=india['synthetic_cohort']['rates']['83.0']
+    p("Adding independently generated claim mode, policy type, network status and six geographic zones expands "
+      "29 features to 43. All 4,500 existing rows receive synthetic metadata, with no new independent observations. "
+      "Table 7 shows mixed movement conditional on the generator. No observed lift establishes real Indian fraud "
+      f"patterns. Across 50 existing synthetic India cases, eleven frozen models and the standalone chain have "
+      f"mean pairwise verdict agreement {cohort['mean_pairwise_agreement']:.4f} and Fleiss' kappa "
+      f"{cohort['fleiss_kappa']:.4f} at factor 83. Agreement measures consistency, not accuracy.")
+    p("Approved public retrieval supplied 23 national observations from the World Bank [13], RBI/NSO [14], "
+      "Health Ministry [15] and parliamentary IRDAI tables [16]. PowerShell fetched the actual sources and Node "
+      "validated their values; no patient records or fraud labels were generated. These aggregates lack complete "
+      "individual claim inputs and adjudicated fraud labels, so external accuracy and individual score distributions "
+      "are not identifiable from them. Settlement or repudiation is never treated as a fraud label.")
+    factor=public['ppp_reference']['value']
+    sensitivity=public['synthetic_cohort_sensitivity']['rates']
+    p(f"The 2024 World Bank GDP PPP factor is {factor:.6f} INR per international dollar (API vintage "
+      f"{public['ppp_reference']['source_last_updated']}). A separate sensitivity check rescored the same existing "
+      "50 synthetic cases at both factors without fitting or generating new records. Table 8 shows reduced "
+      "agreement and substantial extrapolation under PPP. This does not validate PPP for medical claims; "
+      "source currency remains unverified and the served demo mapping remains 83.")
+    table('Table 8. Existing synthetic cohort: currency sensitivity, not accuracy',
+          ['Factor','Agreement','Kappa','Amount OOR','Income OOR'],
+          [[f"{float(rate):.4f}",f"{row['mean_pairwise_agreement']:.4f}",f"{row['fleiss_kappa']:.4f}",
+            f"{row['out_of_training_range']['claim_amount']['count']}/50",f"{row['out_of_training_range']['patient_income']['count']}/50"]
+            for rate,row in sensitivity.items()],[43,52,42,57,57])
+    sub("E. Local capacity and privacy safeguards")
+    load=capacity['load']
+    p(f"A single-host observation used 1,000 registered fixture accounts and {load['vus']} active users, a "
+      f"120-second ramp and a full 600-second hold after login completion. It issued {load['http_requests']} HTTP "
+      f"requests with {load['http_errors']} errors. Peak sampled service working set was "
+      f"{load['peak_service_working_set_bytes']/1024**3:.3f} GiB across {load['service_processes']} processes. "
+      "Workload used varied synthetic INR packets, local decisions and SPA-shell GETs. Raised one-IP test limits "
+      "preserved per-user controls. This does not measure 1,000 concurrent users or live-provider capacity.")
+    if load['harness_version']==4:
+        e=load['major_agent_evidence_checks']
+        p(f"Harness v4 adds stochastic evidence investigations and is not directly comparable with older mixes. "
+          f"All {e['all_responses'].get('verified',0)} successful investigator responses pass independent content/claim-binding checks; "
+          f"{e['hold_responses'].get('verified',0)} occur in the hold, with p95 {load['hold_routes']['evidence_agent']['p95_ms']:.2f} ms. "
+          "These transport/evidence checks are distinct from the 675-case checkpoint and explanation study.")
+    p(f"Three separate 50-login bursts all succeeded; the worst p95 was "
+      f"{capacity['login_burst']['p95_ms']/1000:.2f} seconds. The latest series met the proposed 5-second target in "
+      f"{capacity['target_outcomes']['login_repetitions_meeting_target']} of three repetitions. "
+      "Earlier series each had two misses: p95 5.37/7.35 seconds in one and 6.64/5.13 seconds in another; "
+      "all 150 attempts in each series succeeded. "
+      "The later series followed completed checks; the difference has no established causal explanation. "
+      "Four portal processes retain one hash slot each and 600,000 PBKDF2 rounds. Lookup connections close "
+      "before password work; an atomic credential recheck prevents issuing a session after a concurrent password change. "
+      "The initial Overview JavaScript measured "
+      f"{capacity['browser']['initial_js_gzip_bytes']/1024:.1f} KiB gzip and its font bodies "
+      f"{capacity['browser']['font_download_bytes']/1024:.1f} KiB. All nine tabs and the draft privacy page passed "
+      "the 360-pixel English layout check without console errors.")
+    p("Explicit account/adult consent, optional cloud consent, active-record export/correction/erasure and "
+      "retention controls are implemented. Provider admission checks current consent before cache or network "
+      "access; raw document images are blocked. Notices remain draft pending owner contact and faculty review. "
+      "Known legacy orphan records are preserved losslessly in private quarantine on disposable copies. Backups "
+      "and unassigned historical evidence require operator handling. These engineering checks do not demonstrate "
+      "DPDP compliance. Eight loopback HTTPS checks passed using an existing public test certificate and "
+      "client-local trust, including Secure cookies and hostname/trust rejection. Deployment certificates remain unverified.")
     h("VII. CONCLUSION")
-    p("The project supplies a reproducible local comparison with checked feature boundaries and visible review "
-      "provenance. Perfect in-sample separation by a two-field rule limits the meaning of the high internal scores. "
-      "The selected intake forest has strong internal ranking and one missed positive label; the failed "
-      "Autoencoder and high-referral policy illustrate why model discrimination, anomaly detection and review routing "
-      "must be evaluated separately. The evidence supports an academic engineering submission and an external-validation "
-      "plan. It does not establish superiority over modern tabular baselines or deployment effectiveness.")
+    p("We provide a reproducible internal comparison with checked feature boundaries and review provenance. "
+      "A post-hoc two-field rule perfectly separates workbook labels in sample, limiting interpretation of high scores. "
+      "The selected intake forest misses one positive; the weak Autoencoder and broad referral policy require "
+      "distinguishing classification, anomaly detection and review workload. This academic demonstration motivates "
+      "external validation. It establishes neither superiority over modern tabular baselines nor deployment effectiveness.")
     h("ACKNOWLEDGMENT")
-    p("Prepared for B.Tech Data Science and Artificial Intelligence Mini-Project 2 at IIIT Dharwad, with faculty adviser Prof. Ramesh Athe.")
+    p("Prepared as an expanded B.Tech Data Science and Artificial Intelligence Major Project at IIIT Dharwad. Existing team attribution lists Prof. Ramesh Athe as faculty adviser; institutional approval of the expanded scope is not asserted.")
     h("REFERENCES")
     refs = [
         '[1] T. Saito and M. Rehmsmeier, "The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets," PLoS ONE, 10(3), e0118432, 2015. doi:10.1371/journal.pone.0118432.',
@@ -352,9 +480,23 @@ def content():
         '[7] S. Yao et al., "ReAct: Synergizing reasoning and acting in language models," ICLR, 2023. https://arxiv.org/abs/2210.03629.',
         '[8] N. Hollmann et al., "Accurate predictions on small data with a tabular foundation model," Nature, 637, pp. 319-326, 2025. doi:10.1038/s41586-024-08328-6.',
         '[9] Y. Gorishniy, A. Kotelnikov and A. Babenko, "TabM: Advancing tabular deep learning with parameter-efficient ensembling," ICLR, 2025. https://arxiv.org/abs/2410.24210.',
+        '[10] J. Qu, D. Holzmuller, G. Varoquaux and M. Le Morvan, "TabICLv2: A better, faster, scalable, and open tabular foundation model," ICML, 2026. https://arxiv.org/abs/2602.11139v2.',
+        '[11] B. Jager et al., "TabPFN-3.5: Technical Report," arXiv:2609.17895v4, 26 November 2026. https://arxiv.org/abs/2609.17895v4.',
+        '[12] Prior Labs, "Introducing TabPFN-4," 1 December 2026. https://priorlabs.ai/blog-posts/tabpfn-4. Accessed 2 December 2026.',
+        '[13] World Bank, "GDP PPP conversion factor, India, PA.NUS.PPP," WDI API, 2024 value, updated 11 November 2026. https://api.worldbank.org/v2/country/IND/indicator/PA.NUS.PPP?format=json&date=2024. Accessed 2 December 2026.',
+        '[14] Reserve Bank of India / NSO, "Current-price macroeconomic aggregates, table 1," 31 July 2026. https://www.rbi.org.in/scripts/PublicationsView.aspx?Id=23826. Accessed 2 December 2026.',
+        '[15] Ministry of Health and Family Welfare, "Update on AB PM-JAY," PIB, 4 August 2026, release 2294278. https://www.pib.gov.in/PressReleasePage.aspx?PRID=2294278. Accessed 2 December 2026.',
+        '[16] Ministry of Finance, "Settlement of health insurance claims," Rajya Sabha question 2473, annex I, p. 2, 17 December 2024. https://sansad.in/getFile/annex/266/AU2473_BlHU8I.pdf?source=pqars. Accessed 2 December 2026.',
+        '[17] S. M. Lundberg and S.-I. Lee, "A unified approach to interpreting model predictions," NeurIPS, 2017. https://arxiv.org/abs/1705.07874.',
+        '[18] J. Adebayo et al., "Sanity checks for saliency maps," NeurIPS, 2018. https://arxiv.org/abs/1810.03292.',
     ]
     for ref in refs: p(ref, "ref")
     return blocks
+
+
+def content():
+    from publication_paper import build_content
+    return build_content(ROOT)
 
 
 def write_word(blocks):
@@ -405,10 +547,11 @@ def write_word(blocks):
                     cell.width = w
                     for p in cell.paragraphs:
                         p.paragraph_format.space_after=Pt(3)
+                        p.paragraph_format.keep_with_next=i<len(t.rows)-1
                         for run in p.runs:run.font.size=Pt(9);run.bold=i==0
         elif kind == 'figure':
             p = d.add_paragraph(); p.paragraph_format.keep_with_next = True
-            p.add_run().add_picture(str(PAPER/'figures'/block['name']),width=Inches(6.7))
+            p.add_run().add_picture(str(PAPER/'figures'/block['name']),width=Inches(4.6))
             d.add_paragraph(block['caption'],'Caption')
         else:
             p = d.add_paragraph(block['text'])
@@ -422,9 +565,52 @@ def write_word(blocks):
     d.save(OUT/'deliverables/Research_Paper.docx')
 
 
+def write_tex(blocks):
+    """Canonical IEEEtran source, with native abstract, captions and vector figures."""
+    def esc(value):
+        return re.sub(r'[&%_#$]',lambda m:'\\'+m.group(),str(value))
+    lines=[r'\documentclass[conference]{IEEEtran}',r'\usepackage[T1]{fontenc}',
+           r'\usepackage[utf8]{inputenc}',r'\usepackage{graphicx,booktabs,url}',r'\begin{document}',
+           r'\title{'+esc(TITLE)+'}',r'\author{\IEEEauthorblockN{'+esc(AUTHORS)+r'}\IEEEauthorblockA{IIIT Dharwad, India}}',r'\maketitle']
+    for b in blocks:
+        kind=b['kind']
+        if kind=='table':
+            caption=re.sub(r'^Table \d+\.\s*','',b['caption'])
+            lines += [r'\begin{table}[ht]\centering',r'\caption{'+esc(caption)+'}',
+                      r'\resizebox{\columnwidth}{!}{\begin{tabular}{'+'l'*len(b['headers'])+'}',r'\toprule',
+                      ' & '.join(esc(x) for x in b['headers'])+r'\\\midrule',
+                      *[' & '.join(esc(x) for x in row)+r'\\' for row in b['rows']],
+                      r'\bottomrule\end{tabular}}',r'\end{table}']
+        elif kind=='figure':
+            name=Path(b['name']).with_suffix('.pdf').name
+            lines += [r'\begin{figure}[ht]\centering',r'\includegraphics[width=\columnwidth]{figures/'+name+'}',
+                      r'\caption{'+esc(re.sub(r'^Fig\. \d+\.\s*','',b['caption']))+'}',r'\end{figure}']
+        elif kind=='abstract':lines += [r'\begin{abstract}',esc(b['text'].removeprefix('Abstract - ')),r'\end{abstract}']
+        elif kind=='keywords':lines += [r'\begin{IEEEkeywords}',esc(b['text'].removeprefix('Index Terms - ')),r'\end{IEEEkeywords}']
+        elif kind=='h1':
+            if b['text']=='REFERENCES':lines.append(r'\begin{thebibliography}{00}')
+            else:lines.append(r'\section*{'+esc(b['text'])+'}')
+        elif kind=='h2':lines.append(r'\subsection*{'+esc(b['text'])+'}')
+        elif kind=='ref':
+            number,text=re.match(r'\[(\d+)\] (.*)',b['text']).groups()
+            # URLs are emitted as breakable native links, without losing literal underscores.
+            pieces=re.split(r'(https?://\S+)',text)
+            rendered=''.join(r'\url{'+p.rstrip('.')+'}'+('.' if p.endswith('.') else '') if p.startswith('http') else esc(p) for p in pieces)
+            lines.append(r'\bibitem{ref'+number+'} '+rendered)
+        else:lines.append(esc(b['text'])+'\n')
+    lines += [r'\end{thebibliography}',r'\end{document}']
+    (PAPER/'ieee_paper.tex').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+
+
 def build_verified_paper(output=None):
     blocks = content()
     styles = layout._build_styles()
+    if styles['body'].fontName!='PaperTimes':
+        raise RuntimeError('Embedded Times TrueType fonts are required for the conference PDF')
+    # ReportLab tables initialize their cell graphics state with Helvetica even
+    # when each visible cell contains a Times paragraph. Embed that resource too.
+    font_dir=next(Path(folder) for folder in layout.TTFSearchPath if (Path(folder)/'arial.ttf').is_file())
+    pdfmetrics.registerFont(TTFont('Helvetica',str(font_dir/'arial.ttf')))
     title = Paragraph(escape(TITLE), styles['title'])
     authors = Paragraph(escape(AUTHORS) + '<br/>Department of Data Science &amp; AI, IIIT Dharwad, India'
                         '<br/>Faculty adviser: Prof. Ramesh Athe', styles['author_affil'])
@@ -452,17 +638,15 @@ def build_verified_paper(output=None):
             if not path.exists():raise FileNotFoundError(path)
             story.extend(layout._ieee_figure(b['name'],b['caption'],layout.COL_W,176,styles))
         else:
+            # Let references follow the body. A fixed reference-number break
+            # creates an unnecessary extra page when verified content grows.
             style={'h1':'h1','h2':'h2','abstract':'abstract','keywords':'keywords','ref':'ref'}.get(kind,'body')
             story.append(Paragraph(escape(b['text']),styles[style]))
     if not output:
-        layout._publish_sources(story)
-        # _publish_sources supplies the legacy title; replace that one title only.
-        tex=PAPER/'ieee_paper.tex'
-        tex.write_text(tex.read_text(encoding='utf-8').replace(
-            r'\title{Healthcare Claims Fraud Detection Across Four Approaches}',r'\title{'+TITLE+'}'),encoding='utf-8')
+        write_tex(blocks)
         (PAPER/'paper_content.json').write_text(json.dumps(dict(title=TITLE,authors=AUTHORS,blocks=blocks),indent=2),encoding='utf-8')
         write_word(blocks)
-    doc.build(story)
+    doc.build(story,canvasmaker=partial(Canvas,initialFontName='PaperTimes'))
     if not output:
         shutil.copyfile(out,OUT/'deliverables/IEEE_RESEARCH_PAPER.pdf')
     print(f'Built verified research paper: {out}')

@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.inspection import permutation_importance
+from .inference_integrity import classifier_scores
 
 def compute_permutation_importance(
     estimator,
@@ -71,7 +72,7 @@ def explain_single_claim(
     interventions = np.tile(x, (len(groups), 1))
     for row, indices in enumerate(groups.values()):
         interventions[row, indices] = baseline[indices]
-    all_scores = model.predict_proba(np.vstack([x, baseline, interventions]))[:, 1]
+    all_scores = classifier_scores(model, np.vstack([x, baseline, interventions]))
     score, baseline_score = float(all_scores[0]), float(all_scores[1])
     contributions = score - all_scores[2:]
     total_abs = float(np.abs(contributions).sum())
@@ -85,7 +86,7 @@ def explain_single_claim(
     feature_impacts.sort(key=lambda a: abs(a["impact_score"]), reverse=True)
     result = {
         "method": "grouped_training_mean_replacement",
-        "model_name": type(getattr(model, "estimator", model)).__name__,
+        "model_name": type(model).__name__,
         "score": round(score, 6), "baseline_score": round(baseline_score, 6),
         "is_additive": False, "is_causal": False,
         "interaction_residual": round(score - baseline_score - float(contributions.sum()), 6),
@@ -106,8 +107,10 @@ def _optional_tree_shap(model, x: np.ndarray, feature_names: List[str]) -> Dict[
     except ImportError:
         return {"available": False, "reason": "Optional SHAP package is not installed in this runtime"}
     try:
-        est = getattr(model, "estimator", model)
-        explanation = shap.TreeExplainer(est)(x.reshape(1, -1))
+        # Explain the scoring object. Forest.estimator is an unfitted template;
+        # wrappers may also transform scores relative to an inner estimator.
+        # Unsupported scoring objects must abstain rather than switch targets.
+        explanation = shap.TreeExplainer(model)(x.reshape(1, -1))
         values = np.asarray(explanation.values)
         values = values[0, :, 1] if values.ndim == 3 else values[0]
         return {"available": True, "method": "TreeExplainer", "output_space": "estimator default (raw margin or probability)",

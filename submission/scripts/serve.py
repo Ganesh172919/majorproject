@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
-from common import OUT, CLASSICAL, NEURAL, frame, load_model, scores
+from common import OUT, CLASSICAL, NEURAL, frame, load_model, scores, ModelOutputError
 
 class Claim(BaseModel):
     model_config=ConfigDict(extra='forbid',allow_inf_nan=False)
@@ -37,6 +37,10 @@ class Request(BaseModel):
     claim: Claim
 
 app=FastAPI(title='Claim Fraud Lab',version='1.0.0')
+
+@app.exception_handler(ModelOutputError)
+async def invalid_model_output(request, exc: ModelOutputError):
+    return JSONResponse(status_code=503,content={'detail':'Valid model evidence is unavailable'})
 
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request, exc: RequestValidationError):
@@ -62,6 +66,8 @@ def predict(request:Request):
     sc=float(scores(model(request.scenario,request.model),x,request.model in NEURAL)[0])
     regs=json.loads((OUT/'results/registry.json').read_text())
     threshold=.5 if request.policy=='default' else next(r['threshold'] for r in regs if r['scenario']==request.scenario and r['model']==request.model)
+    if not np.isfinite(threshold) or not 0<=threshold<=1:
+        raise ModelOutputError('Invalid registered operating threshold')
     return dict(model=request.model,scenario=request.scenario,score=sc,threshold=threshold,flag_for_review=sc>=threshold,score_is_calibrated=False,feature_count=x.shape[1])
 
 website_dist = OUT / 'website' / 'dist'

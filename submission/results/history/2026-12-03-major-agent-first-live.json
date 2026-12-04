@@ -1,0 +1,75 @@
+{
+  "recorded_utc": "2026-12-03T14:50:37.836480+00:00",
+  "status": "passed",
+  "cohort": {
+    "cases": 675,
+    "source_positive_labels": 40,
+    "routes": {
+      "ESCALATE_TO_SIU": 40,
+      "ROUTINE_REVIEW": 419,
+      "MANUAL_REVIEW": 216
+    },
+    "statuses": {
+      "verified": 675
+    },
+    "tool_call_histogram": {
+      "3": 41,
+      "1": 441,
+      "2": 193
+    },
+    "reflection_selected": 234,
+    "counterfactual_rechecks_attempted": 275,
+    "counterfactual_rechecks_verified": 275,
+    "referral_matrix": [
+      [
+        419,
+        216
+      ],
+      [
+        0,
+        40
+      ]
+    ],
+    "referral_precision": 0.15625,
+    "referral_recall": 1.0,
+    "referral_f1": 0.2702702702702703
+  },
+  "metadata_mutation_cases": 24,
+  "maximum_score_difference": 0.0,
+  "score_tolerance": 1e-09,
+  "maximum_margin_rounding_difference": 4.9890136718744316e-05,
+  "maximum_grouped_attribution_residual": 0.0003119079589826157,
+  "latency": {
+    "http_p50_ms": 178.79069999980857,
+    "http_p95_ms": 469.12106000163476,
+    "scope": "Sequential authenticated cohort replay, not sustained capacity or a controlled speed comparison."
+  },
+  "scope": "Reused 675-case internal workbook holdout; software evidence checks and human-referral policy, not external fraud accuracy, clinical validation or SOTA superiority.",
+  "limitations": [
+    "Source-label provenance and currency remain unknown.",
+    "Citation membership is not entailment or policy validity.",
+    "SHA-256 content lineage is not identity attestation.",
+    "Counterfactual grids are numerical sensitivity tests, not causal interventions.",
+    "Agent uses one intake XGBoost model; legacy Agent K and its multi-model routing are separate policies."
+  ],
+  "artifact_sha256": {
+    "XGBoost.joblib": "9bc51ca9c3ac6b27bcca73aef4c9b603843acbdefb368a91bafabb719b75763e",
+    "preprocessor.joblib": "ba7d577e1371ef1c0d5a01da2de8d40d6b25d81399af82513f0e33acb68916bf",
+    "audit": "32dce35d4e387f41a9e3a4f1d4de527f0684f9da557d47f177d56b49ff86823a"
+  },
+  "source_sha256": {
+    "Approach-3-Agentic-AI/app/services/evidence_agent.py": "4bd2b27e4a0f82f729198335dc756ad565466354cad63863cb8ee5a22a22ee91",
+    "Approach-3-Agentic-AI/app/api/evidence.py": "9c4033b30af4f74e41543982154fff6fbbb31b30ca1ec8e3a0c72bada6697720",
+    "Approach-3-Agentic-AI/app/main.py": "476f1d0bc87b46e3123b92f5b3b4d09d370444e06668ee5b97262c4a22118ba5",
+    "Approch-1/src/agentic_engine.py": "d98c1b4a4d4d4365651d2585e571f219d1a763dc7fd145fcfb082f3836e22924",
+    "Approch-1/src/claim_intelligence.py": "90efc646c310f8f600a9dca1c1bfce4a74f5910111714980177f2035fd5adb20",
+    "backend/node-api/src/routes/ml.ts": "1b57102cd90981af155350ab6ffa7abcbf91030106bf7bfe173069670cadea5d",
+    "frontend/src/lib/evidence.ts": "9bb82c5464efa7cc278dfb0d8a923515d2624efb2b67add1ebfd91ad1f714b6e",
+    "frontend/src/components/EvidenceInvestigation.tsx": "769f87feef8ae562023744648f631affc5a3019d1e9c4f98e2428b33c3d2e72c",
+    "frontend/src/pages/AgenticPage.tsx": "782e2e8c3efdfd7d2c01a557a95afc56b8c812475825f971c7de756085bc706e",
+    "scripts/verify/verify_major_agent.py": "56de4eef236035a1ac2bd53d177f8a2e800ad6eac75c8e0db66c5c291e56eaa8",
+    "tests/major/test_evidence_agent.py": "9a7c6e8854b9a384f23855030c8dc33f652047bf160620d799b322e545d90d74",
+    "frontend/src/lib/evidence.test.ts": "7141b41c5efc116165c5a8423e884f607f6783d3644e7ae2bf09093a4e9ebceb",
+    "backend/node-api/tests/major-evidence.test.ts": "c4e2bed410af4670dbc8ed5687f1fa634d7277a50930deb20d69d1107611852f"
+  }
+}

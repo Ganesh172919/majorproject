@@ -25,6 +25,8 @@ import torch
 from scipy.special import expit
 
 from app.schemas.claims import ClaimInput, PredictionResponse
+from app.services.classical_service import transform_claim
+from app.services.inference_integrity import InferenceIntegrityError, finite_scalar
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DL_ROOT = PROJECT_ROOT / "Approch-2-DL"
@@ -105,6 +107,8 @@ def _load_model(model_name: str) -> tuple[torch.nn.Module, dict[str, Any]]:
 
     checkpoint = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     input_dim = int(checkpoint.get("input_dim", 29))
+    if input_dim != 29:
+        raise InferenceIntegrityError("Unexpected checkpoint feature contract")
 
     if model_name == "MLP":
         model = MLP(input_dim=input_dim)
@@ -116,7 +120,7 @@ def _load_model(model_name: str) -> tuple[torch.nn.Module, dict[str, Any]]:
         model = TabTransformer(input_dim=input_dim)
     elif model_name == "Autoencoder":
         model = Autoencoder(input_dim=input_dim)
-        model.threshold = float(checkpoint.get("threshold", 0.1))
+        model.threshold = finite_scalar(checkpoint.get("threshold"), positive=True)
     else:
         raise ValueError(f"Unhandled architecture: {model_name}")
 
@@ -148,12 +152,13 @@ def _frame_from_claim(claim: ClaimInput) -> pd.DataFrame:
 
 def predict_dl(claim: ClaimInput, model_name: DLModelName = "MLP") -> PredictionResponse:
     """Run inference using the specified Approach 2 DL model."""
-    preprocessor = _load_preprocessor()
+    return predict_dl_features(transform_claim(claim), model_name)
+
+
+def predict_dl_features(features: np.ndarray, model_name: DLModelName = "MLP") -> PredictionResponse:
+    """Score one shared prepared vector without repeating preprocessing."""
     feature_names = _load_feature_names()
     model, checkpoint = _load_model(model_name)
-
-    raw_frame = _frame_from_claim(claim)
-    features = np.asarray(preprocessor.transform(raw_frame), dtype=np.float32)
     if features.shape != (1, len(feature_names)):
         raise ValueError(f"Preprocessor output shape mismatch: {features.shape}")
     if not np.isfinite(features).all():
@@ -163,14 +168,15 @@ def predict_dl(claim: ClaimInput, model_name: DLModelName = "MLP") -> Prediction
 
     with torch.inference_mode():
         if model_name == "Autoencoder":
-            recon_error = float(model.reconstruction_error(feat_tensor).item())
-            threshold = float(getattr(model, "threshold", 0.1))
+            recon_error = finite_scalar(model.reconstruction_error(feat_tensor).cpu().numpy(), nonnegative=True)
+            threshold = finite_scalar(getattr(model, "threshold", None), positive=True)
             # Normalise to [0, 1] using sigmoid around threshold
             score = float(expit((recon_error - threshold) * 5.0 / max(threshold, 1e-8)))
             is_fraud = recon_error >= threshold
             score_calibrated = False
         else:
             logit = model(feat_tensor)
+            finite_scalar(logit.cpu().numpy())
             score = float(torch.sigmoid(logit).item())
             is_fraud = score >= 0.5
             score_calibrated = False

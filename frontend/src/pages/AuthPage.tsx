@@ -1,3 +1,8 @@
+import { ConsentFields } from "../components/ConsentFields"
+import { AccountRights } from "../components/AccountRights"
+import { emptyConsent } from "../lib/privacy"
+import { apiFetch as fetch, apiErrorMessage } from "../lib/api"
+import { formatMoney, formatPercentPoints, formatDateTime } from "../lib/format"
 import React, { useState, useEffect } from "react"
 import { refreshAuth, signOut as authSignOut, useAuth } from "../lib/auth"
 
@@ -32,12 +37,19 @@ interface SavedChat {
   created_at?: string
 }
 
+type HistoryCursor = { claim?: number; chat?: number }
+
 interface HistoryData {
+  next_before_id?: number | null
+  next_before_chat_id?: number | null
   user?: UserProfile
   claims_count?: number
   claims?: Array<{
+    id?: number
     claim_reference?: string
     claim_amount?: number
+    created_at?: string
+    verdict?: string
     evaluations?: Array<{ model_name: string; fraud_probability: number }>
     agentic_audit?: { agentic_verdict?: string; agentic_risk_pct?: number; agentic_risk_score?: number }
   }>
@@ -47,9 +59,11 @@ interface HistoryData {
 }
 
 export function AuthPage() {
-  const { user: authUser } = useAuth()
+  const { user: authUser, demoAvailable } = useAuth()
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null)
   const [mode, setMode] = useState<"login" | "register">("login")
+  const [historyPages, setHistoryPages] = useState<HistoryCursor[]>([{}])
+  const [historyLoading, setHistoryLoading] = useState(false)
   const [history, setHistory] = useState<HistoryData | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -65,6 +79,7 @@ export function AuthPage() {
   const [regEmail, setRegEmail] = useState("")
   const [regRole, setRegRole] = useState("Fraud Analyst")
   const [regPassword, setRegPassword] = useState("")
+  const [regConsent, setRegConsent] = useState(emptyConsent)
 
   // Sync with global auth state
   useEffect(() => {
@@ -93,15 +108,22 @@ export function AuthPage() {
     }
   }
 
-  const loadHistory = async () => {
+  const loadHistory = async (cursor: HistoryCursor = {}, pages: HistoryCursor[] = [{}]) => {
+    setHistoryLoading(true)
     try {
-      const res = await fetch("/api/claims/my-history", { credentials: "include" })
+      const query = new URLSearchParams({ limit: '50' })
+      if (cursor.claim) query.set('before_id', String(cursor.claim))
+      if (cursor.chat) query.set('before_chat_id', String(cursor.chat))
+      const res = await fetch('/api/claims/my-history?' + query, { credentials: 'same-origin' })
       if (res.ok) {
         const data = await res.json()
         setHistory(data)
+        setHistoryPages(pages)
       }
     } catch {
-      // ignore
+      setError('Saved history is temporarily unavailable.')
+    } finally {
+      setHistoryLoading(false)
     }
   }
 
@@ -119,7 +141,7 @@ export function AuthPage() {
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.detail ?? "Sign in failed. Check credentials.")
+        setError(apiErrorMessage(data, "Sign in failed. Check credentials."))
         return
       }
       setCurrentUser(data.user)
@@ -150,11 +172,12 @@ export function AuthPage() {
           email: regEmail,
           role: regRole,
           password: regPassword,
+          ...regConsent,
         }),
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.detail ?? "Account creation failed.")
+        setError(apiErrorMessage(data, "Account creation failed."))
         return
       }
       setCurrentUser(data.user)
@@ -221,7 +244,7 @@ export function AuthPage() {
             <div style={{ display: "flex", gap: "0.6rem" }}>
               <button
                 type="button"
-                onClick={loadHistory}
+                onClick={() => void loadHistory()}
                 className="btn-primary"
                 style={{ width: "auto", padding: "0.5rem 1rem", fontSize: "0.82rem" }}
               >
@@ -247,18 +270,36 @@ export function AuthPage() {
             </div>
           </div>
 
+          <AccountRights />
+          <div className="history-pagination">
+            <button className="btn-secondary" disabled={historyLoading || historyPages.length <= 1} onClick={() => {
+              const pages = historyPages.slice(0, -1); void loadHistory(pages[pages.length - 1], pages)
+            }}>Newer history</button>
+            <span>Page {historyPages.length}; up to 50 claims and 50 chats per page</span>
+            <button className="btn-secondary" disabled={historyLoading || !(history?.next_before_id || history?.next_before_chat_id)} onClick={() => {
+              const next = { claim: history?.next_before_id ?? 1, chat: history?.next_before_chat_id ?? 1 }
+              void loadHistory(next, [...historyPages, next])
+            }}>Older history</button>
+          </div>
           {/* Saved History Content */}
           <div className="card">
             <h3 style={{ fontSize: "1.05rem", fontWeight: 700, marginBottom: "0.75rem" }}>
-              Saved Fraud Evaluations ({history?.node_evaluations?.length ?? history?.claims?.length ?? 0})
+              Saved Fraud Evaluations ({(history?.node_evaluations?.length ?? 0) + (history?.claims?.length ?? 0)})
             </h3>
             {(!history?.node_evaluations || history.node_evaluations.length === 0) &&
              (!history?.claims || history.claims.length === 0) ? (
               <p style={{ fontSize: "0.85rem", color: "var(--text-muted)", fontStyle: "italic" }}>
-                No claim evaluations saved yet. Run any prediction under Classical ML, Deep Learning, or Agentic AI to save it automatically.
+                No saved claim evaluations. Evaluations submitted through the research portal are stored here. Single-model previews are not automatically saved.
               </p>
             ) : (
               <div style={{ display: "grid", gap: "0.75rem" }}>
+                {(history.claims || []).map((claim, index) => (
+                  <article key={`portal-${claim.id ?? index}`} className="card">
+                    <strong>{claim.claim_reference || `Saved claim ${index + 1}`}</strong>
+                    <p>{formatMoney(claim.claim_amount)} · Study route: {claim.verdict || 'Not recorded'}</p>
+                    <ul>{(claim.evaluations || []).map(evaluation => <li key={evaluation.model_name}>{evaluation.model_name}: {formatPercentPoints((evaluation.fraud_probability * 100), 1)} model score</li>)}</ul>
+                  </article>
+                ))}
                 {(history.node_evaluations || []).map((ev) => (
                   <div
                     key={ev.id}
@@ -278,16 +319,16 @@ export function AuthPage() {
                       <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
                         <strong>{ev.model_name}</strong>
                         <span className={`model-badge ${ev.prediction === "Fraud" ? "badge-ai" : "badge-dl"}`}>
-                          {ev.prediction} ({(ev.fraud_score * 100).toFixed(1)}%)
+                          {ev.prediction} ({formatPercentPoints((ev.fraud_score * 100), 1)})
                         </span>
                         <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>{ev.paradigm}</span>
                       </div>
                       <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
-                        Amount: ${ev.claim_amount?.toLocaleString()} &bull; Age: {ev.patient_age} &bull; Specialty: {ev.provider_specialty} &bull; Type: {ev.claim_type}
+                        Amount: {formatMoney(ev.claim_amount)} &bull; Age: {ev.patient_age} &bull; Specialty: {ev.provider_specialty} &bull; Type: {ev.claim_type}
                       </div>
                     </div>
                     <div style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>
-                      {new Date(ev.created_at).toLocaleString()}
+                      {formatDateTime(ev.created_at)}
                     </div>
                   </div>
                 ))}
@@ -394,7 +435,7 @@ export function AuthPage() {
                   {loading ? "Signing In…" : "🔑 Sign In"}
                 </button>
                 <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", textAlign: "center" }}>
-                  Default research demo: <code>ganesh</code> / <code>iiitdwd2026</code>
+                  {demoAvailable && <>Default research demo: <code>ganesh</code> / <code>iiitdwd2026</code></>}
                 </div>
               </form>
             ) : (
@@ -458,10 +499,11 @@ export function AuthPage() {
                     className="form-input"
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
-                    placeholder="At least 6 characters"
+                    placeholder="At least 8 characters"
                   />
                 </div>
-                <button className="btn-primary" type="submit" disabled={loading}>
+                <ConsentFields value={regConsent} onChange={setRegConsent} />
+                <button className="btn-primary" type="submit" disabled={loading || !regConsent.consent_account || !regConsent.adult_confirmed || !regConsent.notice_version}>
                   {loading ? "Creating Account…" : "✨ Create Account"}
                 </button>
               </form>

@@ -1,0 +1,10 @@
+{
+  "verified_at_utc": "2026-12-04T11:55:39.751233+00:00",
+  "status": "passed",
+  "git_visible_files_scanned": 1059,
+  "private_local_files_checked": 327,
+  "ignored_private_files": 327,
+  "findings": [],
+  "values_redacted": true,
+  "scope": "Recognized provider-key formats, private-key headers, credential/session filenames, local databases and identified claims datasets; compressed documents and PDF text scanned. This is a bounded release check, not proof that arbitrary secrets or PII cannot exist."
+}

@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "submission"
 COMPONENTS = ("Approch-1", "Approch-2-DL", "Approach-3-Agentic-AI", "frontend",
               "backend", "ml-service", "submission", "docs", "documentation", "scripts", "tests")
-ROOT_FILES = {"README.md", "AGENTS.md", "SUBMISSION_VERIFICATION_REPORT.md", ".gitignore",
+ROOT_FILES = {"README.md", "AGENTS.md", "SUBMISSION_VERIFICATION_REPORT.md", ".gitignore", ".gitattributes",
+              ".env.example",
               "Medical_Insurance_Claim_Fraud_Detection_Project_Statement.pdf",
               "CHANGELOG.md", "CODE_OF_CONDUCT.md", "CONTRIBUTING.md", "SECURITY.md", "SUPPORT.md",
               "TEST_INFRA.md", "TEST_READY.md", "llms.txt"}
@@ -97,6 +98,91 @@ def main() -> None:
     for name,sha in presentation['evidence'].items():
         if sha!=hashlib.sha256((OUT/'results'/name).read_bytes()).hexdigest():
             raise ValueError('Report/defense evidence changed since review: '+name)
+    capacity=json.loads((OUT/'results/capacity_final.json').read_text(encoding='utf-8'))
+    consolidated=json.loads((OUT/'results/work_order_verification.json').read_text())
+    if consolidated['status']!='verified_with_limitations' or any(r['failed'] for r in consolidated['checks'].values()):
+        raise ValueError('Current consolidated functional checks must pass')
+    for name,digest in consolidated['evidence_sha256'].items():
+        path=(ROOT/name).resolve()
+        if not path.is_relative_to(ROOT) or hashlib.sha256(path.read_bytes()).hexdigest()!=digest:
+            raise ValueError('Consolidated verification evidence changed: '+name)
+    ai=json.loads((OUT/'results/ai_functionality_check.json').read_text())
+    if ai['status']!='passed' or ai['checkpoint_score_comparisons']!=792:
+        raise ValueError('Independent authenticated AI parity must pass')
+    for name,digest in {**ai['runtime_source_sha256'],**ai['artifact_sha256'],**ai['verifier_sha256']}.items():
+        if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:
+            raise ValueError('AI source/artifact differs from verified runtime: '+name)
+    if document.get('ai_functionality_sha256')!=hashlib.sha256((OUT/'results/ai_functionality_check.json').read_bytes()).hexdigest():
+        raise ValueError('Paper review must bind current independent AI functionality evidence')
+    intelligence_path=OUT/'results/claim_intelligence_check.json'
+    major_path=OUT/'results/major_agent_evaluation.json'
+    publication_path=OUT/'results/publication_study.json'
+    publication=json.loads(publication_path.read_text());publication_sha=hashlib.sha256(publication_path.read_bytes()).hexdigest()
+    publication_check=json.loads((OUT/'results/publication_study_verification.json').read_text())
+    if publication_check['status']!='passed' or publication_check['result_sha256']!=publication_sha:
+        raise ValueError('Checked publication study required')
+    if publication_check['verifier_sha256']!=hashlib.sha256((ROOT/'scripts/verify/verify_publication_study.py').read_bytes()).hexdigest():raise ValueError('Publication verifier changed')
+    for name,digest in {**publication['source_sha256'],**publication['input_sha256']}.items():
+        if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:raise ValueError('Publication source/input changed: '+name)
+    if (ROOT/'frontend/public/data/publication-study.json').read_bytes()!=publication_path.read_bytes():raise ValueError('Website publication evidence differs')
+    pb=json.loads((OUT/'results/publication_browser_check.json').read_text())
+    if pb['status']!='passed' or len(pb['checks'])!=4 or pb['page_errors'] or pb['study_sha256']!=publication_sha:raise ValueError('Fresh publication browser checks required')
+    if document.get('publication_study_sha256')!=publication_sha or presentation.get('publication_study_sha256')!=publication_sha:raise ValueError('Documents must bind publication study')
+    major=json.loads(major_path.read_text())
+    if major['status']!='passed' or major['cohort']['cases']!=675 or major['cohort']['counterfactual_rechecks_verified']!=275:
+        raise ValueError('Major-agent evidence must pass')
+    for name,digest in major['source_sha256'].items():
+        if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:raise ValueError('Major-agent source differs: '+name)
+    for name,relative in [('XGBoost.joblib','submission/models/intake/XGBoost.joblib'),('preprocessor.joblib','submission/models/intake/preprocessor.joblib'),('audit','submission/results/research_audit.json')]:
+        if hashlib.sha256((ROOT/relative).read_bytes()).hexdigest()!=major['artifact_sha256'][name]:raise ValueError('Major-agent artifact differs: '+relative)
+    if (ROOT/'frontend/public/data/major-agent-evaluation.json').read_bytes()!=major_path.read_bytes():raise ValueError('Website major study differs')
+    if document.get('major_agent_sha256')!=hashlib.sha256(major_path.read_bytes()).hexdigest():raise ValueError('Paper must bind major study')
+    intelligence=json.loads(intelligence_path.read_text())
+    if intelligence['status']!='passed' or document.get('claim_intelligence_sha256')!=hashlib.sha256(intelligence_path.read_bytes()).hexdigest():
+        raise ValueError('Current intake intelligence evidence must be bound in paper review')
+    for name,digest in intelligence['evidence_sha256'].items():
+        if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:
+            raise ValueError('Intake intelligence source/artifact changed: '+name)
+    website=json.loads((OUT/'results/website_functional_check.json').read_text())
+    actual_frontend={p.relative_to(ROOT).as_posix() for p in (ROOT/'frontend/src').rglob('*') if p.is_file()}
+    if set(website['source_sha256'])!=actual_frontend:
+        raise ValueError('Frontend source inventory differs from browser verification')
+    for name,digest in website['source_sha256'].items():
+        if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:
+            raise ValueError('Frontend changed after browser verification: '+name)
+    if capacity.get('status')!='verified_with_limitations' or not capacity['load']['all_measured_hold_targets_passed']:
+        raise ValueError('Completed final capacity evidence is required; proposed misses must remain disclosed')
+    if consolidated.get('measured_target_outcomes')!=capacity.get('target_outcomes') or capacity['target_outcomes']['production_ready'] is not False:
+        raise ValueError('Consolidated evidence must preserve measured target outcomes and research-only readiness')
+    india_path=ROOT/'Approch-1/research/india_v1/results/research.json'
+    india_check=json.loads((india_path.parent/'verification.json').read_text())
+    if india_check.get('status')!='passed' or india_check['research_sha256']!=hashlib.sha256(india_path.read_bytes()).hexdigest():
+        raise ValueError('Offline India research changed after score verification')
+    if document.get('india_research_sha256')!=india_check['research_sha256'] or document.get('capacity_sha256')!=hashlib.sha256((OUT/'results/capacity_final.json').read_bytes()).hexdigest():
+        raise ValueError('Paper review does not bind current India/capacity evidence')
+    public_path=india_path.parent/'public_sensitivity.json'
+    public_check=json.loads((india_path.parent/'public_sensitivity_verification.json').read_text())
+    public_sha=hashlib.sha256(public_path.read_bytes()).hexdigest()
+    if public_check['status']!='passed' or public_check['result_sha256']!=public_sha or document.get('public_sensitivity_sha256')!=public_sha:
+        raise ValueError('Paper review must bind independently replayed public-source sensitivity')
+    if presentation.get('public_sensitivity_sha256')!=public_sha:
+        raise ValueError('Report and defense review must bind current public-source sensitivity')
+    public=json.loads(public_path.read_text())
+    snapshot=ROOT/'Approch-1/research/india_v1/public_sources/public_evidence.json'
+    if public['public_snapshot_sha256']!=hashlib.sha256(snapshot.read_bytes()).hexdigest():
+        raise ValueError('Public-source snapshot changed since sensitivity replay')
+    if (ROOT/'frontend/public/data/public_sensitivity.json').read_bytes()!=public_path.read_bytes() or (ROOT/'frontend/public/data/public_evidence.json').read_bytes()!=snapshot.read_bytes():
+        raise ValueError('Website public evidence differs from reviewed research')
+    tls=OUT/'results/tls_transport_check.json'
+    transport=json.loads(tls.read_text())
+    if (transport['status']!='passed' or len(transport['checks'])!=8 or not all(c['passed'] for c in transport['checks'])
+            or document.get('tls_transport_sha256')!=hashlib.sha256(tls.read_bytes()).hexdigest()):
+        raise ValueError('Paper review must bind the eight verified loopback HTTPS checks')
+    for name,digest in transport['runtime_source_sha256'].items():
+        if hashlib.sha256((ROOT/name).read_bytes()).hexdigest()!=digest:
+            raise ValueError('TLS runtime source changed since verification: '+name)
+    if hashlib.sha256((ROOT/'scripts/verify/verify_platform_tls.py').read_bytes()).hexdigest()!=transport['verifier_sha256']:
+        raise ValueError('TLS verifier changed since its live run')
     files = [path for name in COMPONENTS for path in (ROOT / name).rglob("*")
              if include(path, archive, manifest_path)]
     files.extend(path for path in ROOT.iterdir() if path.name in ROOT_FILES

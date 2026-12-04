@@ -1,249 +1,141 @@
 \documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage{graphicx,booktabs,url}
 \begin{document}
-\title{Healthcare Claims Fraud Detection: A Verified Internal Benchmark and Auditable Review Workflow}
-\author{\IEEEauthorblockN{J. Ganesh, B. Varshith, M. Jagadeshwar}\IEEEauthorblockA{IIIT Dharwad, India\\Faculty adviser: Prof. Ramesh Athe}}
+\title{Auditable Claim-Review Agents: Matched Policy Ablations and Explanation-Integrity Stress Tests}
+\author{\IEEEauthorblockN{J. Ganesh, B. Varshith, M. Jagadeshwar}\IEEEauthorblockA{IIIT Dharwad, India}}
 \maketitle
-Abstract - We connect classical machine learning, compact tabular neural networks, bounded investigation tools and decision support in a local healthcare-claims prototype. A supplied workbook contains 4,500 claims and 270 fraud labels. We verify 32 model-regime checkpoints and 128 stored metric rows against source rows, train-only preprocessing and validation-selected thresholds. The validation-selected intake Random Forest attains test F1 0.9873, average precision 1.0000 and recall 0.975 (39/40 fraud labels), with 0 false positives. A separate replay of eleven legacy checkpoints retains the Autoencoder failure (F1 0.0299) and distinguishes score classification from review referrals. Historical test reuse, unverified clinical provenance and a single source workbook limit inference. A post-hoc depth-two amount/income rule matches all workbook labels, revealing a strong shortcut risk. The contribution is an auditable internal benchmark and reproducible engineering demonstration; external fraud-detection superiority and operational savings are not established. A supplementary three-seed TabM ensemble attains intake F1 0.9639 and chronological F1 0.9863 under a fixed local training protocol.
-
-Index Terms - Healthcare claims, imbalanced classification, tabular learning, target leakage, reproducibility, human review.
-
+\begin{abstract}
+Tool-using claim-review systems can produce consistent explanations while increasing review workload or accepting coherent false evidence. We study these distinctions in a bounded, deterministic agent using a frozen 28-feature intake XGBoost model. Eight fixed routing policies are compared on the same 675 validation and 675 previously inspected test cases. The full policy refers 256 test cases versus 41 at the model threshold; both refer all 40 source-positive labels. Removing rules reduces legitimate-labelled referrals by 157; removing uncertainty deferral reduces them by 41, while removing the score-weighted cost gate changes none. Fifteen controlled evidence-fault families on 24 existing balanced cases compare unchecked evidence, arithmetic checks and the complete agent. Nine single-invariant fault families trigger rejection, but balanced attribution changes, same-ID clause substitution and coordinated score forgery remain accepted. Optional recheck failures are evaluated only when that stage executes. A simple sum-preserving construction explains why additive consistency cannot establish attribution truth. The contribution is a reproducible analysis of policy workload and verification boundaries, rather than a new fraud classifier. Unknown label provenance, historical test reuse and absent independent clinical review preclude external accuracy or state-of-the-art claims.
+\end{abstract}
+\begin{IEEEkeywords}
+Agent evaluation, explainability, healthcare claims, human review, reproducibility, verification.
+\end{IEEEkeywords}
 \section*{I. INTRODUCTION}
+A claim-review agent combines predictive scores, heuristic rules, uncertainty and explanatory text. These outputs answer different questions: whether a source label is recovered, how many records reach a reviewer, and whether displayed evidence is internally consistent. A successful tool call or attractive explanation does not establish any of these other properties. Treating them as one accuracy measure can conceal both excessive referrals and unsupported explanations.
 
-Claim triage requires a useful ranking of suspicious records and an explicit account of the resulting review workload. A model that identifies more positive labels can also send more legitimate claims for investigation. For this workbook, an always-legitimate classifier achieves 94\% accuracy while finding no fraud labels. Precision-recall measures therefore accompany confusion counts and ROC AUC [1].
+We evaluate a local major-project platform with separate inference, portal, gateway and agent services. The agent requests actual model evidence and conditionally rescores displayed numerical candidates through the same frozen model. It has structured evidence-linked rationale and no language-model call. We ask RQ1: which routing components change label-based review workload when model evidence is fixed? RQ2: which controlled evidence errors are rejected by arithmetic checks, and which coherent corruptions remain invisible?
 
-We study three questions: how predictive performance changes when undocumented cohort information or claim amount is removed; how classical and compact neural models compare under shared partitions; and how deterministic review tools change referrals relative to a model score. These are internal research questions. The dataset lacks the independently adjudicated clinical records needed to establish real fraud, medical necessity or savings.
+Our contributions are a fixed eight-policy matched comparison with paired conditional uncertainty; a fifteen-family fault study with explicit stage eligibility and clean controls; and an executable failure construction showing the limits of additive and reference checks. These are measurement and engineering contributions. We do not propose a new classifier, a new SHAP algorithm or a cryptographic authentication method. Reused internal data cannot establish clinical effectiveness or superiority over external benchmarks.
 
-Our contributions are a checked feature and split contract, a replayable four-regime model comparison, and a review workflow that preserves model, rule and provider provenance. We report negative results and uncertainty rather than equating a completed demonstration with correct adjudication.
+\section*{II. RELATED WORK AND EVALUATION SCOPE}
+SHAP formalizes additive feature attribution [1]. Additivity is a useful software invariant but does not alone establish that contributions came from the claimed model. Saliency sanity checks show why explanatory appearance is insufficient [2]; our injected evidence faults are distinct from their model-parameter and label-randomization experiments. We therefore report numerical reconstruction and evidence-corruption outcomes separately from clinical explanation quality.
 
-\section*{II. RELATED WORK AND COMPARISON SCOPE}
+ReAct interleaves language-model reasoning and actions [3], while tau-bench evaluates tool-agent-user interaction and repeated reliability [4]. Our deterministic planner is neither an LLM ReAct reproduction nor a matched competitor on those benchmarks. The Agentic Benchmark Checklist emphasizes valid task setup and outcome measurement [5]. We apply that principle by separating rejection, partial unverified results, accepted corruption and unexecuted stages. Constructed controls are not sampled attack prevalence or an external security benchmark.
 
-Random forests [3] and XGBoost [4] supply strong nonlinear tabular baselines. Neural architectures require comparisons that control preprocessing, model selection and data access; architecture complexity alone does not establish better generalization [5]. The project's attention model is inspired by TabTransformer [6], but projects all encoded features rather than reproducing the original categorical-token design exactly.
+XGBoost supplies the frozen tabular scorer [6]. The broader project retains a separately selected intake RandomForest (F1 0.9873), a three-seed official TabM comparator (intake F1 0.9639; chronological F1 0.9863) [7], and the negative Autoencoder result (F1 0.0299). These earlier model experiments are supporting context, not agent-component ablations. Applicable transparency practices from TRIPOD+AI motivate explicit source, selection and validation reporting [8]; we do not claim a complete clinical reporting assessment.
 
-TabPFN is a pretrained tabular foundation model evaluated on small-data tasks [8]. TabM studies parameter-efficient ensembling of MLPs [9]. We evaluate the authors' TabM implementation with train-only numerical embeddings, three fixed seeds and a CPU-constrained configuration in Section IV-D. TabPFN remains unmeasured here. This is a within-workbook comparison, not a reproduction of the original TabM benchmark or an external state-of-the-art performance claim.
+\section*{III. SYSTEM, DATA AND TRUST BOUNDARIES}
+\subsection*{A. Fixed model and source partitions}
+The supplied workbook has 4,500 rows, 270 fraud labels and nineteen columns, without missing cells or duplicate full rows. Source institution, label adjudication, actual currency, permissions and clinical authenticity are undocumented. The seed-42 stratified partitions contain 3,150 training rows, 675 validation rows (41 positives) and 675 test rows (40 positives). Both latter partitions have been inspected in prior project analyses; the new analysis plan fixes comparisons before this computation, not before first access to the data.
 
-ReAct motivates interleaving model reasoning and tools [7]. Here the measured investigator is a bounded local workflow; optional language models narrate aggregate evidence. A tool trace documents execution. It does not independently establish clinical reasoning or explainability correctness. Leakage prevention is an experimental requirement rather than a consequence of the chosen model family [2].
+ClaimStatus is post-adjudication and never enters preprocessing. ClaimLegitimacy is an outcome only; ClaimID, PatientID and ProviderID are excluded. The historical 29-feature contract is retained for other services. This study uses the 28-feature intake preprocessor without Cluster, whose provenance is unknown. A post-hoc two-field tree matches all 4,500 labels with PatientIncome <= 52,776.375 and ClaimAmount > 7,462.89990234375. This in-sample shortcut limits interpretation of high internal F1; it is not held-out clinical performance or proof of data origin.
 
-\section*{III. DATA AND EXPERIMENTAL PROTOCOL}
+Every policy consumes the same fixed intake XGBoost score, saved validation-F1 threshold, raw/served score transformation, empirical class-conditional set parameters and study rules. No model is trained, no served checkpoint changes and no threshold is selected from these new results. Validation already supported model selection and uncertainty fitting, so its policy results are development diagnostics. Test results are explicitly retrospective.
 
-\section*{A. Source, labels and feature availability}
+\subsection*{B. Bounded investigation and human handoff}
+The gateway authenticates a session, converts INR presentation money using the fixed demonstration factor 83 and whitelists ten raw intake fields. Approach 3 calls a fixed loopback Approach 1 tool for the frozen model, grouped TreeSHAP, uncertainty, counterfactual grid candidates, rules and study clauses. Full-precision decision values are separate from rounded display scores. The service verifies the feature contract, threshold decision, declared artifact fingerprints, margin reconstruction, set membership and rationale references. Model weights remain owned by Approach 1.
 
-The workbook has 4,230 Legitimate and 270 Fraud labels, 19 columns, no missing cells and no duplicate full rows. Dates span 2022-07-09 to 2024-07-08. Clinical origin, label adjudication, currency and redistribution rights are undocumented. We use 'fraud label' and 'dataset units'; hash agreement identifies the supplied file without authenticating its origin. Patient and provider identifiers are unique within this source, which also limits analysis of repeated-person or provider effects.
-
-ClaimStatus is post-adjudication information and is excluded. ClaimID, PatientID, ProviderID, DiagnosisCode, ProcedureCode and ProviderLocation are excluded from model vectors. ClaimLegitimacy is used only as a training outcome or an evaluation label. Calendar year, month and weekday are deterministic expansions of ClaimDate. Numeric imputation and scaling and categorical imputation and one-hot encoding are fitted on training rows.
-
-The baseline includes Cluster, whose construction and intake availability are unknown. Cluster 1 contains 267 of 270 fraud labels. This association motivates a removal experiment; it does not by itself prove how the variable was created. The intake, no-amount and chronological regimes exclude Cluster.
-
-An independently replayed post-hoc diagnostic fits a depth-two tree on ClaimAmount and PatientIncome using all 4,500 rows. It reproduces every observed label with PatientIncome <= 52,776.375 and ClaimAmount > 7,462.89990234375. This in-sample separation is not held-out rule performance or proof of synthetic origin. Near-perfect model scores can reflect recovery of this simple source-specific shortcut.
-
-Table 1. Verified regimes and test populations
-
-\begin{table}[ht]\centering\scriptsize
-\begin{tabular}{llll}
-\toprule
-Regime & Features & Train/val/test & Test fraud\\
-baseline & 29 & 3150/675/675 & 40\\
-intake & 28 & 3150/675/675 & 40\\
-no amount & 27 & 3150/675/675 & 40\\
-temporal & 28 & 3152/677/671 & 37\\
-\bottomrule\end{tabular}\end{table}
-\section*{B. Partitions and model-selection policy}
-
-Baseline, intake and no-amount runs use identical stratified random partitions with seed 42: 70\% training, 15\% validation and 15\% test. The temporal run sorts by date and keeps an entire date on one side of each boundary. Its cutoffs are 2023-11-21 and 2024-03-10. Chronological testing addresses a later window within the same source and does not provide external validation.
-
-The shared experiment evaluates five classical models and three PyTorch architectures in each regime. For every checkpoint, the operating threshold maximizes validation F1; equal maxima choose the larger threshold. Intake model selection ranks validation AP rounded to twelve decimals, then validation F1, then a declared model order. Test metrics do not select the deployment checkpoint. Earlier project analyses have already inspected the random test set, so all reported comparisons are retrospective. A validation-only rule cannot undo historical test reuse.
-
-\section*{C. Learners and fitting}
-
-The shared classical suite uses balanced Logistic Regression, a 300-tree balanced Random Forest, XGBoost with 100 trees, depth 6, learning rate 0.3 and a training-derived positive weight, an RBF SVM, and balanced histogram gradient boosting with 100 iterations. The shared SVM applies a sigmoid to its decision margin; this bounded score is not fitted probability calibration. The separate legacy SVC checkpoint uses predict\_proba and must not be confused with this shared-experiment implementation.
-
-The neural suite comprises an MLP, a residual MLP with two width-64 residual blocks, and a 1D CNN with two kernel-3 convolutions (8 and 16 channels) followed by a dense head. Weighted binary cross-entropy uses the negative-to-positive ratio from training labels. AdamW uses learning rate 0.001, weight decay 0.0001 and batch size 128. Training runs at most 100 epochs with patience 15; validation AP selects the saved state. Convolution assumes locality in the encoded feature order, although that order has no established clinical spatial meaning.
-
-\section*{D. Metrics and uncertainty}
-
-For binary predictions, precision = TP/(TP+FP), recall = TP/(TP+FN), and F1 = 2TP/(2TP+FP+FN). ROC AUC measures score ranking across classes; AP is stepwise average precision, not automatically trapezoidal area under a plotted precision-recall curve. We recompute AUC independently using tied score ranks and AP using precision at score-group endpoints. Exact two-sided binomial intervals describe recall uncertainty conditional on the observed labels. They do not include dataset provenance error or insurer-to-insurer variation.
-
-\section*{IV. VERIFIED MODEL RESULTS}
-
-\section*{A. Intake selection and held-out errors}
-
-The validation policy selects intake RandomForest at threshold 0.416667. On 675 test rows with 40 positive labels, it yields TP=39, FP=0, FN=1 and TN=635; precision is 1.0000, recall 0.9750, F1 0.9873, AP 1.0000 and ROC AUC 1.0000. The exact recall interval is [0.8684, 0.9994]. Perfect test AP is compatible with a false negative at the validation-chosen operating threshold, because ranking and thresholded classification answer different questions.
-
-Table 2. Intake test at validation-selected thresholds
-
-\begin{table}[ht]\centering\scriptsize
-\begin{tabular}{llll}
-\toprule
-Model & TP/FP/FN & F1 & AP\\
-LogisticRegression & 37/24/3 & 0.7327 & 0.8525\\
-RandomForest & 39/0/1 & 0.9873 & 1.0000\\
-XGBoost & 40/1/0 & 0.9877 & 1.0000\\
-SVM & 32/11/8 & 0.7711 & 0.8181\\
-GradientBoosting & 39/0/1 & 0.9873 & 0.9765\\
-MLP & 37/13/3 & 0.8222 & 0.8866\\
-ResidualMLP & 37/12/3 & 0.8315 & 0.8765\\
-CNN1D & 32/1/8 & 0.8767 & 0.9667\\
-\bottomrule\end{tabular}\end{table}
 \begin{figure}[ht]\centering
-\includegraphics[width=\columnwidth]{figures/verified_intake_pr.png}
+\includegraphics[width=\columnwidth]{figures/publication_evidence_path.pdf}
+\caption{Implemented evidence path. Each layer checks a different property. The critic assumes its local model source is trusted; an unkeyed content digest is not source authentication.}
 \end{figure}
-Fig. 1. Intake precision-recall curves from saved test scores. The dashed line is the test prevalence, 40/675. AP in the legend uses stepwise average precision.
+When uncertainty, model flags or study rules warrant inspection, the planner independently rescores up to two displayed candidate changes. It admits at most three model-tool requests within twelve elapsed seconds, with five-second socket-I/O timeouts. These are admission/I/O controls, not a hard real-time bound against malicious slow streaming. Critical inconsistency, revoked authentication or changed lineage aborts without a recommendation. Optional recheck failure remains partial and unverified. All routes require a human; no automatic approval, denial or payment is performed.
 
-\section*{B. Feature availability and chronological sensitivity}
+The browser verifies the original canonical JSON bytes and their parsed contents before display. Edited inputs invalidate stale evidence, and late or altered responses are rejected. All twelve grouped attributions are now displayed. These controls support content integrity and arithmetic consistency; neither signed identity, policy entailment nor clinician-rated explanation quality is established.
 
-Removing both Cluster and ClaimAmount gives Random Forest F1 0.3636 and AP 0.2066. This is predictive sensitivity under a particular feature regime. It does not show that amount causes fraud. Models and thresholds are refitted within each regime, so the ablation estimates the performance attainable under the corresponding information restriction rather than a single-feature perturbation of one fixed model.
+\section*{IV. MATCHED EXPERIMENTAL DESIGN}
+\subsection*{A. Routing policies and estimands}
+Eight fixed policies use identical claims and model evidence: model threshold only; high-severity claim rules only; model-or-high-rule; model-or-uncertainty; the existing full policy; and the full policy separately without cost proxy, rules or uncertainty deferral. For removal experiments, the corresponding gate is disabled while all other inputs and routing code stay fixed. The cost proxy is score times claimed amount compared with the saved assumed review cost; it is not a validated expected loss. The ablations are research controls and do not replace live routing.
 
-Table 3. Test F1 by regime, each at its own validation threshold
+Any non-routine route counts as referral. We report source-label TP, FP, FN and TN, referral count, precision, recall, F1 and the legitimate-labelled referral rate. The three primary contrasts subtract each single-component removal from full routing. We draw 2,000 paired, class-stratified row bootstrap samples with seed 20261204. The same sampled rows are used for both policies in a contrast. Percentile intervals are conditional on fixed models, thresholds and labels; they exclude retraining, selection, source-label error and external-domain uncertainty. We do not optimize a new policy on these results or infer clinical savings.
 
-\begin{table}[ht]\centering\scriptsize
-\begin{tabular}{lllll}
+\subsection*{B. Evidence-fault interventions and eligibility}
+We reuse 24 test cases, twelve from each class in fixed source order. Clean evidence is obtained from the actual local assessor. We compare an explicitly constructed unchecked pass-through control, the existing arithmetic verifier alone, and the complete unchanged bounded agent. The first nine fault families alter one checked invariant: NaN score, inconsistent threshold flag, wrong feature count, absent model hash, unbalanced contribution, wrong margin, foreign claim binding, filled empirical set or unavailable clause reference.
+
+Three further families preserve checked structure: equal-and-opposite attribution changes; substituted clause text under the same valid identifier; and a coordinated false score, margin and prediction set carrying the unchanged declared model hashes. Three optional-stage faults simulate a timeout, changed model lineage or a candidate that fails to cross the threshold. They apply only to the seventeen selected cases whose clean agent actually plans a recheck. A gate that never executes that stage receives no defence credit. Unchanged and JSON-round-trip controls must both succeed.
+
+Outcomes distinguish rejection, partial/unverified output, corrupted evidence accepted, not exercised and unexpected execution error. A partial result containing corrupt initial evidence is still accepted corruption. Multiple faults share the same cases; their counts are not independent clinical trials. The fault roster and policy contrasts were fixed in the analysis protocol. No new patient records, dataset download or cloud call is involved.
+
+\subsection*{C. A sum-preserving failure construction}
+Consider a critic checking that a base value plus feature contributions reconstructs a model margin and that the sigmoid margin matches a declared raw score. With at least two contribution groups, add any finite delta to one group and subtract it from another. The total, margin and raw-score relationship remain unchanged, although the attribution vector differs. Updating the corresponding direction labels preserves those labels too. Our grouped twelve-field fault implements this construction. This is a simple invariant counterexample, not a new SHAP or cryptographic theorem.
+
+Similarly, reference membership checks cannot detect changed text under an existing clause ID. A source controlling all score, attribution and set fields can create a coherent false packet and a matching new content digest. This does not break SHA-256 collision resistance: the trusted-source assumption has failed. Independent frozen-model comparison or authenticated evidence provenance is a different assurance layer from self-consistency.
+
+\section*{V. RESULTS}
+\subsection*{A. Review workload on matched source cases}
+\begin{table}[ht]\centering
+\caption{Same-model policy workload; source-label metrics, not external accuracy}
+\resizebox{\columnwidth}{!}{\begin{tabular}{llllll}
 \toprule
-Model & Base & Intake & No amount & Temporal\\
-LogisticRegression & 0.7835 & 0.7327 & 0.3191 & 0.7397\\
-RandomForest & 0.9750 & 0.9873 & 0.3636 & 1.0000\\
-XGBoost & 0.9877 & 0.9877 & 0.3524 & 1.0000\\
-SVM & 0.8974 & 0.7711 & 0.3041 & 0.7619\\
-GradientBoosting & 0.9873 & 0.9873 & 0.3636 & 1.0000\\
-MLP & 0.9136 & 0.8222 & 0.3077 & 0.6957\\
-ResidualMLP & 0.9286 & 0.8315 & 0.3438 & 0.7229\\
-CNN1D & 0.9268 & 0.8767 & 0.2788 & 0.8108\\
-\bottomrule\end{tabular}\end{table}
+Policy & Val ref. & Val F1 & Test ref. & Test FP & Test F1\\\midrule
+Model only & 41 & 1.0000 & 41 & 1 & 0.9877\\
+High rules only & 215 & 0.3203 & 215 & 175 & 0.3137\\
+Model or high rule & 215 & 0.3203 & 215 & 175 & 0.3137\\
+Model or uncertainty & 103 & 0.5694 & 99 & 59 & 0.5755\\
+Full policy & 250 & 0.2818 & 256 & 216 & 0.2703\\
+Without cost proxy & 250 & 0.2818 & 256 & 216 & 0.2703\\
+Without rules & 103 & 0.5694 & 99 & 59 & 0.5755\\
+Without uncertainty & 215 & 0.3203 & 215 & 175 & 0.3137\\
+\bottomrule\end{tabular}}
+\end{table}
+On the reused test set, model-threshold referral has TP40, FP1 and FN0, whereas the full policy has TP40, FP216 and FN0 (F1 0.2703). Thus 215 additional legitimate-labelled cases reach review without another source-positive label. Validation similarly changes from 41 to 250 referrals with all 41 positives retained. This is label-based workload accounting, not a judgment of clinical necessity or real investigator value.
+
+Removing the cost proxy changes no referral in either partition. Removing rules reduces test legitimate referrals from 216 to 59; removing uncertainty deferral reduces them to 175. These are overlapping gates, so marginal reductions cannot be added as independent contributions. Every tested policy retains all source positives here. That result is conditional on this shortcut-prone workbook; it provides no guarantee that removing a safety gate preserves recall on new institutions or adjudicated claims.
+
 \begin{figure}[ht]\centering
-\includegraphics[width=\columnwidth]{figures/verified_regime_f1.png}
+\includegraphics[width=\columnwidth]{figures/publication_paired_workload.pdf}
+\caption{Full-policy minus component-removal differences in legitimate-labelled referral rate. Bars are 95\% paired class-stratified bootstrap intervals, conditional on fixed source labels and model. This is not a causal deployment effect.}
 \end{figure}
-Fig. 2. Paired feature-regime comparison for eight model families. Random regimes share rows; the temporal test has a different later population. Every bar uses its regime's validation threshold.
+The test rules contrast is 24.72 percentage points, with conditional 95\% interval [21.57, 28.03]. The zero cost-proxy contrast is redundancy in these observed partitions, not a proof of irrelevance on every input. The separate original major-agent replay still verifies 675 model-evidence packets and all 275 displayed numerical crossings, with maximum independent checkpoint score delta zero.
 
-Strong temporal tree scores should be interpreted alongside the same-workbook sampling process and the small number of positive labels. Calendar separation alone cannot exclude common data-generation rules. External payer, hospital and time-window tests are needed before drawing a transportability conclusion.
-
-\section*{C. Legacy models and retained negative results}
-
-A separate current replay evaluates six scikit-learn/XGBoost models and five PyTorch checkpoints under the legacy 29-feature contract. They are different artifacts from the shared-regime suite. Supervised legacy rows use threshold 0.5; the Autoencoder uses its saved reconstruction cutoff. Its reconstruction error is an anomaly ranking score, not a calibrated fraud probability. The attention comparator is labelled TabTransformer in the software for continuity, with the implementation qualification in Section II.
-
-Table 4. Current legacy replay on 675 rows
-
-\begin{table}[ht]\centering\scriptsize
-\begin{tabular}{lllll}
+\subsection*{B. Corruption rejection and retained blind spots}
+\begin{table}[ht]\centering
+\caption{Controlled fault outcomes. A = corruption accepted; R = rejected; P = partial/unverified; dash = stage not exercised. N counts eligible case-family pairs.}
+\resizebox{\columnwidth}{!}{\begin{tabular}{lllll}
 \toprule
-Model & TP & FP & FN & F1\\
-LogisticRegression & 40 & 24 & 0 & 0.7692\\
-RandomForest & 39 & 0 & 1 & 0.9873\\
-XGBoost & 40 & 1 & 0 & 0.9877\\
-SVM & 36 & 3 & 4 & 0.9114\\
-GradientBoosting & 40 & 1 & 0 & 0.9877\\
-DenseMLP & 37 & 6 & 3 & 0.8916\\
-MLP & 39 & 7 & 1 & 0.9070\\
-ResidualMLP & 34 & 5 & 6 & 0.8608\\
-CNN1D & 40 & 8 & 0 & 0.9091\\
-TabTransformer & 40 & 8 & 0 & 0.9091\\
-Autoencoder & 1 & 26 & 39 & 0.0299\\
-AgentK & 40 & 2 & 0 & 0.9756\\
-DecisionRules & 40 & 145 & 0 & 0.3556\\
-\bottomrule\end{tabular}\end{table}
-The legacy Autoencoder detects one of forty positive labels and produces 26 false positives: F1 0.0299, AP 0.0523. Reconstruction novelty is poorly aligned with the workbook labels in this experiment. This negative result is retained. Choosing a different threshold after inspecting test labels would invalidate the stated operating-policy comparison.
+Fault set & N & Unchecked & Arithmetic & Full agent\\\midrule
+Single invariant (9) & 216 & A216 & R216 & R216\\
+Balanced attribution & 24 & A24 & A24 & A24\\
+Same-ID clause text & 24 & A24 & A24 & A24\\
+Coordinated forgery & 24 & A24 & A24 & A24\\
+Optional timeout & 17 & - & - & P17\\
+Changed lineage & 17 & - & - & R17\\
+False crossing & 17 & - & - & P17\\
+\bottomrule\end{tabular}}
+\end{table}
+Each checker accepts all 48 clean/control observations. Both arithmetic and full-agent checks reject the 216 eligible observations across the nine single-invariant families. All three checkers accept all 72 balanced-attribution, substituted-clause and coordinated-forgery observations. The complete agent rejects seventeen lineage changes and marks seventeen timeouts plus seventeen false crossings partial/unverified. The other controls do not execute optional tools; those cells are not successful defences. No unexpected study execution error occurred.
 
-\section*{D. Predeclared modern TabM comparison}
+The complete agent adds conditional candidate rechecks and lineage monitoring, while its initial arithmetic checks share the same limits as the gate-only control. A content proof generated after a false source response can be valid for false content. The result supports a narrow claim: checked invariants detect specified inconsistencies. It does not support source authentication, explanation entailment, adversarial security certification or calibrated fraud probability.
 
-The supplementary experiment uses tabm 0.0.3 and rtdl\_num\_embeddings 0.0.12 from hash-verified official packages. The intake and temporal partitions, source rows and feature information are identical to the shared comparison. Stored one-hot fields are inverted to categorical indices without refitting on test data. Six numerical fields use piecewise-linear embeddings with up to 16 training-quantile bins and dimension 8. TabM uses 16 efficient ensemble members, two width-128 blocks and dropout 0.1. The small configuration controls CPU cost and is not a full hyperparameter search over the published method.
+\section*{VI. REPRODUCIBILITY, SYSTEM CHECKS AND LIMITATIONS}
+The public protocol, aggregate receipt and independent verifier bind workbook, frozen model/preprocessor, audit configuration and analysis source hashes. Nine new numerical/fault-oracle tests include rejection of changed metrics and denominators. Data-free contract tests exercise the failure construction without patient records. Exact 1,350-case policy replay requires the separately authorized workbook; row-level responses and cached claims stay outside Git and the shareable package. Source origin and redistribution permission remain unverified, limiting independent dataset access.
 
-Training seeds 42, 43 and 44 were declared before scoring test rows. AdamW uses learning rate 0.002 and weight decay 0.0003; the epoch cap, batch size and patience are 100, 128 and 15. Weighted BCE is averaged over independent member losses. Inference averages member probabilities, not logits. Validation AP selects the earliest best epoch. Every seed receives a validation-F1 threshold. The predeclared seed ensemble averages all three probabilities and selects its own threshold on the corresponding validation mean.
+Separate software checks match 792 scores from eleven frozen checkpoints, 32 HTTP rule-boundary checks and sixteen gateway fallback boundaries. Another 24 mounted Claim Intelligence cases verify 48 two-decimal counterfactual grids and 32 displayed crossings. A retrospective set diagnostic preserves 64 empty and 611 singleton sets among 675 reused cases, with 611 true-label inclusions; reused validation provides no independent coverage guarantee. The comparative supplement reproduces 32 shared checkpoints, six TabM checkpoints and 425 in-memory repeated-CV fits. These are distinct protocols, not new fault-study observations.
 
-Table 5. Matched internal modern-method comparison
+The retained v4 system workload used 1,000 fixture accounts, 100 active users, a 120-second ramp and 600-second hold: 7564 HTTP responses, zero errors and 0.611 GiB sampled service working set. All 332 investigator packets passed content/claim checks; hold p95 was 267.70 ms. Three later 50-login bursts met five-second p95, worst 2.59 seconds; earlier misses remain historical. This manuscript/UI revision has fresh functional checks, not a new sustained performance measurement. Eight loopback HTTPS checks passed with public fixtures and client-local trust; deployment identity remains unverified.
 
-\begin{table}[ht]\centering\scriptsize
-\begin{tabular}{lllll}
-\toprule
-Regime & Model / seed & F1 & AP & Brier\\
-intake & TabM 42 & 0.9750 & 0.9988 & 0.0095\\
-intake & TabM 43 & 0.9639 & 0.9983 & 0.0088\\
-intake & TabM 44 & 0.9524 & 1.0000 & 0.0059\\
-intake & TabM ensemble & 0.9639 & 1.0000 & 0.0079\\
-intake & Random Forest & 0.9873 & 1.0000 & 0.0058\\
-temporal & TabM 42 & 1.0000 & 1.0000 & 0.0025\\
-temporal & TabM 43 & 0.9863 & 0.9986 & 0.0076\\
-temporal & TabM 44 & 0.9863 & 1.0000 & 0.0022\\
-temporal & TabM ensemble & 0.9863 & 1.0000 & 0.0035\\
-temporal & Random Forest & 1.0000 & 1.0000 & 0.0049\\
-\bottomrule\end{tabular}\end{table}
-For intake, single-seed test F1 has mean 0.9637 and sample SD 0.0113. The seed ensemble has TP=40, FP=3, FN=0 and TN=632. Its F1 difference from the same-regime Random Forest is -0.0235; the paired stratified 95\% bootstrap interval is [-0.0698, +0.0256]. The AP difference is 0.0000, interval [0.0000, 0.0000].
+The broader India interface separately fetched 23 national observations; those aggregates contain no independently labelled individual fraud claims. An existing synthetic-case sensitivity used GDP PPP 20.452242, not a medical-claim exchange rate. Runtime factor 83 is a demonstration mapping, not verified source currency. Original ledger reconciliation, privacy notice approval and deployment controls remain operator responsibilities. No legal compliance, clinical approval or production insurance readiness is claimed.
 
-For temporal, single-seed test F1 has mean 0.9909 and sample SD 0.0079. The seed ensemble has TP=36, FP=0, FN=1 and TN=634. Its F1 difference from the same-regime Random Forest is -0.0137; the paired stratified 95\% bootstrap interval is [-0.0423, 0.0000]. The AP difference is 0.0000, interval [0.0000, 0.0000].
-
-The 1,000 paired bootstrap replicates hold class counts, fitted models and thresholds fixed. They describe conditional test-sampling uncertainty, not variability from retraining or deployment elsewhere. Brier scores summarize squared probability error; low Brier or ECE values do not establish external calibration. No new checkpoint replaces the deployed Random Forest based on these reused test outcomes. All six checkpoints, seed histories, protocol and independent replay report accompany the submission.
-
-\section*{E. Supplementary repeated cross-validation}
-
-A supplementary five-times-five stratified CV experiment fits 17 configurations per outer fold (425 in-memory fits). Within each outer training partition, 80\% fits the model and 20\% selects its threshold and isotonic mapping; the outer test fold is excluded. This uses new classical configurations, not the frozen checkpoints or an equal-budget comparison with TabM. RandomForest mean AP is 0.9994 for intake, 0.2642 without amount, 0.2470 without income, and 0.0704 without both. The two-field depth-two comparator has mean AP 0.9901. Fold records, corrected intervals and all configurations appear in RESEARCH\_AUDIT.md. Cost reductions there are assumption-based simulations, conformal-style coverage is empirical after validation reuse, and subgroup gaps do not certify fairness.
-
-\section*{V. AUDITABLE REVIEW WORKFLOW}
-
-\section*{A. Service boundaries and evidence flow}
-
-The combined FastAPI portal on localhost:8001 runs the classical models, legacy neural models and Agent K tools. A separate React interface on :5173 calls the Express gateway on :3000; checkpoint inference is served by the ML service on :8000. The standalone agentic service runs on :8020, while the submission laboratory runs on :8080. These entry points preserve distinct model families and execution paths rather than assuming one monolithic estimator. The student launcher starts the combined portal; it prints optional stack commands.
-
-Agent K validates inputs, runs intake ML and DL scores, evaluates screening rules, retrieves five nearest training cases and compares signals. A conditional amount counterfactual adds a bounded investigation step. The replay verifies that retrieval rows equal the training partition. Input labels and identifiers are excluded from prediction vectors. A review route and tool statuses remain available when cloud narration is unavailable.
-
-Optional cloud providers receive aggregate evidence and return typed narration or decision support. The stored audit distinguishes local policy, provider attempts and live output. Archived cloud telemetry records availability at its original run date; it was not re-executed for this offline research audit. An HTTP 200 or schema-valid response does not measure explanation truth, clinical quality or fraud-detection accuracy.
-
-\section*{B. Score decisions versus review workload}
-
-The Agent K score detects all 40 fraud labels with two false positives in the legacy replay. Its broader review policy adds referrals for uncertainty and rule evidence. Combining that policy with local Decision Rules refers 219 claims: TP=40, FP=179, FN=0 and TN=456. Referral F1 is 0.3089. This high-recall policy has substantially greater review volume than the selected classifier. It should not be presented as a higher-precision fraud detector.
-
-The handoff assigns 183 claims to manual review and 36 to the SIU queue. Four and 36 fraud labels occur in those queues respectively. No investigator-time, payer-loss or prevented-payment baseline is available, so no workload savings or financial return is estimated. Generated bills and balanced demonstration cohorts exercise parsing and persistence; they are not independent clinical cohorts.
-
-\section*{C. Timing and failure handling}
-
-The full local held-out replay records median 191.6 ms and p95 332.6 ms per claim in the verification session. These elapsed times include the local tool pipeline and were measured while other verification jobs shared the workstation. They are not an isolated capacity benchmark or a cloud-latency measurement. Checkpoint forward time, end-to-end HTTP time and external provider time must be measured separately before operational capacity planning.
-
-Malformed non-finite numeric requests are rejected at the API boundary. The submission service now removes raw rejected input from validation errors, preventing NaN or Infinity from causing JSON-response serialization failures. The regression requires HTTP 422 for each non-finite token and checks that the response does not echo claim values. This is a focused software correction, not an independent penetration test.
-
-\section*{VI. REPRODUCIBILITY AND VALIDITY}
-
-\section*{A. Evidence lineage and artifact checks}
-
-The audit verifies 32 shared checkpoints and 128 metric rows. For each regime it checks source-row coverage, split disjointness, labels, serialized feature selection, saved arrays and agreement with a fresh training-only preprocessing fit. Checkpoint scores reproduce saved predictions within an absolute tolerance of 0.000002. Thresholds are reconstructed from validation scores. AUC and AP receive independent numerical checks. No checkpoint is retrained or modified by the audit.
-
-A separate verification replays six new TabM checkpoints, reconstructs train-only embedding bins and validation thresholds, and reproduces sixteen validation/test result rows including the seed ensembles. The supplementary training script preserves all existing models. Its configuration and package versions are recorded separately from the historical shared training manifest.
-
-Historical shared training records Python 3.12.14 and timestamp 2026-10-20. Current verification uses Python 3.15.0, pandas 3.1.1 and PyTorch 2.15.0. These are different observations; historical runtime versions are retained. Full package versions, source SHA-256 and checkpoint hashes are in research\_verification.json and run\_manifest.json. The supplied workbook hash is 952b6e23c9845b9086994c08bc81323575968c318f845ea69e3b9609614b6a45.
-
-Primary commands are python submission/scripts/audit\_research\_results.py and python Approch-1/scripts/cross\_paradigm\_validation.py --heldout-report submission/results/workbook\_replay\_current.json. The submission guide records the API, browser, documentation, build and security checks. The public archive retains aggregate evidence and source while excluding local credentials, accounts, raw claims and row-level derivatives. Exact reproduction requires the authorized workbook separately and regeneration of local arrays.
-
-\section*{B. Threats to validity}
-
-The main threats are the post-hoc two-field label separation, unknown clinical label provenance, unverified Cluster construction, one data source, historically reused test outcomes and only 40 positive labels in the random test partition. The estimates condition on these labels. Unmeasured errors in the source process can dominate the reported sampling interval. The record-level random split cannot establish generalization to new institutions or coding practices.
-
-Neither score confidence nor provider self-report establishes calibrated probability. Counterfactual amount changes measure model response to an input perturbation, not causal effects. Demographic and income inputs require subgroup error and fairness assessment before a real pilot. Synthetic bill content cannot verify the underlying encounter. No clinical safety, legal-compliance or production-security certification is claimed.
-
-\section*{C. Matched modern-baseline study}
-
-A follow-up should lock an external, independently labelled cohort before model development. Compare TabPFN [8], TabM [9], strong gradient-boosted trees and the selected intake baseline on identical information, row partitions and tuning budgets. Report pretraining/data-access assumptions, multiple training seeds, AP, calibration, recall at an agreed referral budget and paired uncertainty for model differences. Temporal and institution-held-out evaluations should keep all records from a person or provider within one partition where repeated identities are available. Independent blinded reviewers should measure yield and resolution time.
+The study is one small, previously inspected source with only forty test positives and a perfect post-hoc label shortcut. We make no subgroup fairness or external generalization claim. Fault families are designed controls and share inputs, not a representative distribution of attacks. There is no LLM-user dialogue, live provider experiment, blinded clinician explanation rating or entailment assessment. A future study needs lawful, independently adjudicated external claims, precommitted model/policy selection and a separate trusted-source validation path before any comparative clinical or SOTA claim.
 
 \section*{VII. CONCLUSION}
-
-The project supplies a reproducible local comparison with checked feature boundaries and visible review provenance. Perfect in-sample separation by a two-field rule limits the meaning of the high internal scores. The selected intake forest has strong internal ranking and one missed positive label; the failed Autoencoder and high-referral policy illustrate why model discrimination, anomaly detection and review routing must be evaluated separately. The evidence supports an academic engineering submission and an external-validation plan. It does not establish superiority over modern tabular baselines or deployment effectiveness.
+On fixed internal evidence, additional rule and uncertainty gates increase legitimate-labelled review workload without recovering another positive label. Arithmetic and reference checks reject selected inconsistent tool outputs but accept coherent false attribution, clause text and scores. These findings distinguish classification, routing and evidence consistency. The major-project platform supplies a reproducible engineering study and a human-review interface; it establishes neither a new state-of-the-art classifier nor authenticated clinical reasoning.
 
 \section*{ACKNOWLEDGMENT}
+Prepared as the requested expanded Major Project. Existing team attribution lists Prof. Ramesh Athe as faculty adviser; institutional approval, source permissions and submission authorization are not asserted.
 
-Prepared for B.Tech Data Science and Artificial Intelligence Mini-Project 2 at IIIT Dharwad, with faculty adviser Prof. Ramesh Athe.
+OpenAI Codex assisted drafting Sections I-VII, implementation of the analysis and verification code, and the code producing both figures. Numerical results come from executed local scripts on existing inputs. Final author review and approval are not asserted by this generated draft.
 
-\section*{REFERENCES}
-
-[1] T. Saito and M. Rehmsmeier, "The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets," PLoS ONE, 10(3), e0118432, 2015. doi:10.1371/journal.pone.0118432.
-
-[2] S. Kaufman, S. Rosset, C. Perlich and O. Stitelman, "Leakage in data mining: Formulation, detection, and avoidance," ACM TKDD, 6(4), Article 15, 2012. doi:10.1145/2382577.2382579.
-
-[3] L. Breiman, "Random forests," Machine Learning, 45, pp. 5-32, 2001. doi:10.1023/A:1010933404324.
-
-[4] T. Chen and C. Guestrin, "XGBoost: A scalable tree boosting system," KDD, pp. 785-794, 2016. doi:10.1145/2939672.2939785.
-
-[5] Y. Gorishniy, I. Rubachev, V. Khrulkov and A. Babenko, "Revisiting deep learning models for tabular data," NeurIPS, 2021. https://arxiv.org/abs/2106.11959.
-
-[6] X. Huang et al., "TabTransformer: Tabular data modeling using contextual embeddings," arXiv:2012.06678, 2020. https://arxiv.org/abs/2012.06678.
-
-[7] S. Yao et al., "ReAct: Synergizing reasoning and acting in language models," ICLR, 2023. https://arxiv.org/abs/2210.03629.
-
-[8] N. Hollmann et al., "Accurate predictions on small data with a tabular foundation model," Nature, 637, pp. 319-326, 2025. doi:10.1038/s41586-024-08328-6.
-
-[9] Y. Gorishniy, A. Kotelnikov and A. Babenko, "TabM: Advancing tabular deep learning with parameter-efficient ensembling," ICLR, 2025. https://arxiv.org/abs/2410.24210.
-
+\begin{thebibliography}{00}
+\bibitem{ref1} S. M. Lundberg and S.-I. Lee, "A unified approach to interpreting model predictions," NeurIPS, 2017. \url{https://arxiv.org/abs/1705.07874}.
+\bibitem{ref2} J. Adebayo et al., "Sanity checks for saliency maps," NeurIPS, 2018. \url{https://arxiv.org/abs/1810.03292}.
+\bibitem{ref3} S. Yao et al., "ReAct: Synergizing reasoning and acting in language models," ICLR, 2023. \url{https://arxiv.org/abs/2210.03629}.
+\bibitem{ref4} S. Yao, N. Shinn, P. Razavi and K. Narasimhan, "tau-bench: A benchmark for tool-agent-user interaction in real-world domains," arXiv:2406.12045, 2024. \url{https://arxiv.org/abs/2406.12045}.
+\bibitem{ref5} Y. Zhu et al., "Establishing best practices for building rigorous agentic benchmarks," arXiv:2507.02825v5, 2025. \url{https://arxiv.org/abs/2507.02825}.
+\bibitem{ref6} T. Chen and C. Guestrin, "XGBoost: A scalable tree boosting system," KDD, pp. 785-794, 2016. \url{https://doi.org/10.1145/2939672.2939785}.
+\bibitem{ref7} Y. Gorishniy, A. Kotelnikov and A. Babenko, "TabM: Advancing tabular deep learning with parameter-efficient ensembling," ICLR, 2025. \url{https://arxiv.org/abs/2410.24210}.
+\bibitem{ref8} G. S. Collins et al., "TRIPOD+AI statement," BMJ, vol. 385, e078378, 2024. \url{https://doi.org/10.1136/bmj-2023-078378}. Full title and checklist: \url{https://www.tripod-statement.org/}.
+\end{thebibliography}
 \end{document}

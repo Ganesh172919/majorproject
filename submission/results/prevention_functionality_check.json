@@ -1,0 +1,35 @@
+{
+  "recorded_utc": "2026-12-05T03:25:02.336072+00:00",
+  "status": "passed",
+  "checks": [
+    "Anonymous operational history is denied",
+    "Exact INR amounts, independent alerts and nonduplicated review totals survive the gateway",
+    "Replay is idempotent and changed evidence conflicts",
+    "Another account cannot read or investigate saved claims or cases",
+    "Leaked outcome input is rejected over HTTP without echoing its value; numerical and identifier controls also run in unit tests",
+    "Two live saved-case investigations match independent frozen XGBoost scores and execute verified XAI/counterfactual tools",
+    "Missing demographic context remains operational-only with no invented model score",
+    "Reviewer actions persist an ordered timeline and reject stale concurrent updates",
+    "Saved history participates in future screening and explicit amendments supersede their earlier versions",
+    "Normal batch admission returns Retry-After and an honored retry succeeds",
+    "Account export includes operational evidence with correct INR units",
+    "Password-confirmed erasure removes all operational rows and revokes the session"
+  ],
+  "independent_model_score_comparisons": 2,
+  "maximum_model_score_difference": 0.0,
+  "verified_counterfactual_rechecks": 2,
+  "cloud_calls": 0,
+  "scope": "Fabricated controls test implemented functionality and arithmetic; no external fraud accuracy or prevented-loss estimate.",
+  "source_sha256": {
+    "Approch-1/src/fraud_prevention.py": "7a217e702c50123c1be8b975ee744fdc679f4c737e2a202828ffc1c4579ad8f6",
+    "Approch-1/src/prevention_schemas.py": "d77523b5f40b15d045d0cc822bb86764cc0a2b00e561520bba1e6dd9d71c2449",
+    "Approch-1/webapp/prevention_routes.py": "b69c17b24ffceab3c0481aa25d1ebcea46495bef3c437b8ad36ee0d61c9da590",
+    "Approch-1/src/privacy.py": "50e85fe17a7d8f57b8227d1190eb4ce4c94fe0149be5fac8b730218355f098a6",
+    "Approach-3-Agentic-AI/app/services/prevention_agent.py": "aff7aee147bc0a5e8766cbc2f5babb1a33469da80e48e7183de66e0afcef7a27",
+    "Approach-3-Agentic-AI/app/api/prevention.py": "9f2d7a9151104ec01b57df3f7549fbd32041c23fb22f981306ec7d156b34c363",
+    "backend/node-api/src/routes/prevention.ts": "0faa5ae5573ae8304fee76dfe58f8b88faee3a0e64484ad0ccdad055da634d3f",
+    "frontend/src/pages/PreventionPage.tsx": "2ed911c3a5f627261061875141231cf1c732cbbec2108313e0d0d3edc69e8369",
+    "frontend/src/lib/prevention.ts": "de7e0731b2c4d549ebe746ba6f40bcbbc403f132ed3c1989b32f5696b9c92cfd",
+    "frontend/src/styles/prevention.css": "31e1aea5e5a697577458306841a3a566951bf97e936446487874f21832bf60a4"
+  }
+}

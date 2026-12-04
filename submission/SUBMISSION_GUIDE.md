@@ -1,4 +1,9 @@
-# Project submission, verified 1 December 2026
+# Major-project submission — current evidence 4 December 2026
+
+Use [CURRENT_SUBMISSION.md](CURRENT_SUBMISSION.md) for the current artifact page
+counts, capacity observation, browser results, public-data scope and verification
+receipt. The dated supplementary experiments below retain their original
+provenance; replays do not replace historical training dates or operating points.
 
 Start with `deliverables/IEEE_RESEARCH_PAPER.pdf` or its editable companion,
 `deliverables/Research_Paper.docx`. Both use the same verified content, tables and
@@ -39,6 +44,14 @@ filenames, compressed documents and PDF text; it cannot prove absence of arbitra
 PII or arbitrary secret formats.
 
 ## Run the shareable demonstration
+
+For the complete website in the authorized working copy, install the documented
+Python requirements and Node lockfile dependencies, then run
+`.\submission\START_PLATFORM.ps1` and open `http://127.0.0.1:3000`.
+The gateway serves the compiled SPA; :5173 is the development server. Defaults
+are two ML instances, four portal instances, one chain and one gateway, all
+loopback-only. The separate `START_DEMO.ps1` starts only the older portal.
+Current runtime and schema details are in `../docs/_meta/system-profile.md`.
 
 Use a compatible Python environment and the dependency files supplied with the
 project. The shared training lock describes the historical Python 3.12.14 run;
@@ -172,6 +185,23 @@ python submission/scripts/package_submission.py
 python submission/scripts/verify_portable_package.py --reproduce --modern --supplement
 ```
 
+The full clean-extraction check restores private arrays from the separately
+authorized workbook inside ignored `.build/`, replays 32 shared checkpoints and
+128 metric rows, then replays all 675 legacy holdout cases through eleven learned
+models, Agent K and local review rules. `--modern` independently reproduces six
+TabM checkpoints and sixteen result rows. `--supplement` reruns 425 in-memory CV
+fits and compares every fold/configuration metric with the submitted aggregate
+records. Timings are excluded from equality comparisons. No frozen checkpoint is
+retrained or replaced, and no cloud provider is contacted.
+
+Per-step logs and restored rows stay in the private extraction. The external
+`results/portable_package_check.json` records completed counts and maximum numeric
+differences; `results/release_checksum.json` binds the exact finished ZIP. These
+receipts stay outside the ZIP to avoid self-referential checksums. A failed
+comparison leaves the release unverified rather than relabelling a mismatch as a
+new result. Two negative-control tests reject duplicated/missing CV configurations,
+changed values and non-finite metrics.
+
 Render and inspect the revised Word and PDF pages before distribution. The
 research figures have a separate provenance manifest. The final archive checksum
 is supplied in `submission/results/release_checksum.json` outside the ZIP to
@@ -188,10 +218,50 @@ the report/presentation verification. Runtime paths are supplied through
 
 `python submission/scripts/research_audit.py` repeats all 425 in-memory classical
 fits and the temporal/calibration diagnostics without replacing a saved model.
-The Claim Intelligence/operations extension is experimental and its router is
-not mounted by the current webapp. It is outside the current endpoint coverage.
+The portal mounts the experimental Claim Intelligence/operations router. Its
+24-case live AI audit verifies the 28-feature checkpoint, calibration and raw
+TreeSHAP margins, and independently checks 48 counterfactual grids of 401
+two-decimal values. All 32 displayed crossings are rechecked. The search
+does not establish global continuous minimality or a valid clinical intervention.
+Eight additional uncertainty tests preserve empty prediction sets, reject invalid
+calibration mappings and prevent rounding-induced false crossings. The separate
+eight-test operations-script suite covers stale results, failed or late responses
+and accurate uncertainty/cost labels. The retrospective 675-case diagnostic has
+64 empty and 611 singleton sets, with 611 true-label inclusions (90.52%). Reused
+validation quantiles establish no independent coverage guarantee. Current empty
+sets require manual review; historical arg-max-filled tables remain distinct.
+Scores and score-weighted amounts are unvalidated probability/cost proxies.
+These checks do not establish fraud accuracy or validate every
+case-management, document or governance workflow. The legacy portal accepts
+model units; the main gateway/SPA accepts INR.
+
+```powershell
+python scripts/verify/verify_ai_functionality.py --fixture <private-disposable-manifest>
+python scripts/verify/verify_claim_intelligence.py --fixture <private-disposable-manifest>
+node --test tests/web/operations.test.cjs
+```
+
+See `results/ai_functionality_check.json`, `claim_intelligence_check.json` and
+`work_order_verification.json`. All three require the corresponding source and
+artifact hashes; no private rows, passwords or cookies are published.
 
 Evidence: `submission/results/research_verification.json`,
 `submission/results/workbook_replay_current.json`, `tests/e2e/test_results.json`,
 `submission/results/security_audit.json`, `submission/START_DEMO.ps1`, and
 `submission/scripts/package_submission.py`.
+
+## Major-project enhancement
+
+The main Agentic AI page now includes an authenticated Evidence-Verified Investigator with real intake-model tools, grouped TreeSHAP, exact empirical uncertainty sets, independently rescored counterfactuals, structured rationale references, tool traces and browser-verified content digests. It is a bounded deterministic planner and makes no LLM call. All recommendations require human review. The 675-case/275-recheck study and ten browser scenarios are documented in `results/major_agent_evaluation.json`, `results/major_browser_check.json` and [the study](../docs/records/evaluations/2026-12-major-agent-study.md). The policy refers 256 cases, including 216 legitimate-labelled rows; its F1 0.27027 is a workload result, separate from model accuracy. Read current capacity and cleanup receipts; earlier target misses remain historical evidence. Institutional approval, external clinical validity and state-of-the-art superiority are not asserted.
+
+## IEEE conference preparation — 4 December 2026
+
+The IEEE conference manuscript now focuses on matched review-policy ablations and explanation-integrity stress tests: **4 PDF pages**, an editable Word companion (7 rendered pages), a 24-page project report and 18-slide defense. The canonical IEEEtran source and two vector/600-dpi figures accompany it. Local font/geometry checks do not establish venue-specific or PDF eXpress approval.
+
+Eight policies use identical evidence on 675 validation and 675 reused test cases. Test model-only referrals are 41 (one legitimate-labelled), compared with 256 (216 legitimate-labelled) under full routing. Removing rules reduces legitimate referrals by 157, removing uncertainty by 41 and removing the cost proxy by zero. These retrospective controls do not change live routing. The 2,000 paired class-stratified bootstrap intervals condition on fixed models and labels.
+
+Fifteen controlled fault families on 24 existing balanced cases compare unchecked evidence, arithmetic checks and the full agent. Both checked approaches reject 216 single-invariant observations. All checkers accept 72 coherent corruptions across balanced attribution, valid-ID clause substitution and coordinated score forgery. Optional faults apply only to seventeen cases that execute rechecks; other checkers receive no defence credit. Forty-eight clean controls pass per checker. No pooled independent-trial success rate, external clinical accuracy or SOTA claim follows.
+
+The website displays all twelve grouped attributions, replacing the earlier eight-row view described in the dated major-study record. Four publication-browser scenarios and nine research units pass; frontend tests total nineteen. Existing 675-case/275-recheck, 792-score, 173 E2E and nine-tab results remain separate checks. See `submission/results/publication_study.json`, `publication_study_verification.json` and `publication_browser_check.json`.
+
+Read [the IEEE author checklist](IEEE_SUBMISSION_CHECKLIST.md) before formal submission. The exact venue, dataset permissions/provenance, ethics determination and genuine author review/approval remain unverified. The paper discloses OpenAI Codex assistance. No external upload or conference submission has occurred.

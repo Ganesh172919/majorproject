@@ -1,0 +1,392 @@
+{
+  "recorded_utc": "2026-12-04T11:55:47.079813+00:00",
+  "status": "passed",
+  "scope": "Current working-code behavior on a disposable localhost ledger and fictional controls. No independent clinical accuracy, production certification, sustained-capacity estimate or state-of-the-art superiority is established.",
+  "pages": {
+    "new": [
+      "Review Queue",
+      "Document Checks"
+    ],
+    "distinct_pages": 15,
+    "desktop_and_360px_page_visits": 30
+  },
+  "regressions": {
+    "review-operations": {
+      "passed": 16,
+      "failed": 0
+    },
+    "explanations": {
+      "passed": 12,
+      "failed": 0
+    },
+    "decisions-contract": {
+      "passed": 13,
+      "failed": 0
+    },
+    "prevention": {
+      "passed": 30,
+      "failed": 0
+    },
+    "major": {
+      "passed": 16,
+      "failed": 0
+    },
+    "controls": {
+      "passed": 67,
+      "failed": 0
+    },
+    "adversarial": {
+      "passed": 35,
+      "failed": 0
+    },
+    "leakage": {
+      "passed": 16,
+      "failed": 0
+    },
+    "adversarial-leakage": {
+      "passed": 17,
+      "failed": 0
+    },
+    "research-units": {
+      "passed": 9,
+      "failed": 0
+    },
+    "portal": {
+      "passed": 55,
+      "failed": 0
+    },
+    "frontend": {
+      "passed": 34,
+      "failed": 0
+    },
+    "gateway": {
+      "passed": 23,
+      "failed": 0
+    }
+  },
+  "regression_tests": 343,
+  "e2e": {
+    "passed": 173,
+    "failed": 0,
+    "skipped": 0
+  },
+  "live_operations_checks": 12,
+  "operations_browser_scenarios": 11,
+  "explanation_live_checks": 10,
+  "explanation_browser_scenarios": 11,
+  "prevention_live_checks": 12,
+  "prevention_browser_scenarios": 10,
+  "original_browser_tabs": 9,
+  "ai_parity": {
+    "frozen_models": 11,
+    "existing_balanced_cases": 24,
+    "score_comparisons": 792,
+    "maximum_score_difference": 0.0,
+    "saved_case_xai_groups": 12,
+    "saved_case_verified_counterfactual_rechecks": 2
+  },
+  "cloud_document_calls": 0,
+  "document_model_score": null,
+  "free_provider_smoke": [
+    {
+      "requested_model": "respan/span-01-lite:free",
+      "source": "live_decisions",
+      "actual_model": "respan/span-01-lite-20260925",
+      "attempts": [
+        {
+          "status": "valid",
+          "http_status": 200,
+          "failure_reason": null,
+          "reported_cost": 0
+        }
+      ],
+      "fallback_reason": null,
+      "data_scope": "De-identified aggregate signals from a fabricated claim; no patient record or identifier sent"
+    },
+    {
+      "requested_model": "parallel/decisions-fast:free",
+      "source": "local_policy",
+      "actual_model": "Rule-Based Expert Adjudicator",
+      "attempts": [
+        {
+          "status": "failed",
+          "http_status": 404,
+          "failure_reason": "model not found",
+          "reported_cost": null
+        }
+      ],
+      "fallback_reason": "Parallel Decisions Fast: model not found",
+      "data_scope": "De-identified aggregate signals from a fabricated claim; no patient record or identifier sent"
+    }
+  ],
+  "normal_rate_limits_honored": 1,
+  "ordered_shutdown": {
+    "recorded_utc": "2026-12-04T11:54:39.809785+00:00",
+    "status": "passed",
+    "service_roots": 8,
+    "shutdown_order": [
+      "gateway",
+      "agentic",
+      "portal-4",
+      "portal-3",
+      "portal-2",
+      "portal-1",
+      "ml-2",
+      "ml-1"
+    ],
+    "all_graceful": true,
+    "all_exit_codes_zero": true,
+    "accepted_investigation_completed_during_stop": true,
+    "shutdown_elapsed_seconds": 13.062,
+    "shared_grace_budget_seconds": 60,
+    "per_service_drain_seconds": {
+      "ml-1": 1.372,
+      "ml-2": 1.696,
+      "portal-1": 2.107,
+      "portal-2": 2.241,
+      "portal-3": 1.58,
+      "portal-4": 2.861,
+      "agentic": 0.554,
+      "gateway": 0.188
+    },
+    "scope": "Owned disposable localhost fixture after real model work; not a sustained-load or production certification.",
+    "source_sha256": {
+      "submission/scripts/platform_launcher.py": "3891b8039f165b4b51f18e2c4d22f62ecfa2d8daa4d6ad029b0d5da73aa55bb0",
+      "submission/scripts/run_platform_uvicorn.py": "2a1d984661706e1d4f28d884795f78b7b34863c748d90b32d017bb44befcd4a1",
+      "scripts/verify/verify_ordered_shutdown.py": "cd1a96a006737e72c9308824afca2e4949532e4c9ae24a339c150e9d00f79b48"
+    },
+    "private_lifecycle_sha256": "334331bee99cd4364a0fa74cd9e77ac4d20547b7cfb1088cfb108793dbee96f7"
+  },
+  "private_lifecycle_sha256": "334331bee99cd4364a0fa74cd9e77ac4d20547b7cfb1088cfb108793dbee96f7",
+  "preservation": {
+    "protected_files_unchanged": 148,
+    "frozen_models_preprocessors_bills_unchanged": 204,
+    "dependency_manifests_and_lockfiles_unchanged": true,
+    "original_ledger_prevention_tables": 0,
+    "immutable_config_checker_sha256": "d10d4a530741b38bdc0ed9bc163b1250c75fb38ec9fde71b9bf9e6bfb17e3dd3"
+  },
+  "built_in_browser_observation": {
+    "date_ist": "2026-12-04",
+    "fictional_input_only": true,
+    "verified": [
+      "Latest-case queue displayed account-scoped workload and priorities",
+      "Exact saved-case deep link opened EX-005 in run 10",
+      "Real investigator displayed twelve grouped attributions and two reproduced numerical crossings",
+      "Actual fictional PDF upload reported an exact one-paise discrepancy, zero cloud calls and no model score",
+      "Changing the amount immediately cleared the previous private report"
+    ],
+    "type": "Hands-on observations, separate from automated assertions"
+  },
+  "fixes": [
+    "Duplicate document lookup no longer reveals another account matching-document existence or timestamp",
+    "Atomic owner-scoped fingerprint insertion prevents concurrent duplicate remembers",
+    "New document page defaults to no fingerprint retention and describes retained metadata accurately",
+    "Exact Decimal amount and line checks remain distinct from inherited toleranced forensics",
+    "Aborted clients cannot release an active document-processing permit",
+    "Latest review queue does not resurrect resolved tickets or retain superseded claims",
+    "Anonymous page rendering safely handles absent owner snapshots"
+  ],
+  "limitations": [
+    "Document extraction and heuristic signals are study tools; no invoice authenticity, clinical truth or fraud probability is inferred.",
+    "Remote Decisions responses and local supporting TreeSHAP have separate provenance; local XAI does not explain remote model internals.",
+    "All review recommendations require humans; this platform executes no payment or denial.",
+    "The queue and duplicate histories are bounded; workload capacity for the new endpoint mix was not measured.",
+    "The previous archive and manuscript predate these source additions; use this working source and dedicated receipts for this update.",
+    "Earlier failed local runs are retained, including the anonymous-render defect and multipart fault-test replay correction."
+  ],
+  "previous_research_archive_sha256": "bd4e9ba3c23e4cf673c5360f128befebcf63af9e8511afa49beb4a80ffd0ee68",
+  "source_sha256": {
+    "Approach-3-Agentic-AI/app/api/evidence.py": "c25b0010e06e05309bc53646a8055c7992c0c88f90493d05b2c4ddfbbba6046c",
+    "Approach-3-Agentic-AI/app/api/prevention.py": "6b361a05c45552b458e82c5e3898d45d17a921d631db3ad463e377e21664543d",
+    "Approach-3-Agentic-AI/app/services/prevention_agent.py": "eee47f11276be9f0d6afade83cf85523049ce1ce7772d3fc53f73e66d433185b",
+    "Approch-1/src/auth_and_chat.py": "02a4f505208e24f78dc8706be60d0b1842de3955612101be5f064f188590df81",
+    "Approch-1/src/decision_model.py": "84c272a78011b15486431b72cacebb02084a3cb0b03430a75be6ab882292b081",
+    "Approch-1/src/document_forensics.py": "bddbfb9bd538822aae4ef1c04391e992e28be2e9b108f3715efd70b159e7c756",
+    "Approch-1/src/fraud_prevention.py": "cff6cefb65f2d5b32845401e7ef207389ca56da425b2a31ee78d1d50743afed8",
+    "Approch-1/src/free_decision_catalogue.py": "5a3603b7c5e6015c9acfb48a8bc8f38741363b92ea5f59e73dabc43f97b5654f",
+    "Approch-1/src/free_decision_snapshot.json": "269d701cb65f02a6e2e0a36bf45431b2cc265cc08db6e0912cd0c67011284251",
+    "Approch-1/src/prevention_schemas.py": "d77523b5f40b15d045d0cc822bb86764cc0a2b00e561520bba1e6dd9d71c2449",
+    "Approch-1/src/privacy.py": "50e85fe17a7d8f57b8227d1190eb4ce4c94fe0149be5fac8b730218355f098a6",
+    "Approch-1/src/structured_decisions.py": "cd390b711aaadb27180cdb9cbb4b1e8270f29ca1451920aa309915de22473458",
+    "Approch-1/webapp/app.py": "0fcd2617995fefbab47744b9155b52b719e74f67f8376e0506ae15b21f534ce4",
+    "Approch-1/webapp/document_review_routes.py": "4e57a3ac183e3721841d25ba2f08dc42a9a36529cdd19b48066b64ca3e3e5247",
+    "Approch-1/webapp/prevention_routes.py": "baeb4019df8a54306318580cd2454aa641c873463d5c7ee7507a65d7d0fd2417",
+    "backend/node-api/package-lock.json": "fd363f0ef00767773b5daa87f2f6b5387b9dabd9dbc4b07a46d03540b97bc5c1",
+    "backend/node-api/package.json": "1eb7a9c63f4cb0a93c59ecec52306d784aa62150d15f5a297c383eadddff502b",
+    "backend/node-api/src/routes/chat.ts": "b7dbc88c079c139c99fee46ce3e24168498cc6c4f082eda3461cb5d87b3eff47",
+    "backend/node-api/src/routes/documents.ts": "455f0bbf803cbea1fb993c7a5321d5cc4849ca4b2b4a753c348c89e22819afe2",
+    "backend/node-api/src/routes/ml.ts": "2d1c76a4007caef45ce4f947d3070ff5448841c828ae44cbd43c0aec19c73019",
+    "backend/node-api/src/routes/prevention.ts": "6cda541545ed575d2d849ef82ff2c45fb94e65427143c34d4e969a4c0021ea6c",
+    "backend/node-api/src/server.ts": "d2e90c32e207aa05cd5eb10d1f9b65fb41ad604acda7d21cdc1908567e2f27b2",
+    "backend/node-api/src/shared/currency.ts": "569c94201f1e7a738bbe24e6ba73633f2e5869284fbd003497aea4cb7b75cef3",
+    "backend/node-api/tests/documents.test.ts": "13cd2986c433c77226cd622f0f3e44789229f4ea283fe9b7969ad655ec01b092",
+    "docs/how-to/chat-decision-explanations.md": "0b39cb29bfe0a8483fb129ba914d776a9efe2f2f0b2235fb19fd48f04c4ecc98",
+    "docs/how-to/review-queue-and-documents.md": "64a4cf57a44792d09f4ee4fc4dfc3ec8955c210f6b679e9ba5b0eba658903138",
+    "frontend/package-lock.json": "9341800043cacc81ccc0472003a5d0a35a578ac2830d9fa98a6a00ac8e45382f",
+    "frontend/package.json": "cf79a2a69795d40f056d8c152d082999d0f7892b348a32f3d6c6f4aa348cef1e",
+    "frontend/src/App.tsx": "c760cd7c1d1faa6b5b244038884a7515d1259f15abeb7ab72b07b285f8d6eaa8",
+    "frontend/src/agentic/components/ChatBox.tsx": "7c68bf7062efe05d258f8db0c65ec29fa437fc43d86a67c9ed99aebc4a6e192f",
+    "frontend/src/components/AccountRights.tsx": "cc9b088046db61d2fbc69bd9185b152086fc4ebeb6d2322244b6c1a8e5936b00",
+    "frontend/src/components/AuthPanel.tsx": "f915b91108dda3b45e0c243ed0b1cd1e50ee1f3b235b6dda8d8bf9bbeb4ea458",
+    "frontend/src/components/ConsentFields.tsx": "761ba0b7e8493f7aca0fbb5c146bbd47bffd636d7e0b87d46496d85440b969a0",
+    "frontend/src/components/EvidenceInvestigation.tsx": "d1380e98ff40f57823d6f40f57328c342f61498380f04b315b07f6eb5e5026c1",
+    "frontend/src/components/ExecutionLog.tsx": "491b21483264057d892008a639b94dac049287d6aa392d5b59c94ecae3d7cc90",
+    "frontend/src/components/Icons.tsx": "94f644a96e51eb6254d33ae0fc19de96d67d0ce157e6a78934b0fefffd1047b8",
+    "frontend/src/components/IndiaClaimDetails.tsx": "2a4055752b7cc1b8a53ea2b1f2bbc17cc5d489962e36acecde6d3af9bac0efbf",
+    "frontend/src/components/InputWarnings.tsx": "a191da5623ee9a28486e4e0a32abd20b02fb64387b44c90cfe6dd677af08779c",
+    "frontend/src/components/MajorResearchStudy.tsx": "dd0c952fad2a764ccea5d689fb29082922bca7e030e19b9997c46ada0cbae7f2",
+    "frontend/src/components/MessageText.tsx": "2998ed2a289ac15a4730168b3f5237d56ba87c1a52603faef1e12ffdb4bb6c01",
+    "frontend/src/components/MoneyInput.tsx": "1e4e8f2735f7d30df1c374d2bf3e0e61b81fc2c35a16602a1db9556dab340ee8",
+    "frontend/src/components/PageBoundary.tsx": "a787c5dd03d1f7df6878c5bc8e65ee6df5468f94cb38120d96a0122df0c3a0eb",
+    "frontend/src/components/PublicDataPanel.tsx": "cfb1c885631b2441173c4b74e40fd99f495e3f795e0b33018f40a739666c889e",
+    "frontend/src/components/PublicationStudy.tsx": "dac44a1201744ca6ee25be7ed07a5412f33654ec91608ac9c8665330bcf07066",
+    "frontend/src/components/RateLimitNotice.tsx": "8cf163ea9f51a36a79698f7263a9d18ecb86080dc91cdfa24d8b7a65d4594b0e",
+    "frontend/src/components/ReviewExplanation.tsx": "dee5a1917fbcee17e927723159d7d95ac75a2b09c5d02041fdc4d7cf3e03d758",
+    "frontend/src/lib/api.test.ts": "890729276322eb28c0166475265a7c980ccc8c92f12804ce1991d374c4ed6536",
+    "frontend/src/lib/api.ts": "7954c19e6c8df04b36fb6ba829b7241a3c598e9c4eca142d1a7f8a3697b9b1ae",
+    "frontend/src/lib/auth.ts": "99c289edeb9fe2b6269b6187e9cebcd306899a6463dce300a6edad747c772199",
+    "frontend/src/lib/documents.test.ts": "96103c5a89c4f6b302bb865ea14a1349d6bb0d3eea05e8ac166ad9652f99b95a",
+    "frontend/src/lib/documents.ts": "0c7e78bd1276077e01da3b2ffd4e177dc2f3883b98bc027065853de5a07334a4",
+    "frontend/src/lib/enums.ts": "e0dc8a3aeca7736259cf6198fff62ae3f3232b05b7bd4a391cc672dbe5dc62fa",
+    "frontend/src/lib/evidence.test.ts": "7141b41c5efc116165c5a8423e884f607f6783d3644e7ae2bf09093a4e9ebceb",
+    "frontend/src/lib/evidence.ts": "9bb82c5464efa7cc278dfb0d8a923515d2624efb2b67add1ebfd91ad1f714b6e",
+    "frontend/src/lib/format.test.ts": "e5d188e8c64f2c8611b692bd434d37568bca16de84b7c90d995123ba5cb2bc67",
+    "frontend/src/lib/format.ts": "d9692ee477ddd942cd06f2b9583056143dea343fc1c80615ca5417712bf39e08",
+    "frontend/src/lib/inferenceLog.test.ts": "38a1afca45c2a0acf9b43c823da70842179a543142ab35fe1f3a35beea6658b2",
+    "frontend/src/lib/inferenceLog.ts": "7ba21d716fb6544964bb157e7cbe0c0f792916a98c5593b654946a3397c363f3",
+    "frontend/src/lib/platform.tsx": "eff41ea24b82cae3e67240b6d72f9da4522c22c6dd9f9771c02c98b5d587ad58",
+    "frontend/src/lib/prevention.test.ts": "ac184234b87dabd8f85ce62430ece6e05dcb7f55621a423b539ed68e4559e7d9",
+    "frontend/src/lib/prevention.ts": "de7e0731b2c4d549ebe746ba6f40bcbbc403f132ed3c1989b32f5696b9c92cfd",
+    "frontend/src/lib/privacy.ts": "1ae9790f68462a2aa61c6a7dc7fed968b21bc0a9490124ffdefd785bcc642e3c",
+    "frontend/src/lib/publicEvidence.test.ts": "400f469df42b05a4288e10086500405bc7659c3d4f87898fed2766a7dda946f5",
+    "frontend/src/lib/publicEvidence.ts": "0e0269d80dd9af6698d98e37937a59c54a78810ed96833e81ece8cd4787b01e3",
+    "frontend/src/lib/publication.test.ts": "f5061491ab180b835c227247481dacdde25e465fec4fb3e4be4a3ea21cc58841",
+    "frontend/src/lib/publication.ts": "bf153f6be9f9e50ce82dc83f899ba1c4139a4027aed69535eba02c438189d559",
+    "frontend/src/lib/reviewExplanation.test.ts": "8954d22bda2df022583345bfcb71e3ab2f3a0794ead6018e82fb3192edac8403",
+    "frontend/src/lib/reviewExplanation.ts": "d7dd7b7a89361c6c0a2a690390701b6a195fb6475deba5134e01d527ab1372d2",
+    "frontend/src/main.tsx": "eb3c860e12ad12cfbf0de44a9432c94f66cf543f5bb4547e3fd54358e330c6c4",
+    "frontend/src/pages/AgenticPage.tsx": "d94cb82f096de4d2878986c2744a689de6e83b3923885c4c9ecc98a1ddc11b80",
+    "frontend/src/pages/AuthPage.tsx": "cb5263c716d383c672e330a17466ce0b2b7a957fbd450a0aab2517bb1ac8b313",
+    "frontend/src/pages/ChatPage.tsx": "6c2450e1574180097a8c8480d9c189120eaccea30800d06a0b1c6cf073a50451",
+    "frontend/src/pages/ClassicalMLPage.tsx": "660bc53a43a731e87cada59172ec155f39d72115d9f4e3893bdbd5185400b804",
+    "frontend/src/pages/DLPage.tsx": "9cb37eb6ee8f6025d9c496ec001e91e58e3641600554c36ceb15e24b46c69ba0",
+    "frontend/src/pages/DecisionPage.tsx": "56493c1fefd9a8e873d6b907dc7ff610a866283df53d4cd2490254f2f5fe390b",
+    "frontend/src/pages/DocumentChecksPage.tsx": "f8e95d5aee7a57eabfec88dc41125af7e075a7e8d014493e57dedde8e863cb79",
+    "frontend/src/pages/EvidenceExplorerPage.tsx": "8c60180aa37a6776f60a43691dde60ffd18b5a553cfc9d2878225afca6023f48",
+    "frontend/src/pages/HomePage.tsx": "ec408d0e45188f11a300930c651f8e057c2193f3de1eeda0523581862b5ef9d5",
+    "frontend/src/pages/HowToUsePage.tsx": "e5628a14bb9d5baa4d4ca66735fa5f6e350b9d4bd22954f4f64a9a966a14bfb9",
+    "frontend/src/pages/ModelStatusPage.tsx": "79cc31c52852f53b3423922eb8c8549029e47a563ef2b06b3f77ef471693ca97",
+    "frontend/src/pages/PreventionPage.tsx": "b558e1fbda54ea8455d3effddf9974dd05a2211ac3275ee51d2e840dc0ad545e",
+    "frontend/src/pages/PrivacyPage.tsx": "6632ee3dca572f45c4bb926cc458303d132cc56a0e749d5add6a80d7dedf211a",
+    "frontend/src/pages/ResearchPage.tsx": "c1bca2b3043d46bd23710c4382a08d1e41b614a77ad075e3c3428d315273dd81",
+    "frontend/src/pages/ReviewQueuePage.tsx": "01121bf987e281efbed05ec3e537b8f212a1778358c9028addcefc888a3d2a96",
+    "frontend/src/styles.css": "8527e43fc1598fc452d81bc32f313b0ac4ba37f51d30d67c2ff3ee9c8f957d75",
+    "frontend/src/styles/chat.css": "c2e80a0371a3b6da61bc1389e2dde2faccece3666f0678660c10905483bcd94a",
+    "frontend/src/styles/explanations.css": "c9d6a925b188afadc68e30d3feb58854e3e258adf00de8e23950fa5dd37d9754",
+    "frontend/src/styles/prevention.css": "2ffd928f403189c042701c87854790f95ca4622015dcac52df48530b4ad234e4",
+    "frontend/src/types.ts": "edda60b436772e4c9ccc2007aaeb9ca778d10b07c49cb0252f0a1b63b4fa1674",
+    "frontend/src/vite-env.d.ts": "424faf9241dd699dda995b367ed36665732da1e6ec1f33b2fd40394488ecac92",
+    "scripts/verify/verify_explanations.py": "6f9f9fd32da257b35e008bb75e7423c625aa63fe4453b0af367f330832a14f7e",
+    "scripts/verify/verify_ordered_shutdown.py": "cd1a96a006737e72c9308824afca2e4949532e4c9ae24a339c150e9d00f79b48",
+    "scripts/verify/verify_review_operations.py": "743ffad9408b07bc11ae7fca9c6d3eceb7b4dc582e9dc1c1f03086657806d8cd",
+    "submission/CURRENT_SUBMISSION.md": "d3bf0bf1f266074bd7afddd57d86c6f39632dedffa245d2a280fd15a64291169",
+    "submission/DOCUMENTATION_PROMPT.txt": "376d65e2cae91d57c03d7e7d1ef31c7f88725d6e9c1d38fa8e0c7553e2fb2f5d",
+    "submission/scripts/platform_launcher.py": "3891b8039f165b4b51f18e2c4d22f62ecfa2d8daa4d6ad029b0d5da73aa55bb0",
+    "submission/scripts/run_platform_uvicorn.py": "2a1d984661706e1d4f28d884795f78b7b34863c748d90b32d017bb44befcd4a1",
+    "tests/operations/test_queue_documents.py": "65e9de0b58ff658281a4e4d6c6b4205f850d410bdb05c590f1905e157e330b57",
+    "tests/web/create_operations_fixture.mjs": "88c921b728fc78cdd822ce508f55cdc3a5143d0428991f1346b328c5fa9f55c4",
+    "tests/web/verify_explanations_website.py": "23f3b25a8a44de46db5f30b1c449af6a819f78a9d0e378dfeb114b0524117d5d",
+    "tests/web/verify_prevention_website.py": "d7e2c8df82f8d03917db7e50cd8d75796633b85d250c2b0e17e688488dfc80c8",
+    "tests/web/verify_review_operations_website.py": "b00a7d49d239a04c768eff815e6ffcf65be48c5d69d64ecfe0266037ca27316f"
+  },
+  "evidence_sha256": {
+    "submission/results/review_operations_functionality_check.json": "e0514902e6be0960b227b0f74dfddcd5d274a9584c09910a78aa98adc51c1974",
+    "submission/results/review_operations_browser_check.json": "72425af5553c1029931191356251395497ae0b7b4da3188d4e3b543898e1c5a3",
+    "submission/results/explanation_functionality_check.json": "7b01edcaf792f144635d4b049ac3b161fa3b54a3aa8e933e0fdd6e7956153999",
+    "submission/results/explanation_browser_check.json": "f75fde179412fcabd072d0d14da5b7d272b9ad4ea59acc84c298388353ee5827",
+    "submission/results/prevention_functionality_check.json": "25edc685e4361f052796f2f34df14e5480fb0aeb5813ec717457a6505f35cb28",
+    "submission/results/prevention_browser_check.json": "65afae0fd8d689028e80f4e0372aa079d5fe23046249d75f19c5128965ff227d",
+    "submission/results/ai_functionality_check.json": "4df07c4df59707e4fc4b4ba6f34ff9433054d5d43bd35fd1469f43a54616caa4",
+    "submission/results/browser_submission_check.json": "d1562ada1a5cf4d86295672c4f91923059a3331aa2ca476b3dd50926f0f786ac",
+    "submission/results/security_audit.json": "c08a0f8252fd0a7ef9fbcf7ad186bdf73007b7438d8138ebc3271fe4e6144985",
+    "submission/results/ordered_shutdown_check.json": "83d991bea2e57968252d9af496ed7558dd7964a34b650cbb7090d40b878aa963",
+    "tests/e2e/test_results.json": "973a76b49b516016174acb0467d46b9e1aebe56f18d28331ff9cf6732bee1e55"
+  },
+  "private_log_sha256": {
+    ".build/review-operations/regressions/review-operations.log": "67960f081ff72f7746b3a0a7a1c53dc38c36371006a010bc72e9ea9f987ddc5b",
+    ".build/review-operations/regressions/explanations.log": "a437b25ec0120f3cd5402cf01e5517ae7a82f443bf32f1201c00c0987e4d960c",
+    ".build/review-operations/regressions/decisions-contract.log": "ad2e6816c627ae10927b80f5238743b5349f25006b7323b55b67f630b65f5918",
+    ".build/review-operations/regressions/prevention.log": "8e00854032a220430a0fa8d479b56b6bd16bb0b1dfca1f96a95620abace11d0d",
+    ".build/review-operations/regressions/major.log": "243277692f7f9f6e4db4cb605ce88b75bc2d9927b98e4d63ebc081afed7adcaa",
+    ".build/review-operations/regressions/controls.log": "cf0608099303c1a1f8202a3013cfbac60d48629b0877d46ee78cc0dceb6defca",
+    ".build/review-operations/regressions/adversarial.log": "c5840f73f3465a7a4e531200ab752a066fa924453da49af15636a8362ccaecfd",
+    ".build/review-operations/regressions/leakage.log": "fb897ed05c056483f5bd4b6a565480b0f859367f4b4006395ebf4e81ee1f0fc2",
+    ".build/review-operations/regressions/adversarial-leakage.log": "8470b50dedf3b1d6a3c8b32117909e18e7af440095d9d6d022a8c043cc3d023a",
+    ".build/review-operations/regressions/research-units.log": "063070a271fa28ae48293d54329f8ce58f993b1d9b2c33336467b75b21ca81b9",
+    ".build/review-operations/regressions/portal.log": "d3c0d6ea33b8434be3ac293b3193ccb1544acf41650e508488b6dd7a7eb4fbb4",
+    ".build/review-operations/regressions/frontend.log": "5e2b90ea855afa1563fa008771cdc343dbbfd30ca625a55bcd6fa53a6c1380c8",
+    ".build/review-operations/regressions/gateway.log": "3d1bbc0f14eb6b93c4a9fa81ff6cbc8ebd439c70994de6eba58dd0223eff96dd",
+    ".build/review-operations/frontend-build.log": "553ca0ae87da55a6107843eed35a08db1eeaf8d5f30f5621dec88d7cc83f8661",
+    ".build/review-operations/gateway-build.log": "d31f0b918ca8e6cd5b3838540b9048ce38c1a721678ca62e3a7b3ac3ff5c631d",
+    ".build/review-operations/regressions/preservation.log": "635603b86e81341a8eadb451f62e04bc44dd64d92184774b8f7919f1b1b8fedc",
+    ".build/review-operations/regressions/freshness.log": "528b133b0c8b1fa932643d534430b650d532bb32656b351b9c74c448bd7bd88c",
+    ".build/review-operations/regressions/coverage.log": "c170365d9d9e327d2d764d3e41753e6005b77ca8312313193074de759a3b4beb"
+  },
+  "compiled_frontend_sha256": {
+    "frontend/dist/index.html": "b369fcec1d01c957d9e642fc2b6080dd6742d69758ed1d6fa43f946784d05e60",
+    "frontend/dist/assets/AgenticPage-C60rM9jL.js": "455a108de71c78d54e2ce32338205866ac14035ff047cc33b333593fc07e1941",
+    "frontend/dist/assets/AuthPage-H0wx0Z-J.js": "0cbe66cf912bdc5e8a449a6a55e630f0a44de36e0960371ecb25b0683aab78c8",
+    "frontend/dist/assets/ChatPage-uVtCGJXy.js": "58f6dd564ca1fa730d182628e66df7fc66e9b9acafc952054b956fcc5a53db02",
+    "frontend/dist/assets/ClassicalMLPage-DmsoRMqu.js": "e76e57f8740be36529e00554814cf5b0fc2f82f6d47a5e84f493928f30274a04",
+    "frontend/dist/assets/DecisionPage-Gz75dMyY.js": "eba971b2452f0dddaae1f0c1154dbfef593b659b32a373fd40ce2b252caebfbd",
+    "frontend/dist/assets/DLPage-BkHDTxIB.js": "f5fcb0b780fd516fc8e13605dfafb00b66c8843e1656e20e78521493b865d110",
+    "frontend/dist/assets/DocumentChecksPage-DGUs8hsn.js": "a0b8bdbce6552e6e87d104378ed800418aa1d7d8324d9dff4cfef71c60dd6edf",
+    "frontend/dist/assets/EvidenceExplorerPage-wZZEoiMf.js": "5a2e5af7d0244a2fd14883bec836190d4068c307764a947428d631162fa1c835",
+    "frontend/dist/assets/HomePage-Da6rl_ad.js": "8199d9fce2f2245b824382790aaa811e4aa39287bbe127763b975c7111599deb",
+    "frontend/dist/assets/HowToUsePage-BAG-EY-8.js": "a7e35daae758d05dc4358992e88f1363ce141000196e1c84f00f3657bd1ea9ae",
+    "frontend/dist/assets/index-Bw8ibdhI.js": "9ea7809fb44539df3da33318b92eb3c8e037d36f868429c9aea90195cf6c1c25",
+    "frontend/dist/assets/index-Ccjh_NTf.css": "012ff1f9d0fafa9ea690f1d63cdc88676052368ecbf9c370fab1bb738af4e530",
+    "frontend/dist/assets/ModelStatusPage-BccrNYdS.js": "9af1fa79b35be3785bfb3187431e702f22560bf9683ddec59bab95a5e6dd33e3",
+    "frontend/dist/assets/MoneyInput-C83uP2Qk.js": "62291a550bb4ff2170c8cb3c7b4334808498717702b87c06fd936d1de071f8ae",
+    "frontend/dist/assets/noto-sans-latin-400-normal-BTkUljjl.woff2": "09aee8065d25508f23a4c3d92cd777ac869c52d93fd868a88f025d888a7937d6",
+    "frontend/dist/assets/noto-sans-latin-400-normal-DPpKfCgK.woff": "18e2e5b23a9bc5e8e636d6c7984b8ac6635aefc1c497ed1c5012f3c637761b91",
+    "frontend/dist/assets/noto-sans-latin-600-normal-Dkgu5AE5.woff2": "79e274470d1c5a0118eb325e2ea6f2eb2a449336d7fde1a4f20a2f32fe1119ed",
+    "frontend/dist/assets/noto-sans-latin-600-normal-DVJMj_t0.woff": "954cd3f8c324a52a0a78a97a48f459a6656400a814e427d2ef62a680b83d82b8",
+    "frontend/dist/assets/noto-sans-latin-700-normal-CrvTEWhy.woff2": "e77bfe1db912f687b0319b60de158cfada67f89c8ee4f8e2bd6020f970accbfb",
+    "frontend/dist/assets/noto-sans-latin-700-normal-ZyrKABVF.woff": "cac2e44ebc446d5c71a9a16fd5592bf80abf6f56dd564a7b90eb01c5f9d29793",
+    "frontend/dist/assets/prevention-BpkTDqg6.css": "d07ab4b5513c12c898c1287296df8d31def48526af1b014789c0cb41669602c7",
+    "frontend/dist/assets/PreventionPage-BDomqpEX.js": "35e0e88b314c677dee8f2a1a66ac88c884240210a32ef54a0dcdf82e344ac36b",
+    "frontend/dist/assets/PrivacyPage-BMF1OpyD.js": "146209eb78dc1d8c5d8603ab47b24350e80b959ac3929a3c237de7cc200a8432",
+    "frontend/dist/assets/ResearchPage-vHhf8XAN.js": "349c589739f3561dc5bc9cf9edb1b56af9053d06b7ed93d7553a24dc6d15ff0e",
+    "frontend/dist/assets/ReviewQueuePage-DPXwpGC_.js": "60702e7c666e471508f45da7d0425003b8d3ccadcbd64083b817f534929d3845",
+    "frontend/dist/data/major-agent-evaluation.json": "c3535d3c8bca0d44033ee0782f8650fc9d1a0f0917716b8a1d40382a945ce006",
+    "frontend/dist/data/publication-study.json": "f951b8d62b99aab08b0d933c7749d4f033bf6fe499d086ff105910786e612651",
+    "frontend/dist/data/public_evidence.json": "157519343737321ceecbae5ba85f2bd970927b0e85592bb758caa90dfeaaec44",
+    "frontend/dist/data/public_sensitivity.json": "84540946a17b4af3d693994a47aacb79ede97094950755543b742afb71ca518a",
+    "frontend/dist/data/published_observations.csv": "2351ba006c004e995ade6a6cdc23ec4b615c727820fce9aa65a5a2da1d01ef3e",
+    "frontend/dist/licenses/noto-sans-OFL.txt": "54ec7b5a35310ad66f9f3091426f7028484cbf9ae1ab5da30122ee412a3009e1"
+  },
+  "compiled_gateway_sha256": {
+    "backend/node-api/dist/env.js": "143d477a4525feb01c642d386886439a93f894e9170c66f925d1a2f79f761439",
+    "backend/node-api/dist/server.js": "dcb15472c1aa015e47d4663642462b56946cc1b3d33105d9ddbb91679f0b501c",
+    "backend/node-api/dist/agentic/predict.js": "85e30661feabb6e3ed1b8d489f47b32541bec591938a9e99ced20b77fbaf16f7",
+    "backend/node-api/dist/routes/auth.js": "bda110b635aeeb9b3c23c4b51a0bd4eec39cf85f8a8d666b38211ad4527557f8",
+    "backend/node-api/dist/routes/chat.js": "732ae042f5f54089202f7e6bb5baa8b01c96b53efc7997d8de29618c7257c00f",
+    "backend/node-api/dist/routes/config.js": "c5b80e364f25247394564f6345ea631e24df8a05d315245fb9078ceaacb63a63",
+    "backend/node-api/dist/routes/documents.js": "15d99fe8d3482b6d51209464c2af928aaeab2e36f05513debfababa337449f2d",
+    "backend/node-api/dist/routes/health.js": "51a2c4e24d271a19eea6ba8de03fc4aa182046e0febd0e7cca192d916b56825d",
+    "backend/node-api/dist/routes/ml.js": "42461cb47605db6d4d3599021189e548d466c2826410e371c5c5c6872b1b727b",
+    "backend/node-api/dist/routes/prevention.js": "ba6219490436a1e975c17536f20eac44a1cb241250a98ee3e9ea232286dbaffa",
+    "backend/node-api/dist/shared/authCache.js": "48f062bf47f40b9988cd7236ff396ba3ae06d5a24ad4dba9ef8379b1e1ddfe3c",
+    "backend/node-api/dist/shared/concurrency.js": "09c8b49d9d15861ea7f770a85d57dd95f8f0a44b6db1020b4932a608934e419e",
+    "backend/node-api/dist/shared/config.js": "086da4f491dd471aac40f283eecc442f4e6a7ddd7dd692ad2cfbab196faa03ac",
+    "backend/node-api/dist/shared/context.js": "45fe69db700407a881a3dfd48ac5dcc555bfb57fc4d895692bb7c85f32f214a3",
+    "backend/node-api/dist/shared/currency.js": "13eda4c312f132bee9474bb8ff10b5d3abbc24bf811d60e9181406ff2595f2e3",
+    "backend/node-api/dist/shared/httpMetrics.js": "e51cfbdc38e311c840e538e6b78a08739126499a493a8343f06c25eb8c53e51c",
+    "backend/node-api/dist/shared/logger.js": "db5ec1d968b5014e8415dadbd1836c6826c4b3ec9ce0e52c0eb923ce09f8ba8b",
+    "backend/node-api/dist/shared/metricsFiles.js": "787c5407d8f9038864dcec80e1384207f78464b76f27fa4fd430d41301d1c0f5",
+    "backend/node-api/dist/shared/rateLimits.js": "abf4e376f43f6536deb28334b940df97e7207a6333d39715fe7a95be22b5d2b1",
+    "backend/node-api/dist/shared/schemas.js": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881",
+    "backend/node-api/dist/shared/upstream.js": "760710b704fa0373ccb18d289d445e80b9ddd080fc9971cf02bc89b93bad8b1c"
+  }
+}

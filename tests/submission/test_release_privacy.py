@@ -15,6 +15,8 @@ class ReleasePrivacyTests(unittest.TestCase):
     def test_sensitive_paths_are_denied(self):
         for name in [".env", "nested/.env.production", "private.pem", "credentials-prod.json",
                      "backend/.npmrc", "session/storage_state.json", "accounts.sqlite3-wal",
+                     "test-ledger.load-users.json", "major-investigation-example.json",
+                     "Approch-1/database/benchmark_bills_inr/user-claim-INR.pdf",
                      "claims.db-journal", "Health Insurance Fraud Claims.xlsx",
                      "Approch-1/data/processed/X_test.npy", "submission/data/intake_split_manifest.csv",
                      "submission/results/predictions.csv", "submission/results/analysis.json",

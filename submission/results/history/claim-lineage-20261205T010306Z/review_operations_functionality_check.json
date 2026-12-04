@@ -1,0 +1,35 @@
+{
+  "recorded_utc": "2026-12-04T12:42:56.246211+00:00",
+  "status": "passed",
+  "checks": [
+    "Anonymous document and queue access is denied before gateway parsing",
+    "A real PDF parser extracts the fictional invoice while unknown currency and absent retention remain explicit",
+    "Declared INR comparison uses exact source amounts without the model-unit conversion",
+    "Same-account duplicates are explained while another account learns no matching-document existence",
+    "The separate exact-line check exposes a 1% arithmetic gap hidden by the legacy tolerance",
+    "Image-only input requests human reading and never invents extracted fields or model scores",
+    "Unsupported bytes, sub-paise money, cloud-document flags and outcome fields are rejected",
+    "Queue deduplicates repeated runs, preserves exact unique-claim totals and excludes foreign cases",
+    "Resolved latest cases do not resurrect old tickets and later amendments remove superseded queue entries",
+    "Queue cases open the real saved-evidence/model toolchain with twelve XAI groups and two verified rechecks",
+    "Optional fingerprint metadata participates in the existing account export",
+    "Password erasure removes the temporary account fingerprints and every operational row"
+  ],
+  "cloud_document_calls": 0,
+  "saved_case_xai_groups": 12,
+  "saved_case_verified_counterfactual_rechecks": 2,
+  "original_patient_records_created": 0,
+  "scope": "Fictional local software controls; no external fraud accuracy estimate, model training or patient record generation.",
+  "source_sha256": {
+    "Approch-1/src/document_forensics.py": "bddbfb9bd538822aae4ef1c04391e992e28be2e9b108f3715efd70b159e7c756",
+    "Approch-1/src/fraud_prevention.py": "7a217e702c50123c1be8b975ee744fdc679f4c737e2a202828ffc1c4579ad8f6",
+    "Approch-1/webapp/document_review_routes.py": "4e57a3ac183e3721841d25ba2f08dc42a9a36529cdd19b48066b64ca3e3e5247",
+    "Approch-1/webapp/prevention_routes.py": "b69c17b24ffceab3c0481aa25d1ebcea46495bef3c437b8ad36ee0d61c9da590",
+    "Approch-1/webapp/app.py": "0fcd2617995fefbab47744b9155b52b719e74f67f8376e0506ae15b21f534ce4",
+    "backend/node-api/src/routes/documents.ts": "455f0bbf803cbea1fb993c7a5321d5cc4849ca4b2b4a753c348c89e22819afe2",
+    "backend/node-api/src/routes/prevention.ts": "0faa5ae5573ae8304fee76dfe58f8b88faee3a0e64484ad0ccdad055da634d3f",
+    "backend/node-api/src/server.ts": "d2e90c32e207aa05cd5eb10d1f9b65fb41ad604acda7d21cdc1908567e2f27b2",
+    "scripts/verify/verify_review_operations.py": "743ffad9408b07bc11ae7fca9c6d3eceb7b4dc582e9dc1c1f03086657806d8cd",
+    "tests/web/create_operations_fixture.mjs": "88c921b728fc78cdd822ce508f55cdc3a5143d0428991f1346b328c5fa9f55c4"
+  }
+}

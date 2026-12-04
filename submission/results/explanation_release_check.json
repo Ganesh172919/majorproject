@@ -1,0 +1,349 @@
+{
+  "recorded_utc": "2026-12-04T10:42:58.714634+00:00",
+  "status": "passed",
+  "scope": "Current working-code functionality on a disposable ledger. This is not independent clinical validation, production certification, a new capacity measurement or state-of-the-art superiority evidence.",
+  "pages": {
+    "new": [
+      "Evidence Explorer",
+      "Model Status"
+    ],
+    "desktop_and_360px_page_visits": 26,
+    "distinct_pages": 13
+  },
+  "regressions": {
+    "explanation-unit": {
+      "passed": 12,
+      "failed": 0
+    },
+    "free-decision-contract": {
+      "passed": 13,
+      "failed": 0
+    },
+    "prevention-unit": {
+      "passed": 30,
+      "failed": 0
+    },
+    "major-agent-unit": {
+      "passed": 16,
+      "failed": 0
+    },
+    "controls": {
+      "passed": 67,
+      "failed": 0
+    },
+    "adversarial": {
+      "passed": 35,
+      "failed": 0
+    },
+    "leakage": {
+      "passed": 16,
+      "failed": 0
+    },
+    "adversarial-leakage": {
+      "passed": 17,
+      "failed": 0
+    },
+    "research-unit": {
+      "passed": 9,
+      "failed": 0
+    },
+    "portal": {
+      "passed": 55,
+      "failed": 0
+    },
+    "frontend": {
+      "passed": 32,
+      "failed": 0
+    },
+    "gateway": {
+      "passed": 18,
+      "failed": 0
+    }
+  },
+  "e2e": {
+    "passed": 173,
+    "failed": 0,
+    "skipped": 0
+  },
+  "live_explanation_checks": 10,
+  "new_browser_scenarios": 11,
+  "original_browser_tabs": 9,
+  "prevention_live_checks": 12,
+  "prevention_browser_scenarios": 10,
+  "ai_parity": {
+    "frozen_models": 11,
+    "existing_balanced_cases": 24,
+    "score_comparisons": 792,
+    "maximum_score_difference": 0.0,
+    "study_rule_http_boundaries": 32,
+    "new_explanation_independent_score_comparisons": 1,
+    "new_explanation_verified_counterfactual_rechecks": 2
+  },
+  "free_provider_smoke": [
+    {
+      "requested_model": "respan/span-01-lite:free",
+      "source": "live_decisions",
+      "actual_model": "respan/span-01-lite-20260925",
+      "attempts": [
+        {
+          "status": "valid",
+          "http_status": 200,
+          "failure_reason": null,
+          "reported_cost": 0
+        }
+      ],
+      "fallback_reason": null,
+      "data_scope": "De-identified aggregate signals from a fabricated claim; no patient record or identifier sent"
+    },
+    {
+      "requested_model": "parallel/decisions-fast:free",
+      "source": "local_policy",
+      "actual_model": "Rule-Based Expert Adjudicator",
+      "attempts": [
+        {
+          "status": "failed",
+          "http_status": 404,
+          "failure_reason": "model not found",
+          "reported_cost": null
+        }
+      ],
+      "fallback_reason": "Parallel Decisions Fast: model not found",
+      "data_scope": "De-identified aggregate signals from a fabricated claim; no patient record or identifier sent"
+    }
+  ],
+  "normal_rate_limits_honored": 1,
+  "ordered_shutdown": {
+    "recorded_utc": "2026-12-04T10:40:12.038528+00:00",
+    "status": "passed",
+    "service_roots": 8,
+    "shutdown_order": [
+      "gateway",
+      "agentic",
+      "portal-4",
+      "portal-3",
+      "portal-2",
+      "portal-1",
+      "ml-2",
+      "ml-1"
+    ],
+    "all_graceful": true,
+    "all_exit_codes_zero": true,
+    "accepted_investigation_completed_during_stop": true,
+    "shutdown_elapsed_seconds": 9.958,
+    "shared_grace_budget_seconds": 60,
+    "per_service_drain_seconds": {
+      "ml-1": 1.42,
+      "ml-2": 1.507,
+      "portal-1": 1.41,
+      "portal-2": 1.522,
+      "portal-3": 1.39,
+      "portal-4": 1.351,
+      "agentic": 0.352,
+      "gateway": 0.198
+    },
+    "scope": "Owned disposable localhost fixture after real model work; not a sustained-load or production certification.",
+    "source_sha256": {
+      "submission/scripts/platform_launcher.py": "3891b8039f165b4b51f18e2c4d22f62ecfa2d8daa4d6ad029b0d5da73aa55bb0",
+      "submission/scripts/run_platform_uvicorn.py": "2a1d984661706e1d4f28d884795f78b7b34863c748d90b32d017bb44befcd4a1",
+      "scripts/verify/verify_ordered_shutdown.py": "cd1a96a006737e72c9308824afca2e4949532e4c9ae24a339c150e9d00f79b48"
+    },
+    "private_lifecycle_sha256": "ea7805977cc571956ba25432bca58bfc120a70823bfb248d53d0cd0b88f1f0e6"
+  },
+  "preservation": {
+    "protected_files_unchanged": 148,
+    "frozen_models_preprocessors_bills_unchanged": 204,
+    "dependency_manifests_and_lockfiles_unchanged": true,
+    "original_ledger_prevention_tables": 0,
+    "immutable_config_checker_sha256": "d10d4a530741b38bdc0ed9bc163b1250c75fb38ec9fde71b9bf9e6bfb17e3dd3"
+  },
+  "built_in_browser_observation": {
+    "date_ist": "2026-12-04",
+    "fabricated_input_only": true,
+    "verified": [
+      "public catalogue survives auth hydration and cached reread",
+      "all local services ready",
+      "six policy conditions and reproduced route arithmetic",
+      "twelve grouped TreeSHAP contributions",
+      "two reproduced numerical crossings and explicit out-of-training-range warnings"
+    ],
+    "type": "Hands-on observations; separate from automated assertions"
+  },
+  "fixes": [
+    "public API cache buffers response bytes before caching to survive originating-request cancellation",
+    "policy-mean comparison accommodates a 1e-12 cross-language arithmetic tolerance without changing routing thresholds",
+    "chat preserves measured audits, binds XAI to exact inputs and invalidates late results on context/logout/history changes",
+    "provider requests cap prompt/completion/request/image prices at zero and reject nonzero reported usage"
+  ],
+  "limitations": [
+    "Supporting XGBoost TreeSHAP does not attribute the internals of a remote Decisions model or chat generation.",
+    "Typed review signals and internal classifier scores are not calibrated fraud probabilities.",
+    "All outputs require human verification; no insurance payment, denial or entitlement decision is executed.",
+    "The prior research archive and sustained-capacity results predate these feature enhancements.",
+    "Earlier failed and overlapping-run logs remain in ignored local evidence; the original nine-tab suite was not edited."
+  ],
+  "previous_research_archive_sha256": "bd4e9ba3c23e4cf673c5360f128befebcf63af9e8511afa49beb4a80ffd0ee68",
+  "source_sha256": {
+    "Approach-3-Agentic-AI/app/api/evidence.py": "c25b0010e06e05309bc53646a8055c7992c0c88f90493d05b2c4ddfbbba6046c",
+    "Approach-3-Agentic-AI/app/api/prevention.py": "6b361a05c45552b458e82c5e3898d45d17a921d631db3ad463e377e21664543d",
+    "Approach-3-Agentic-AI/app/services/prevention_agent.py": "eee47f11276be9f0d6afade83cf85523049ce1ce7772d3fc53f73e66d433185b",
+    "Approch-1/scripts/test_openrouter.py": "06b22320fe767b9b5ed5c865d21ff6818361bd5a6879c95c51eae7216faa3759",
+    "Approch-1/src/auth_and_chat.py": "02a4f505208e24f78dc8706be60d0b1842de3955612101be5f064f188590df81",
+    "Approch-1/src/decision_model.py": "84c272a78011b15486431b72cacebb02084a3cb0b03430a75be6ab882292b081",
+    "Approch-1/src/fraud_prevention.py": "187e78031bbcc636cbe7b63ba1c15c808fa5ac3c84ce7c0bbfff83b11272d2fd",
+    "Approch-1/src/free_decision_catalogue.py": "5a3603b7c5e6015c9acfb48a8bc8f38741363b92ea5f59e73dabc43f97b5654f",
+    "Approch-1/src/free_decision_snapshot.json": "269d701cb65f02a6e2e0a36bf45431b2cc265cc08db6e0912cd0c67011284251",
+    "Approch-1/src/prevention_schemas.py": "d77523b5f40b15d045d0cc822bb86764cc0a2b00e561520bba1e6dd9d71c2449",
+    "Approch-1/src/privacy.py": "50e85fe17a7d8f57b8227d1190eb4ce4c94fe0149be5fac8b730218355f098a6",
+    "Approch-1/src/structured_decisions.py": "cd390b711aaadb27180cdb9cbb4b1e8270f29ca1451920aa309915de22473458",
+    "Approch-1/webapp/app.py": "a07682b995358b6d63887cf44d2552cb6f0877646136003ea0e039d82e5d090d",
+    "Approch-1/webapp/prevention_routes.py": "c5dbd8d3489f1e8f4e571d3938915015dcc910a36705f251d9b6c90cd8116c85",
+    "backend/node-api/package-lock.json": "fd363f0ef00767773b5daa87f2f6b5387b9dabd9dbc4b07a46d03540b97bc5c1",
+    "backend/node-api/package.json": "1eb7a9c63f4cb0a93c59ecec52306d784aa62150d15f5a297c383eadddff502b",
+    "backend/node-api/src/routes/chat.ts": "b7dbc88c079c139c99fee46ce3e24168498cc6c4f082eda3461cb5d87b3eff47",
+    "backend/node-api/src/routes/ml.ts": "2d1c76a4007caef45ce4f947d3070ff5448841c828ae44cbd43c0aec19c73019",
+    "backend/node-api/src/routes/prevention.ts": "50769aac404b0659b2bc80365bf415cffe16275d7da9f004805cb933816fa335",
+    "backend/node-api/src/server.ts": "380c478451758806ec91916413940f71a978d158df645dadb4cca3440c5bd2c9",
+    "backend/node-api/src/shared/currency.ts": "569c94201f1e7a738bbe24e6ba73633f2e5869284fbd003497aea4cb7b75cef3",
+    "docs/how-to/chat-decision-explanations.md": "de9129c09654b4b73eebb060f62130a236c8336d0fef95ddbaef431efbd6cdcd",
+    "frontend/package-lock.json": "9341800043cacc81ccc0472003a5d0a35a578ac2830d9fa98a6a00ac8e45382f",
+    "frontend/package.json": "cf79a2a69795d40f056d8c152d082999d0f7892b348a32f3d6c6f4aa348cef1e",
+    "frontend/src/App.tsx": "38027f358acf21cd5b5ea9d6b6cf4f1ecda76d6f9a4795f1ac2be569f8194443",
+    "frontend/src/agentic/components/ChatBox.tsx": "7c68bf7062efe05d258f8db0c65ec29fa437fc43d86a67c9ed99aebc4a6e192f",
+    "frontend/src/components/AccountRights.tsx": "cc9b088046db61d2fbc69bd9185b152086fc4ebeb6d2322244b6c1a8e5936b00",
+    "frontend/src/components/AuthPanel.tsx": "f915b91108dda3b45e0c243ed0b1cd1e50ee1f3b235b6dda8d8bf9bbeb4ea458",
+    "frontend/src/components/ConsentFields.tsx": "761ba0b7e8493f7aca0fbb5c146bbd47bffd636d7e0b87d46496d85440b969a0",
+    "frontend/src/components/EvidenceInvestigation.tsx": "d1380e98ff40f57823d6f40f57328c342f61498380f04b315b07f6eb5e5026c1",
+    "frontend/src/components/ExecutionLog.tsx": "491b21483264057d892008a639b94dac049287d6aa392d5b59c94ecae3d7cc90",
+    "frontend/src/components/Icons.tsx": "94f644a96e51eb6254d33ae0fc19de96d67d0ce157e6a78934b0fefffd1047b8",
+    "frontend/src/components/IndiaClaimDetails.tsx": "2a4055752b7cc1b8a53ea2b1f2bbc17cc5d489962e36acecde6d3af9bac0efbf",
+    "frontend/src/components/InputWarnings.tsx": "a191da5623ee9a28486e4e0a32abd20b02fb64387b44c90cfe6dd677af08779c",
+    "frontend/src/components/MajorResearchStudy.tsx": "dd0c952fad2a764ccea5d689fb29082922bca7e030e19b9997c46ada0cbae7f2",
+    "frontend/src/components/MessageText.tsx": "2998ed2a289ac15a4730168b3f5237d56ba87c1a52603faef1e12ffdb4bb6c01",
+    "frontend/src/components/MoneyInput.tsx": "1e4e8f2735f7d30df1c374d2bf3e0e61b81fc2c35a16602a1db9556dab340ee8",
+    "frontend/src/components/PageBoundary.tsx": "a787c5dd03d1f7df6878c5bc8e65ee6df5468f94cb38120d96a0122df0c3a0eb",
+    "frontend/src/components/PublicDataPanel.tsx": "cfb1c885631b2441173c4b74e40fd99f495e3f795e0b33018f40a739666c889e",
+    "frontend/src/components/PublicationStudy.tsx": "dac44a1201744ca6ee25be7ed07a5412f33654ec91608ac9c8665330bcf07066",
+    "frontend/src/components/RateLimitNotice.tsx": "8cf163ea9f51a36a79698f7263a9d18ecb86080dc91cdfa24d8b7a65d4594b0e",
+    "frontend/src/components/ReviewExplanation.tsx": "dee5a1917fbcee17e927723159d7d95ac75a2b09c5d02041fdc4d7cf3e03d758",
+    "frontend/src/lib/api.test.ts": "890729276322eb28c0166475265a7c980ccc8c92f12804ce1991d374c4ed6536",
+    "frontend/src/lib/api.ts": "7954c19e6c8df04b36fb6ba829b7241a3c598e9c4eca142d1a7f8a3697b9b1ae",
+    "frontend/src/lib/auth.ts": "99c289edeb9fe2b6269b6187e9cebcd306899a6463dce300a6edad747c772199",
+    "frontend/src/lib/enums.ts": "e0dc8a3aeca7736259cf6198fff62ae3f3232b05b7bd4a391cc672dbe5dc62fa",
+    "frontend/src/lib/evidence.test.ts": "7141b41c5efc116165c5a8423e884f607f6783d3644e7ae2bf09093a4e9ebceb",
+    "frontend/src/lib/evidence.ts": "9bb82c5464efa7cc278dfb0d8a923515d2624efb2b67add1ebfd91ad1f714b6e",
+    "frontend/src/lib/format.test.ts": "e5d188e8c64f2c8611b692bd434d37568bca16de84b7c90d995123ba5cb2bc67",
+    "frontend/src/lib/format.ts": "d9692ee477ddd942cd06f2b9583056143dea343fc1c80615ca5417712bf39e08",
+    "frontend/src/lib/inferenceLog.test.ts": "38a1afca45c2a0acf9b43c823da70842179a543142ab35fe1f3a35beea6658b2",
+    "frontend/src/lib/inferenceLog.ts": "7ba21d716fb6544964bb157e7cbe0c0f792916a98c5593b654946a3397c363f3",
+    "frontend/src/lib/platform.tsx": "eff41ea24b82cae3e67240b6d72f9da4522c22c6dd9f9771c02c98b5d587ad58",
+    "frontend/src/lib/prevention.test.ts": "ac184234b87dabd8f85ce62430ece6e05dcb7f55621a423b539ed68e4559e7d9",
+    "frontend/src/lib/prevention.ts": "de7e0731b2c4d549ebe746ba6f40bcbbc403f132ed3c1989b32f5696b9c92cfd",
+    "frontend/src/lib/privacy.ts": "1ae9790f68462a2aa61c6a7dc7fed968b21bc0a9490124ffdefd785bcc642e3c",
+    "frontend/src/lib/publicEvidence.test.ts": "400f469df42b05a4288e10086500405bc7659c3d4f87898fed2766a7dda946f5",
+    "frontend/src/lib/publicEvidence.ts": "0e0269d80dd9af6698d98e37937a59c54a78810ed96833e81ece8cd4787b01e3",
+    "frontend/src/lib/publication.test.ts": "f5061491ab180b835c227247481dacdde25e465fec4fb3e4be4a3ea21cc58841",
+    "frontend/src/lib/publication.ts": "bf153f6be9f9e50ce82dc83f899ba1c4139a4027aed69535eba02c438189d559",
+    "frontend/src/lib/reviewExplanation.test.ts": "8954d22bda2df022583345bfcb71e3ab2f3a0794ead6018e82fb3192edac8403",
+    "frontend/src/lib/reviewExplanation.ts": "d7dd7b7a89361c6c0a2a690390701b6a195fb6475deba5134e01d527ab1372d2",
+    "frontend/src/main.tsx": "eb3c860e12ad12cfbf0de44a9432c94f66cf543f5bb4547e3fd54358e330c6c4",
+    "frontend/src/pages/AgenticPage.tsx": "d94cb82f096de4d2878986c2744a689de6e83b3923885c4c9ecc98a1ddc11b80",
+    "frontend/src/pages/AuthPage.tsx": "cb5263c716d383c672e330a17466ce0b2b7a957fbd450a0aab2517bb1ac8b313",
+    "frontend/src/pages/ChatPage.tsx": "6c2450e1574180097a8c8480d9c189120eaccea30800d06a0b1c6cf073a50451",
+    "frontend/src/pages/ClassicalMLPage.tsx": "660bc53a43a731e87cada59172ec155f39d72115d9f4e3893bdbd5185400b804",
+    "frontend/src/pages/DLPage.tsx": "9cb37eb6ee8f6025d9c496ec001e91e58e3641600554c36ceb15e24b46c69ba0",
+    "frontend/src/pages/DecisionPage.tsx": "56493c1fefd9a8e873d6b907dc7ff610a866283df53d4cd2490254f2f5fe390b",
+    "frontend/src/pages/EvidenceExplorerPage.tsx": "8c60180aa37a6776f60a43691dde60ffd18b5a553cfc9d2878225afca6023f48",
+    "frontend/src/pages/HomePage.tsx": "ec408d0e45188f11a300930c651f8e057c2193f3de1eeda0523581862b5ef9d5",
+    "frontend/src/pages/HowToUsePage.tsx": "e5628a14bb9d5baa4d4ca66735fa5f6e350b9d4bd22954f4f64a9a966a14bfb9",
+    "frontend/src/pages/ModelStatusPage.tsx": "79cc31c52852f53b3423922eb8c8549029e47a563ef2b06b3f77ef471693ca97",
+    "frontend/src/pages/PreventionPage.tsx": "ca74a2988bd14dc99fdc9a78b84dea859757f63e068084a06ee67891e8fa3532",
+    "frontend/src/pages/PrivacyPage.tsx": "6632ee3dca572f45c4bb926cc458303d132cc56a0e749d5add6a80d7dedf211a",
+    "frontend/src/pages/ResearchPage.tsx": "c1bca2b3043d46bd23710c4382a08d1e41b614a77ad075e3c3428d315273dd81",
+    "frontend/src/styles.css": "8527e43fc1598fc452d81bc32f313b0ac4ba37f51d30d67c2ff3ee9c8f957d75",
+    "frontend/src/styles/chat.css": "c2e80a0371a3b6da61bc1389e2dde2faccece3666f0678660c10905483bcd94a",
+    "frontend/src/styles/explanations.css": "c9d6a925b188afadc68e30d3feb58854e3e258adf00de8e23950fa5dd37d9754",
+    "frontend/src/styles/prevention.css": "2ffd928f403189c042701c87854790f95ca4622015dcac52df48530b4ad234e4",
+    "frontend/src/types.ts": "edda60b436772e4c9ccc2007aaeb9ca778d10b07c49cb0252f0a1b63b4fa1674",
+    "frontend/src/vite-env.d.ts": "424faf9241dd699dda995b367ed36665732da1e6ec1f33b2fd40394488ecac92",
+    "scripts/verify/verify_explanations.py": "6f9f9fd32da257b35e008bb75e7423c625aa63fe4453b0af367f330832a14f7e",
+    "scripts/verify/verify_ordered_shutdown.py": "cd1a96a006737e72c9308824afca2e4949532e4c9ae24a339c150e9d00f79b48",
+    "submission/scripts/platform_launcher.py": "3891b8039f165b4b51f18e2c4d22f62ecfa2d8daa4d6ad029b0d5da73aa55bb0",
+    "submission/scripts/run_platform_uvicorn.py": "2a1d984661706e1d4f28d884795f78b7b34863c748d90b32d017bb44befcd4a1",
+    "tests/capacity/test_launcher_assets.py": "772f6230a0476f8e1089b91668e835e1e521451e66b26624eba9af16c0367117",
+    "tests/explanations/test_explanations.py": "91989fa8c01fe2ce48025696b3b611c778ba323d7080729b395259371b9b7af5",
+    "tests/web/verify_explanations_website.py": "4bfb6571a8aea8114faaff017b7bb258ff60c1c443a36e36a1acd8399c850fc7"
+  },
+  "evidence_sha256": {
+    "submission/results/explanation_functionality_check.json": "0d69adc98a5bbf003c0a20d2d5da46357016bec4b351ee7f2a84ee0f0d35eb20",
+    "submission/results/explanation_browser_check.json": "c8f538d508321562700abd000a1ce2bd64ee0d3919f8796b06dc819e2ccb2d84",
+    "submission/results/prevention_functionality_check.json": "ba9c45aeec87e9f09e42541ed75ed4365cd94ac998a296af231db1610e64aace",
+    "submission/results/prevention_browser_check.json": "9c8a0044053d66ed3c392a1aa0051075ddfa4aa7c3a4080f84d1b7b7163be453",
+    "submission/results/ai_functionality_check.json": "df99bb8be557da2daccab4f428ae5399d432b438c5913ce7a43e62e7b0772239",
+    "submission/results/browser_submission_check.json": "5a71f884897ab39788e2204b74e119d4f09d6354aa684ae7f8515758f8f85215",
+    "submission/results/security_audit.json": "8b0f8c4a61d04915e004398a7d637d0b7ac24a36ec53ce39df25da64d7649a8d",
+    "submission/results/ordered_shutdown_check.json": "3aadf7c5527482e4758434cef6d02c933e86165c539a544edf0d959cb659aa84",
+    "tests/e2e/test_results.json": "7accb886d04d7bfcca90e965b738461dff4c126652ad2115c83e7bee3867b9fa"
+  },
+  "private_log_sha256": {
+    ".build/chat-decision-xai/regressions/explanations.log": "7625eb064f9d859e8e69dcdd867f953c17f3efd0b20ae933bcfe32ca50317fd9",
+    ".build/chat-decision-xai/regressions/decisions-contract.log": "503b12146b6d010c728efcb209b94cd1c89dbbac391d7c952a51858ca51192fc",
+    ".build/chat-decision-xai/regressions/prevention.log": "5484c59b109ccb8e8b4ce0d71c10aa26e5f8a52c5dc6061f3a7bd0c05a00714d",
+    ".build/chat-decision-xai/regressions/major.log": "cfdc3b17f46ab0c00ab843c3cd523953e5a243a9a0d5ad53a657d2b02351583f",
+    ".build/chat-decision-xai/controls-final.log": "93d83d5790e7e39c47ee55223b6d2f3a803894a4ce4eaa8515c1098d963204d0",
+    ".build/chat-decision-xai/regressions/adversarial.log": "d26eed5568d68e5761e22b12e7fb11ef3735cff129ffb8ce58666794299e1bd0",
+    ".build/chat-decision-xai/regressions/leakage.log": "bced9e37553caf654e2e1aaebb0553dd87bee3ba4f05aedaed20f1232117db1b",
+    ".build/chat-decision-xai/regressions/adversarial-leakage.log": "92193b6ae5a150589a093a8f698e9e71dd2b3122c4421b5cce6443544f4fb5c7",
+    ".build/chat-decision-xai/regressions/research-units.log": "8f409fa27bdc7d074564912715db6807648a18f5401c84d9152bd678f6eab006",
+    ".build/chat-decision-xai/regressions/portal.log": "86f7bda7f40d27fdee71c18531ccd49dec4ba27db69f7ab7dbba5e13eb0744ec",
+    ".build/chat-decision-xai/frontend-tests-final.log": "e158d4ed9865cb3cc1d943185e939833bea034aba7a6dba64a27a79ddfb76746",
+    ".build/chat-decision-xai/regressions/gateway.log": "9e28d0efdab05a8e1b17c33dda92371946778edb999e8e27a6d15cdc0bcf1139",
+    ".build/chat-decision-xai/frontend-build.log": "0d4d87bc99a4c9bc93561695239168853907f0a5badbf07315e79ea9a4fba52e",
+    ".build/chat-decision-xai/gateway-build.log": "d31f0b918ca8e6cd5b3838540b9048ce38c1a721678ca62e3a7b3ac3ff5c631d",
+    ".build/chat-decision-xai/regressions/preservation.log": "635603b86e81341a8eadb451f62e04bc44dd64d92184774b8f7919f1b1b8fedc",
+    ".build/chat-decision-xai/regressions/freshness.log": "528b133b0c8b1fa932643d534430b650d532bb32656b351b9c74c448bd7bd88c",
+    ".build/chat-decision-xai/regressions/coverage.log": "c170365d9d9e327d2d764d3e41753e6005b77ca8312313193074de759a3b4beb"
+  },
+  "compiled_frontend_sha256": {
+    "frontend/dist/index.html": "c4bc1c682e022daf1f5eb2dde3a17a252d04971ea6505ab70c62841e8e2c729a",
+    "frontend/dist/assets/AgenticPage-Dklrkh00.js": "91b3c3ac36cf03f7f5fa7d340f21987af66edba0389feadd7b6cfb9207f01a84",
+    "frontend/dist/assets/AuthPage-5mZTAFm4.js": "7d3414052e8097562b60e67e4090845797232687879139b840fc317c72d24c19",
+    "frontend/dist/assets/ChatPage-4T79zF5d.js": "76b0dbba0d7089becc0e1d4684d4bc4aeefcf49399c65928fb6b0ccbeebef653",
+    "frontend/dist/assets/ClassicalMLPage-DJ0T_8Bi.js": "0f5a8bb67e3002410705ea55c8d6ebb96c580f4ea63f19cbc3289dde30968c82",
+    "frontend/dist/assets/DecisionPage-DoAmfBZ-.js": "d24beb72d310a1a69dec392d9cfbe0b38a195f2ec02057852a0c29c01d4bd1ba",
+    "frontend/dist/assets/DLPage-C2_yARvJ.js": "3c49864a90270f4091c1e3938b14502f8ebd938e877fa46015e7f308b80332f7",
+    "frontend/dist/assets/EvidenceExplorerPage-Q1wNqrRJ.js": "92e547a994120c72c4a70361278e35cca2b3e423e4b646d1f80c7d6a0ed9097f",
+    "frontend/dist/assets/HomePage-Cz9VEc-b.js": "3b01c5eef4b21268ca11472071e4903fb0774462db2347db7ad4d728db407e0b",
+    "frontend/dist/assets/HowToUsePage-CouTfqeL.js": "e4399a9525dcb93f8e2ef610596cb604ba9c20faa30cd93d7a6e95d752ae591e",
+    "frontend/dist/assets/index-Ccjh_NTf.css": "012ff1f9d0fafa9ea690f1d63cdc88676052368ecbf9c370fab1bb738af4e530",
+    "frontend/dist/assets/index-DQH-6Ef0.js": "874996cb2e1014df041f95256b10ff0c9c5bafa6cb88bce446648481a3c9beeb",
+    "frontend/dist/assets/ModelStatusPage-J1lx_ooF.js": "1a3cccf6b8dcfa8f252e20f0dab34e0e5ad2045f854b6ad070f04fbb63cbc755",
+    "frontend/dist/assets/MoneyInput-Bf0Ngb6j.js": "92a7f961e747213f63073497cb7b9839f0dc289fdaadfe15abb24f0c3aedf221",
+    "frontend/dist/assets/noto-sans-latin-400-normal-BTkUljjl.woff2": "09aee8065d25508f23a4c3d92cd777ac869c52d93fd868a88f025d888a7937d6",
+    "frontend/dist/assets/noto-sans-latin-400-normal-DPpKfCgK.woff": "18e2e5b23a9bc5e8e636d6c7984b8ac6635aefc1c497ed1c5012f3c637761b91",
+    "frontend/dist/assets/noto-sans-latin-600-normal-Dkgu5AE5.woff2": "79e274470d1c5a0118eb325e2ea6f2eb2a449336d7fde1a4f20a2f32fe1119ed",
+    "frontend/dist/assets/noto-sans-latin-600-normal-DVJMj_t0.woff": "954cd3f8c324a52a0a78a97a48f459a6656400a814e427d2ef62a680b83d82b8",
+    "frontend/dist/assets/noto-sans-latin-700-normal-CrvTEWhy.woff2": "e77bfe1db912f687b0319b60de158cfada67f89c8ee4f8e2bd6020f970accbfb",
+    "frontend/dist/assets/noto-sans-latin-700-normal-ZyrKABVF.woff": "cac2e44ebc446d5c71a9a16fd5592bf80abf6f56dd564a7b90eb01c5f9d29793",
+    "frontend/dist/assets/PreventionPage-BpkTDqg6.css": "d07ab4b5513c12c898c1287296df8d31def48526af1b014789c0cb41669602c7",
+    "frontend/dist/assets/PreventionPage-CgOY0e5P.js": "6fc575df656187e64ccbd036e8a09b7573e2e52a0ff5da5497451a34d41306b1",
+    "frontend/dist/assets/PrivacyPage-CQrkEODQ.js": "7ab7d7b2b83d77744f4cf7d56bb79043b1e2f1e9ef7161cd7682678ae30ce977",
+    "frontend/dist/assets/ResearchPage-BvxgbI8I.js": "bb85f68aa9c1777430e0e6f23b75bbbdd8e3cfaa1c0e17ea4244a9c42033b1ee",
+    "frontend/dist/data/major-agent-evaluation.json": "c3535d3c8bca0d44033ee0782f8650fc9d1a0f0917716b8a1d40382a945ce006",
+    "frontend/dist/data/publication-study.json": "f951b8d62b99aab08b0d933c7749d4f033bf6fe499d086ff105910786e612651",
+    "frontend/dist/data/public_evidence.json": "157519343737321ceecbae5ba85f2bd970927b0e85592bb758caa90dfeaaec44",
+    "frontend/dist/data/public_sensitivity.json": "84540946a17b4af3d693994a47aacb79ede97094950755543b742afb71ca518a",
+    "frontend/dist/data/published_observations.csv": "2351ba006c004e995ade6a6cdc23ec4b615c727820fce9aa65a5a2da1d01ef3e",
+    "frontend/dist/licenses/noto-sans-OFL.txt": "54ec7b5a35310ad66f9f3091426f7028484cbf9ae1ab5da30122ee412a3009e1"
+  },
+  "retained_previous_shutdown_failure": {
+    "private_receipt_sha256": "73c76ec103e7c87e551e842e23abf825d0297b11246691336fbb88fe24970da9",
+    "model_roots_missing_parallel_deadline": 6,
+    "resolution": "Per-service ordered drain with one shared sixty-second budget; accepted in-flight investigation completed in the verified rerun."
+  },
+  "owned_fixture_shutdown": {
+    "service_roots": 8,
+    "all_graceful": true,
+    "all_exit_codes_zero": true,
+    "private_receipt_sha256": "ea7805977cc571956ba25432bca58bfc120a70823bfb248d53d0cd0b88f1f0e6"
+  }
+}

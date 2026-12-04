@@ -43,6 +43,7 @@ from src.config import (  # type: ignore  # from Approch-1
     DROP_COLUMNS,
     HIGH_CARDINALITY_COLUMNS,
     ID_COLUMNS,
+    INDIA_METADATA_COLUMNS,
     INTAKE_NUMERIC_FEATURES,
     LEAKY_COLUMNS,
     NUMERIC_FEATURES,
@@ -124,6 +125,14 @@ class TargetLeakageFirewallTestCase(unittest.TestCase):
     # =========================================================================
     # 1. test_claim_status_invariance
     # =========================================================================
+
+    def test_india_metadata_is_excluded_from_vectors(self):
+        clean = transform_single_claim(self.base_claim)
+        for field in INDIA_METADATA_COLUMNS:
+            for value in ('SYNTHETIC-ONLY', {'nested': 'SYNTHETIC-ONLY'}, None):
+                changed = {**self.base_claim, field: value}
+                np.testing.assert_array_equal(clean, transform_single_claim(changed))
+        self.assertTrue(set(INDIA_METADATA_COLUMNS).issubset(DROP_COLUMNS))
 
     def test_claim_status_invariance_preprocessor_single(self):
         """Verifies transform_single_claim is mathematically invariant to ClaimStatus values."""

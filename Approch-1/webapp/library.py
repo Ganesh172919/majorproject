@@ -4,9 +4,7 @@ from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
-from threading import Lock
-
-import pymupdf
+from src.pdf_runtime import execute as pdf_execute
 from docx import Document
 from docx.table import Table
 from docx.text.paragraph import Paragraph
@@ -19,7 +17,7 @@ PRESENTATION = DELIVERABLES / 'Defense_Presentation.pptx'
 SLIDES = DELIVERABLES / 'previews/defense'
 CATALOG = {
     'paper': ('IEEE research paper', 'pdf', DELIVERABLES / 'IEEE_RESEARCH_PAPER.pdf'),
-    'mini-project-report': ('Mini Project Report', 'pdf', DELIVERABLES / 'MINI_PROJECT_REPORT.pdf'),
+    'mini-project-report': ('Historical Mini Project Report', 'pdf', DELIVERABLES / 'MINI_PROJECT_REPORT.pdf'),
     'presentation': ('Defense presentation', 'slides', PRESENTATION),
     'report': ('Project report PDF', 'pdf', DELIVERABLES / 'PROJECT_REPORT.pdf'),
     'technical': ('Technical report', 'pdf', DELIVERABLES / 'TECHNICAL_REPORT.pdf'),
@@ -34,7 +32,6 @@ CATALOG = {
     'statement': ('Project statement', 'pdf', ROOT / 'Medical_Insurance_Claim_Fraud_Detection_Project_Statement.pdf'),
 }
 router = APIRouter(prefix='/api/library', tags=['submission library'])
-PDF_LOCK = Lock()
 
 
 def document(key):
@@ -90,8 +87,10 @@ def preview_metadata(key: str):
 
 
 def pdf_metadata(title, path):
-    with PDF_LOCK, pymupdf.open(path) as pdf:
-        return {'title': title, 'kind': 'pdf', 'pages': len(pdf)}
+    try:
+        return {'title':title,'kind':'pdf',**pdf_execute('metadata',str(path))}
+    except RuntimeError as exc:
+        raise HTTPException(503,str(exc)) from exc
 
 
 @lru_cache(maxsize=24)
@@ -100,11 +99,12 @@ def raster_page(path, modified, number):
 
 
 def render_pdf_page(path, number):
-    with PDF_LOCK, pymupdf.open(path) as pdf:
-        if not 1 <= number <= len(pdf):
-            raise HTTPException(404, 'Page is outside this document')
-        page = pdf[number - 1]
-        return page.get_pixmap(matrix=pymupdf.Matrix(1.7, 1.7), alpha=False).tobytes('png')
+    try:
+        return pdf_execute('page',str(path),number)
+    except IndexError as exc:
+        raise HTTPException(404,'Page is outside this document') from exc
+    except RuntimeError as exc:
+        raise HTTPException(503,str(exc)) from exc
 
 
 def pdf_page_response(path, number, private=False):

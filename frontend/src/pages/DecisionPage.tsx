@@ -1,4 +1,15 @@
-import React, { useEffect, useState } from "react"
+import { apiFetch as fetch } from "../lib/api"
+import { IndiaClaimDetails, type IndiaMetadata } from "../components/IndiaClaimDetails"
+import { displayEnum } from "../lib/enums"
+import { usePlatformConfig, type InputWarning } from '../lib/platform'
+import { formatMoney, modelClaimToInr, formatFixed, formatPercentPoints } from "../lib/format"
+import { MoneyInput } from '../components/MoneyInput'
+import { InputWarnings } from '../components/InputWarnings'
+import { ReviewExplanation } from '../components/ReviewExplanation'
+import { ModelSensitivity } from '../components/ModelSensitivity'
+import {DecisionMethods} from '../components/DecisionMethods'
+import { verifyDecisionResponse } from '../lib/decisionResponse'
+import React, { useEffect, useState, useRef } from "react"
 import { useAuth } from "../lib/auth"
 import { SignInRequired } from "../components/AuthPanel"
 
@@ -45,12 +56,22 @@ const INITIAL_FORM: ClaimForm = {
 }
 
 export function DecisionPage() {
-  const [form, setForm] = useState<ClaimForm>(INITIAL_FORM)
+  const { inr_per_model_unit: rate } = usePlatformConfig()
+  const requestRevision = useRef(0)
+  const [warnings, setWarnings] = useState<InputWarning[]>([])
+  const [metadata, setMetadata] = useState<IndiaMetadata>({})
+  const [form, setForm] = useState<ClaimForm>(() => modelClaimToInr(INITIAL_FORM, rate))
   const [catalog, setCatalog] = useState<DecisionModelsResponse | null>(null)
   const [result, setResult] = useState<any | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const { user } = useAuth()
+  useEffect(() => {
+    requestRevision.current += 1
+    setResult(null); setWarnings([]); setError(null); setLoading(false)
+    setForm(modelClaimToInr(INITIAL_FORM, rate)); setMetadata({})
+    return () => { requestRevision.current += 1 }
+  }, [user?.username])
 
   useEffect(() => {
     fetch("/api/decision/models")
@@ -63,37 +84,42 @@ export function DecisionPage() {
       .catch(() => {})
   }, [])
 
-  const set = <K extends keyof ClaimForm>(k: K, v: ClaimForm[K]) =>
-    setForm((f) => ({ ...f, [k]: v }))
+  const resetAssessment = () => {
+    requestRevision.current += 1
+    setResult(null); setWarnings([]); setError(null); setLoading(false)
+  }
+
+  const set = <K extends keyof ClaimForm>(k: K, v: ClaimForm[K]) => { resetAssessment(); setForm((f) => ({ ...f, [k]: v })) }
 
   const loadPreset = (preset: "fraud" | "legit" | "pediatric") => {
+    resetAssessment()
     if (preset === "fraud") {
       setForm((f) => ({
         ...f,
-        ClaimAmount: 38500,
+        ClaimAmount: 38500 * rate,
         PatientAge: 68,
         ProviderSpecialty: "Cardiology",
-        PatientIncome: 42000,
+        PatientIncome: 42000 * rate,
         ClaimType: "Inpatient",
         Cluster: 1,
       }))
     } else if (preset === "legit") {
       setForm((f) => ({
         ...f,
-        ClaimAmount: 380,
+        ClaimAmount: 380 * rate,
         PatientAge: 32,
         ProviderSpecialty: "General Practice",
-        PatientIncome: 75000,
+        PatientIncome: 75000 * rate,
         ClaimType: "Routine",
         Cluster: 0,
       }))
     } else {
       setForm((f) => ({
         ...f,
-        ClaimAmount: 8500,
+        ClaimAmount: 8500 * rate,
         PatientAge: 72,
         ProviderSpecialty: "Pediatrics",
-        PatientIncome: 30000,
+        PatientIncome: 30000 * rate,
         ClaimType: "Emergency",
         Cluster: 1,
       }))
@@ -102,6 +128,7 @@ export function DecisionPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    const ticket = ++requestRevision.current
     setLoading(true)
     setError(null)
     setResult(null)
@@ -110,9 +137,10 @@ export function DecisionPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, india_metadata: metadata }),
       })
       const data = await res.json()
+      if (ticket !== requestRevision.current) throw new Error("Assessment inputs changed")
       if (!res.ok) {
         if (res.status === 401) {
           setError("Sign in required to run the decision model.")
@@ -121,11 +149,14 @@ export function DecisionPage() {
         }
         return
       }
-      setResult(data)
-    } catch {
-      setError("Cannot reach Decision API. Ensure Node API and Research Webapp (:8001) are running.")
+      if(!await verifyDecisionResponse(data,{...form},rate))throw new Error('Decision response failed request binding or model/policy consistency checks. No recommendation is displayed.')
+      if(ticket!==requestRevision.current)return
+      setWarnings(data.input_warnings ?? []); setResult({...data,submitted_claim:{...form}})
+    } catch (cause) {
+      if (ticket !== requestRevision.current) return
+      setError(cause instanceof Error?cause.message:'Decision API is unavailable.')
     } finally {
-      setLoading(false)
+      if (ticket === requestRevision.current) setLoading(false)
     }
   }
 
@@ -142,9 +173,9 @@ export function DecisionPage() {
       <div className="section-heading">
         <div className="section-heading-icon">⚖️</div>
         <div>
-          <h2>Decision Intelligence &amp; LLM Clinical Adjudication</h2>
+          <h2>Decision Intelligence &amp; Claim Review Support</h2>
           <p className="page-description" style={{ margin: 0 }}>
-            Six fitted model scores support a human review recommendation. OpenRouter receives aggregate signals.
+            Six fitted model scores support a human review recommendation. Optional cloud explanations require current consent; local review remains available.
           </p>
         </div>
       </div>
@@ -159,14 +190,14 @@ export function DecisionPage() {
           onClick={() => loadPreset("fraud")}
           style={{ background: "rgba(239, 68, 68, 0.15)", border: "1px solid rgba(239, 68, 68, 0.3)", color: "#fca5a5", padding: "0.3rem 0.75rem", borderRadius: "var(--radius-sm)", fontSize: "0.78rem", cursor: "pointer" }}
         >
-          🚨 High-Risk Inpatient ($38.5k)
+          🚨 High-Risk Inpatient ({formatMoney(38500 * rate)})
         </button>
         <button
           type="button"
           onClick={() => loadPreset("legit")}
           style={{ background: "rgba(16, 185, 129, 0.15)", border: "1px solid rgba(16, 185, 129, 0.3)", color: "#6ee7b7", padding: "0.3rem 0.75rem", borderRadius: "var(--radius-sm)", fontSize: "0.78rem", cursor: "pointer" }}
         >
-          ✅ Routine General Practice ($380)
+          ✅ Routine General Practice ({formatMoney(380 * rate)})
         </button>
         <button
           type="button"
@@ -178,6 +209,7 @@ export function DecisionPage() {
       </div>
 
       {!user && <SignInRequired action="run the Decision Model" />}
+      <p className="notice">Prefilled personas are fictional controls. Replace every field with source-supported values before a research comparison. A provider's age, scheme total and publication date are not patient inputs. <a href="?tab=public-case">Audit the public case</a>.</p>
 
       <div className="predict-layout">
         {/* Form panel */}
@@ -194,7 +226,7 @@ export function DecisionPage() {
                   id="dec-provider"
                   className="form-select"
                   value={form.decision_provider}
-                  onChange={(e) => setForm(current => ({...current, decision_provider: e.target.value, decision_model_id: ""}))}
+                  onChange={(e) => { resetAssessment(); setForm(current => ({...current, decision_provider: e.target.value, decision_model_id: ""})) }}
                 >
                   <option value="openrouter">OpenRouter Decisions</option>
                   <option value="heuristic">Clinical Policy Engine (Local Heuristics)</option>
@@ -244,17 +276,8 @@ export function DecisionPage() {
 
             <div className="form-grid">
               <div className="form-group">
-                <label className="form-label" htmlFor="dec-claim-amount">Claim Amount (USD)</label>
-                <input
-                  id="dec-claim-amount"
-                  className="form-input"
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={form.ClaimAmount}
-                  onChange={(e) => set("ClaimAmount", parseFloat(e.target.value) || 0)}
-                  required
-                />
+                <label className="form-label" htmlFor="dec-claim-amount">Claim amount (₹)</label>
+                <MoneyInput id="dec-claim-amount" value={form.ClaimAmount} onChange={value => set("ClaimAmount", value)} />
               </div>
 
               <div className="form-group">
@@ -277,24 +300,15 @@ export function DecisionPage() {
                   type="number"
                   min={0}
                   max={120}
-                  value={form.PatientAge}
-                  onChange={(e) => set("PatientAge", parseInt(e.target.value) || 0)}
+                  value={Number.isFinite(form.PatientAge) ? form.PatientAge : ""}
+                  onChange={(e) => set("PatientAge", e.currentTarget.valueAsNumber)}
                   required
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label" htmlFor="dec-income">Patient Income (USD)</label>
-                <input
-                  id="dec-income"
-                  className="form-input"
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  value={form.PatientIncome}
-                  onChange={(e) => set("PatientIncome", parseFloat(e.target.value) || 0)}
-                  required
-                />
+                <label className="form-label" htmlFor="dec-income">Patient annual income (₹)</label>
+                <MoneyInput id="dec-income" value={form.PatientIncome} onChange={value => set("PatientIncome", value)} />
               </div>
 
               <div className="form-group">
@@ -319,10 +333,10 @@ export function DecisionPage() {
                   onChange={(e) => set("ProviderSpecialty", e.target.value)}
                 >
                   <option value="Cardiology">Cardiology</option>
-                  <option value="General Practice">General Practice</option>
+                  <option value="General Practice">{displayEnum("General Practice")}</option>
                   <option value="Neurology">Neurology</option>
-                  <option value="Orthopedics">Orthopedics</option>
-                  <option value="Pediatrics">Pediatrics</option>
+                  <option value="Orthopedics">{displayEnum("Orthopedics")}</option>
+                  <option value="Pediatrics">{displayEnum("Pediatrics")}</option>
                 </select>
               </div>
 
@@ -335,9 +349,9 @@ export function DecisionPage() {
                   onChange={(e) => set("ClaimType", e.target.value)}
                 >
                   <option value="Emergency">Emergency</option>
-                  <option value="Inpatient">Inpatient</option>
-                  <option value="Outpatient">Outpatient</option>
-                  <option value="Routine">Routine</option>
+                  <option value="Inpatient">{displayEnum("Inpatient")}</option>
+                  <option value="Outpatient">{displayEnum("Outpatient")}</option>
+                  <option value="Routine">{displayEnum("Routine")}</option>
                 </select>
               </div>
 
@@ -349,29 +363,37 @@ export function DecisionPage() {
                   value={form.ClaimSubmissionMethod}
                   onChange={(e) => set("ClaimSubmissionMethod", e.target.value)}
                 >
-                  <option value="Online">Online</option>
-                  <option value="Paper">Paper</option>
-                  <option value="Phone">Phone</option>
+                  <option value="Online">{displayEnum("Online")}</option>
+                  <option value="Paper">{displayEnum("Paper")}</option>
+                  <option value="Phone">{displayEnum("Phone")}</option>
                 </select>
               </div>
 
               <div className="form-group">
-                <label className="form-label" htmlFor="dec-cluster">Risk Cluster (0–3)</label>
+                <label className="form-label" htmlFor="dec-cluster">Patient cohort (K-means cluster 0–3)</label>
                 <input
                   id="dec-cluster"
                   className="form-input"
                   type="number"
                   min={0}
                   max={3}
-                  value={form.Cluster}
-                  onChange={(e) => set("Cluster", parseInt(e.target.value) || 0)}
+                  value={Number.isFinite(form.Cluster) ? form.Cluster : ""}
+                  onChange={(e) => set("Cluster", e.currentTarget.valueAsNumber)}
                   required
                 />
               </div>
+              <div className="form-group"><label className="form-label" htmlFor="dec-marital">Patient marital status</label>
+                <select id="dec-marital" className="form-select" value={form.PatientMaritalStatus} onChange={event=>set('PatientMaritalStatus',event.target.value)}>
+                  {['Divorced','Married','Single','Widowed'].map(value=><option key={value}>{value}</option>)}
+                </select></div>
+              <div className="form-group"><label className="form-label" htmlFor="dec-employment">Patient employment status</label>
+                <select id="dec-employment" className="form-select" value={form.PatientEmploymentStatus} onChange={event=>set('PatientEmploymentStatus',event.target.value)}>
+                  {['Employed','Retired','Student','Unemployed'].map(value=><option key={value}>{value}</option>)}
+                </select></div>
             </div>
 
             {error && (
-              <div className="notice notice-error" style={{ marginTop: "1rem" }}>
+              <div role="alert" className="notice notice-error" style={{ marginTop: "1rem" }}>
                 <span>⚠️ {error}</span>
               </div>
             )}
@@ -387,6 +409,7 @@ export function DecisionPage() {
                 <>🔒 Sign in to run Decision Model</>
               )}
             </button>
+          <IndiaClaimDetails id="dec-metadata" value={metadata} onChange={value => { resetAssessment(); setMetadata(value) } } />
           </form>
         </div>
 
@@ -395,17 +418,19 @@ export function DecisionPage() {
           <div style={{ display: "grid", gap: "1rem" }}>
             {/* Verdict summary card */}
             <div className="result-panel">
+                <InputWarnings warnings={warnings} />
               <div className="result-verdict">
                 <div className={`verdict-icon ${isSiu ? "verdict-fraud" : isApproved ? "verdict-legit" : ""}`}>
                   {isSiu ? "🚨" : isApproved ? "✅" : "⚠️"}
                 </div>
                 <div>
-                  <div className="verdict-label">Clinical Adjudication Verdict</div>
+                  <div className="verdict-label">Study review recommendation</div>
                   <div className={`verdict-value ${isSiu ? "verdict-fraud-text" : isApproved ? "verdict-legit-text" : ""}`}>
-                    {verdict.replace(/_/g, " ")}
+                    {isApproved ? "Routine human review" : isSiu ? "Specialist human review" : "Manual review"}
                   </div>
                 </div>
               </div>
+              <p className="page-description">Study policy code: {verdict}. This output does not approve payment or establish fraud.</p>
 
               <div className="result-meta" style={{ marginTop: "0.75rem" }}>
                 <div className="result-meta-row">
@@ -413,23 +438,23 @@ export function DecisionPage() {
                   <span className="result-meta-value">{audit?.engine || audit?.decision_source || "Heuristic Engine"}</span>
                 </div>
                 <div className="result-meta-row">
-                  <span className="result-meta-key">Confidence Score</span>
-                  <span className="result-meta-value">{((audit?.confidence_score ?? 0.5) * 100).toFixed(1)}%</span>
+                  <span className="result-meta-key">{audit?.confidence_kind === "policy_support_not_calibrated" ? "Rule support (uncalibrated)" : "Answer score (uncalibrated)"}</span>
+                  <span className="result-meta-value">{formatPercentPoints(((audit?.confidence_score ?? 0.5) * 100), 1)}</span>
                 </div>
                 <div className="result-meta-row">
-                  <span className="result-meta-key">Multi-Model Consensus ML</span>
-                  <span className="result-meta-value">{((audit?.consensus_ml_risk ?? 0) * 100).toFixed(1)}%</span>
+                  <span className="result-meta-key">Mean model score (uncalibrated)</span>
+                  <span className="result-meta-value">{formatPercentPoints(((audit?.consensus_ml_risk ?? 0) * 100), 1)}</span>
                 </div>
                 <div className="result-meta-row">
                   <span className="result-meta-key">Total Latency</span>
-                  <span className="result-meta-value">{(telemetry?.total_latency_ms ?? 0).toFixed(1)} ms</span>
+                  <span className="result-meta-value">{formatFixed((telemetry?.total_latency_ms ?? 0), 1)} ms</span>
                 </div>
               </div>
 
               {audit?.clinical_reasoning && (
                 <div style={{ marginTop: "1rem", background: "var(--bg)", padding: "0.85rem", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
                   <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "0.3rem" }}>
-                    Clinical Rationale &amp; Audit Justification:
+                    Study rationale and evidence:
                   </div>
                   <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--text-secondary)", lineHeight: 1.5 }}>
                     {audit.clinical_reasoning}
@@ -466,30 +491,8 @@ export function DecisionPage() {
               )}
             </div>
 
-            {/* XAI Waterfall Attributions */}
-            {xai?.attributions && xai.attributions.length > 0 && (
-              <div className="card">
-                <div style={{ fontSize: "0.85rem", fontWeight: 700, color: "var(--text-primary)", marginBottom: "0.75rem" }}>
-                  XAI Feature Attribution Waterfall ({xai.method})
-                </div>
-                <div style={{ display: "grid", gap: "0.4rem" }}>
-                  {xai.attributions.slice(0, 6).map((att: any, idx: number) => {
-                    const isPos = att.direction?.includes("Increases")
-                    return (
-                      <div key={idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.75rem", padding: "0.35rem 0.6rem", background: "var(--bg)", borderRadius: "var(--radius-sm)" }}>
-                        <span style={{ fontWeight: 600 }}>{att.feature}</span>
-                        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                          <span style={{ color: isPos ? "#f87171" : "#4ade80", fontWeight: 700 }}>
-                            {isPos ? "+" : ""}{(att.impact_score * 100).toFixed(1)}%
-                          </span>
-                          <span style={{ color: "var(--text-muted)", fontSize: "0.7rem" }}>{att.direction}</span>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
+            {xai&&<ModelSensitivity data={xai}/>}
+            <DecisionMethods data={result.method_evidence}/>
 
             {/* Multi-model Probability Breakdown */}
             {mls && (
@@ -502,9 +505,9 @@ export function DecisionPage() {
                     <div key={mName} style={{ background: "var(--bg)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", padding: "0.5rem", textAlign: "center" }}>
                       <div style={{ fontSize: "0.7rem", color: "var(--text-muted)", fontWeight: 600 }}>{mName}</div>
                       <div style={{ fontSize: "0.95rem", fontWeight: 700, color: mVal.verdict === "Fraud" ? "#f87171" : "#4ade80", margin: "0.15rem 0" }}>
-                        {(mVal.probability * 100).toFixed(1)}%
+                        {formatPercentPoints((mVal.probability * 100), 1)}
                       </div>
-                      <div style={{ fontSize: "0.65rem", color: "var(--text-secondary)" }}>{mVal.verdict} · {mVal.latency_ms.toFixed(1)}ms</div>
+                      <div style={{ fontSize: "0.65rem", color: "var(--text-secondary)" }}>{mVal.verdict} · {formatFixed(mVal.latency_ms, 1)}ms</div>
                     </div>
                   ))}
                 </div>
@@ -519,6 +522,7 @@ export function DecisionPage() {
           </div>
         )}
       </div>
+      {result&&<ReviewExplanation claim={result.submitted_claim} decision={result.decision_audit} source="submitted_form"/>}
     </div>
   )
 }

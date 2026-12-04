@@ -1,10 +1,10 @@
 {
   "archive": "submission/deliverables/Submission_Package.zip",
-  "files": 969,
-  "bytes": 37777998,
-  "sha256": "9f0567133ca43b8b4a112f5be2f9811711991cf6a77c93a3b0c3c968095d552c",
-  "built_at_utc": "2026-12-01T10:49:52.014329+00:00",
+  "files": 1206,
+  "bytes": 39210245,
+  "sha256": "bd4e9ba3c23e4cf673c5360f128befebcf63af9e8511afa49beb4a80ffd0ee68",
+  "built_at_utc": "2026-12-04T05:37:53.321607+00:00",
   "status": "verified",
-  "verified_at_utc": "2026-12-01T10:55:29.221385+00:00",
+  "verified_at_utc": "2026-12-04T05:47:14.804812+00:00",
   "receipt": "submission/results/portable_package_check.json"
 }

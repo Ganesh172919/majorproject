@@ -269,6 +269,8 @@ class DocumentVerifier:
 
         result = {
             "verified": True,
+            "verification_scope": "Local consistency checks against the archived source PDF; issuer authenticity and clinical validity are not assessed.",
+            "source_amount_currency": "dataset units",
             "document_path": str(pdf_path),
             "integrity_score": final_score,
             "risk_flag": risk_flag,

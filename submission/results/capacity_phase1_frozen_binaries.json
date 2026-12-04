@@ -1,0 +1,6 @@
+{
+  "artifacts_checked": 204,
+  "changed_or_missing": [],
+  "scope": "Compared with the previously verified pre-Phase-1 submission archive; all model/preprocessor files and original benchmark PDFs present in that archive.",
+  "baseline_archive_sha256": "9f0567133ca43b8b4a112f5be2f9811711991cf6a77c93a3b0c3c968095d552c"
+}

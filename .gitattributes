@@ -1,0 +1,11 @@
+# PDF cross-reference offsets and serialized model bytes must never undergo
+# whitespace cleanup or line-ending conversion.
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.joblib binary
+*.pt binary
+*.pkl binary
+*.npy binary
+*.npz binary
+*.zip binary

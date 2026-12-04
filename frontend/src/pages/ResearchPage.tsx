@@ -1,6 +1,12 @@
-import React, { useState, useEffect } from "react"
+import { apiFetch as fetch } from "../lib/api"
+import { MajorResearchStudy } from '../components/MajorResearchStudy'
+import { PublicationStudy } from '../components/PublicationStudy'
+import { formatMoney, formatDate, formatPercentPoints } from "../lib/format"
+import { usePlatformConfig } from "../lib/platform"
+import React, { useState, useEffect, useRef } from "react"
 import { useAuth } from "../lib/auth"
 import { SignInRequired } from "../components/AuthPanel"
+import { PublicDataPanel } from "../components/PublicDataPanel"
 
 interface BatchClaim {
   claim_id?: number
@@ -32,6 +38,7 @@ interface BillData {
   icd10_code: string
   line_items: Array<{
     cpt_code: string
+    package_code?: string
     description: string
     quantity: number
     unit_price: number
@@ -47,62 +54,63 @@ const VIVA_QUESTIONS = [
   {
     category: "1. Data Engineering & Imbalance Mitigation",
     q: "Why was ClaimStatus strictly excluded from all training and inference features?",
-    a: "ClaimStatus ('Approved', 'Denied', 'Under Review') is recorded downstream of fraud investigation by adjudicators. Using it as a predictor would constitute severe target leakage, allowing models to achieve artificially perfect scores while failing completely in pre-adjudication deployment."
+    a: "ClaimStatus (Approved, Denied or Pending) is a post-adjudication field. It is excluded from all feature vectors because it is unavailable at claim intake and risks target leakage. Identifiers and the outcome label are excluded too."
   },
   {
     category: "1. Data Engineering & Imbalance Mitigation",
     q: "What is the class imbalance ratio in the dataset, and how is it addressed across paradigms?",
-    a: "The fraud prevalence is approximately 6.0% (~15.7:1 imbalance). In Approach 1, we tune scale_pos_weight=15.67 in XGBoost, use balanced class weights in Logistic Regression and Random Forest, and optimize decision thresholds via Precision-Recall AUC. In Approach 2, PyTorch models use weighted Cross-Entropy or Focal Loss."
+    a: "The workbook has 270 fraud labels and 4,230 legitimate labels: 6% prevalence and approximately 15.7 legitimate rows per fraud row. Training scripts use class weighting where configured. Shared-benchmark model selection uses validation average precision; decision thresholds maximize validation F1. Test labels do not select thresholds."
   },
   {
     category: "1. Data Engineering & Imbalance Mitigation",
     q: "What is the frozen 29-feature transformation contract?",
-    a: "To eliminate feature divergence between Classical ML and Deep Learning, a single scikit-learn ColumnTransformer is fit once on training data (producing 4 standardized numeric features + 25 one-hot encoded categorical indicators = 29 dimensions). All models in Approaches 1 and 2 consume this exact representation."
+    a: "The baseline vector contains three scaled numeric fields, 22 one-hot indicators, Cluster and three date components: 29 dimensions. The intake contract removes the unexplained Cluster field, leaving 28. Preprocessing is fitted only on training rows. Each experimental regime has its own frozen train-fitted artifact."
   },
   {
     category: "2. Approach 1: Classical Machine Learning & XAI",
     q: "Why does Random Forest / XGBoost achieve higher PR-AUC than linear baselines?",
-    a: "Tabular fraud data features complex non-linear feature interactions (such as the conjunction of high claim amounts with low income, or unexpected billing combinations like Adult patients under Pediatrics). Tree-based ensembles naturally partition this space without requiring explicit higher-order polynomial expansion."
+    a: "Trees can recover amount/income thresholds efficiently. A post-hoc depth-two tree matches all 4,500 workbook labels using those two fields. This shortcut helps explain high internal scores; it does not establish clinical fraud detection or how the labels were generated. Amount- and income-removal experiments test this dependence."
   },
   {
     category: "2. Approach 1: Classical Machine Learning & XAI",
     q: "How is Explainable AI (XAI) computed in real-time without latency spikes?",
-    a: "We compute directional feature attributions by comparing the incoming claim's transformed vector against the training cohort's mean baseline vector weighted by model permutation importances. This yields an exact, deterministic waterfall attribution in sub-millisecond time without Monte Carlo sampling delays."
+    a: "The original evaluator uses grouped feature-replacement sensitivity, which is neither SHAP nor a causal explanation. Claim Intelligence separately computes TreeSHAP for the served intake XGBoost model and reports its numerical additivity error. Latency depends on the model and workload and is measured in the execution log."
   },
   {
     category: "3. Approach 2: Deep Learning Architectures",
     q: "How does the Unsupervised Autoencoder detect fraudulent claims?",
-    a: "The Autoencoder is trained exclusively on non-fraudulent (legitimate) claims to compress and reconstruct normal billing patterns. When presented with anomalous claims containing irregular billing conjunctions, its Mean Squared Error (MSE) reconstruction loss spikes above a pre-calibrated 95th percentile threshold (0.1286)."
+    a: "The Autoencoder learns reconstruction on legitimate training claims and uses a fitted validation reconstruction threshold. Its error is an anomaly signal, not a calibrated fraud probability. The legacy held-out fraud F1 is only 0.0299, so the experiment reports its failure rather than treating unusual inputs as proven fraud."
   },
   {
     category: "3. Approach 2: Deep Learning Architectures",
     q: "Why was TabTransformer implemented alongside feedforward MLPs?",
-    a: "TabTransformer maps categorical features into parametric embeddings and processes them through multi-head self-attention mechanisms before concatenating continuous variables. This captures contextual correlations between provider specialty, admission type, and submission channels."
+    a: "This project's TabTransformer-inspired network projects each encoded scalar feature into a token, applies two attention layers, flattens the tokens and uses an MLP head. It consumes the frozen 29-feature vector. It is an experimental comparator, and does not establish superiority over the tree baselines."
   },
   {
     category: "4. Approach 3: Agentic AI & Reasoning Graph",
     q: "What is the architectural role of Agent K in the multi-agent ecosystem?",
-    a: "Agent K operates as an autonomous diagnostic coordinator following the Observe → Act → Reflect paradigm. It executes 7 distinct audit tools, cross-references historical k-nearest training claims, performs counterfactual sensitivity checks when models disagree, and compiles formal SIU investigation dossiers."
+    a: "Agent K follows a bounded tool graph: normalize the claim, score models, apply study rules, retrieve training-only neighbors, compare evidence and attach explanations. Conditional counterfactual checks probe disagreement or borderline cases. Its output routes a claim to human review; it does not adjudicate real insurance claims."
   },
   {
     category: "4. Approach 3: Agentic AI & Reasoning Graph",
     q: "Why are agent tools executed deterministically with SHA-256 audit trails?",
-    a: "In clinical healthcare and insurance compliance, non-deterministic AI decisions can violate HIPAA and regulatory audit mandates. Each agent execution logs precise sub-millisecond latencies, input hash, rule triggers, and immutable audit IDs into a bounded SQLite ledger."
+    a: "Recorded tool inputs, rule codes, model versions and measured timings make a run easier to inspect and reproduce. SQLite is an editable local database, not an immutable or independently notarized ledger. Hashes identify content; they do not certify authenticity, legal compliance or a correct fraud determination."
   },
   {
     category: "5. Production Deployment & Tier-2 Decision Intelligence",
     q: "What happens if OpenRouter API calls experience external network timeouts or rate limits?",
-    a: "The system implements a resilient dual-tier architecture: if external LLM providers return HTTP 429 or 5xx, the gateway instantly falls back to the deterministic Clinical Heuristic Decision Engine in ~0.5ms with zero downtime, producing calibrated adjudications based on medical guidelines."
+    a: "Bounded provider attempts can fall back to labelled local study rules. The response records provider attempts and the fallback reason. A local fallback is not a successful cloud inference or a calibrated clinical decision. Service availability and end-to-end latency still require measurement under load."
   },
   {
     category: "5. Production Deployment & Tier-2 Decision Intelligence",
     q: "How is user authentication enforced across the multi-service topology?",
-    a: "Node.js API Gateway (Port 3000) and FastAPI Webapp (Port 8001) share cryptographically secure HTTP-only cookies (`auth_token`), validating signed session tokens against PBKDF2-hashed credentials in SQLite. Unauthenticated requests to inference routes are rejected with HTTP 401."
+    a: "The browser receives an opaque hf_session token in an HttpOnly cookie. The portal stores its SHA-256 digest and expiry in SQLite; passwords use PBKDF2-SHA256 with 600,000 iterations. The gateway validates sessions through the portal. Invalid sessions return 401; account-service failures must be distinguished from invalid credentials."
   }
 ]
 
 export function ResearchPage() {
-  const [subTab, setSubTab] = useState<"deliverables" | "viva" | "logbook" | "batch" | "billing">("deliverables")
+  const { portal_url: portalUrl } = usePlatformConfig()
+  const [subTab, setSubTab] = useState<"deliverables" | "viva" | "logbook" | "batch" | "billing" | "public-data">("deliverables")
   const [searchViva, setSearchViva] = useState("")
   const [expandedQ, setExpandedQ] = useState<number | null>(null)
   
@@ -118,6 +126,9 @@ export function ResearchPage() {
   const [billData, setBillData] = useState<BillData | null>(null)
   const [billVerifyResult, setBillVerifyResult] = useState<any | null>(null)
   const [billLoading, setBillLoading] = useState(false)
+  const [billChoices, setBillChoices] = useState<Array<{id: number; claim_reference: string; claim_amount: number; ground_truth_label: number}>>([])
+  const [billError, setBillError] = useState<string | null>(null)
+  const billRequest = useRef(0)
 
   const { user } = useAuth()
 
@@ -166,23 +177,26 @@ export function ResearchPage() {
 
   // Load sample bill
   const loadBill = async (id: string | number) => {
+    const sequence = ++billRequest.current
     setBillLoading(true)
+    setBillError(null)
+    setBillData(null)
+    setBillVerifyResult(null)
     setSelectedBillId(id)
     try {
-      const res = await fetch(`/api/benchmark/bills/${id}`)
-      if (res.ok) {
-        const data = await res.json()
-        setBillData(data)
-      }
-      const verifyRes = await fetch(`/api/benchmark/bills/${id}/verify`)
-      if (verifyRes.ok) {
-        const vData = await verifyRes.json()
-        setBillVerifyResult(vData)
-      }
+      const [res, verifyRes] = await Promise.all([
+        fetch(`/api/benchmark/bills/${encodeURIComponent(id)}`),
+        fetch(`/api/benchmark/bills/${encodeURIComponent(id)}/verify`),
+      ])
+      if (!res.ok || !verifyRes.ok) throw new Error('Billing record or verification is unavailable.')
+      const [data, verification] = await Promise.all([res.json(), verifyRes.json()])
+      if (sequence !== billRequest.current) return
+      setBillData(data)
+      setBillVerifyResult(verification)
     } catch {
-      // offline or not found
+      if (sequence === billRequest.current) setBillError('Unable to load this billing record and its document checks.')
     } finally {
-      setBillLoading(false)
+      if (sequence === billRequest.current) setBillLoading(false)
     }
   }
 
@@ -192,6 +206,12 @@ export function ResearchPage() {
     }
     if (subTab === "billing" && !billData) {
       loadBill("BENCH-1001")
+      fetch('/api/benchmark/all').then(async response => {
+        if (!response.ok) throw new Error('Benchmark catalog unavailable')
+        const rows = await response.json()
+        if (!Array.isArray(rows)) throw new Error('Invalid benchmark catalog')
+        setBillChoices(rows)
+      }).catch(() => setBillError('Unable to load the benchmark catalog.'))
     }
   }, [subTab])
 
@@ -209,17 +229,20 @@ export function ResearchPage() {
         <div>
           <h2>Academic Research, IEEE Deliverables & Technical Defense</h2>
           <div style={{ fontSize: "0.85rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
-            IIIT Dharwad · B.Tech Mini-Project 2 · Department of Data Science & Artificial Intelligence
+            IIIT Dharwad · B.Tech Major Project · Department of Data Science & Artificial Intelligence
           </div>
         </div>
       </div>
 
       <p className="page-description">
-        Comprehensive academic portal featuring the peer-reviewed IEEE Transactions manuscript, viva-voce technical defense question bank, weekly engineering milestones, batch portfolio triage, and CMS-1500 hospital bill verification.
+        Internal research manuscript, viva questions, engineering milestones, batch triage and synthetic billing-document checks. Publication, clinical validity and regulatory compliance are not established.
       </p>
 
       {/* Sub-tab navigation */}
+      <MajorResearchStudy />
+      <PublicationStudy />
       <div className="inner-tabs" style={{ marginBottom: "1.5rem" }}>
+        <button className={`inner-tab ${subTab === "public-data" ? "active" : ""}`} onClick={() => setSubTab("public-data")}>Public Data &amp; Validation</button>
         <button
           className={`inner-tab ${subTab === "deliverables" ? "active" : ""}`}
           onClick={() => setSubTab("deliverables")}
@@ -230,7 +253,7 @@ export function ResearchPage() {
           className={`inner-tab ${subTab === "viva" ? "active" : ""}`}
           onClick={() => setSubTab("viva")}
         >
-          🎓 Viva-Voce Defense (61 Q&A)
+          🎓 Viva-Voce Defense ({VIVA_QUESTIONS.length} Q&amp;A)
         </button>
         <button
           className={`inner-tab ${subTab === "logbook" ? "active" : ""}`}
@@ -253,26 +276,27 @@ export function ResearchPage() {
       </div>
 
       {/* ── SubTab 1: Deliverables & IEEE Paper ─────────────────────────── */}
+      {subTab === "public-data" && <PublicDataPanel />}
       {subTab === "deliverables" && (
         <div>
           <div className="grid-2col" style={{ marginBottom: "1.5rem" }}>
             <div className="card">
               <h3 style={{ fontSize: "1.1rem", marginBottom: "0.75rem", display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                <span>📄</span> IEEE Transactions Conference Paper
+                <span>📄</span> Research manuscript (IEEE-style layout)
               </h3>
               <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", lineHeight: "1.5", marginBottom: "1rem" }}>
-                Verified research manuscript in an IEEE-style two-column layout. Reports 32 shared checkpoints, four feature regimes, uncertainty and research limitations, with a synchronized editable Word companion.
+            IEEE-style methods manuscript on matched routing policies and explanation-integrity stress tests. Reports eight policies, fifteen controlled fault families and retained blind spots, with a synchronized editable Word companion. Broader model experiments remain in the project report.
               </p>
               <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
                 <a
-                  href="http://127.0.0.1:8001/?workspace=library&doc=paper"
+                  href={`${portalUrl}/?workspace=library&doc=paper`}
                   className="btn-primary"
                   style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "0.5rem" }}
                 >
                   <span>📄</span> Read IEEE Paper
                 </a>
                 <a
-                  href="http://127.0.0.1:8001/?workspace=library&doc=latex"
+                  href={`${portalUrl}/?workspace=library&doc=latex`}
                   className="btn-secondary"
                   style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "0.5rem" }}
                 >
@@ -286,7 +310,7 @@ export function ResearchPage() {
                 <span>📦</span> Complete Academic Submission Package
               </h3>
               <p style={{ fontSize: "0.85rem", color: "var(--text-secondary)", lineHeight: "1.5", marginBottom: "1rem" }}>
-                Master verifiable archive containing all trained model checkpoints, 150 benchmark billing PDFs, complete LaTeX sources, high-resolution vector figures, and automated verification scripts.
+            Submission archive with shareable project source, model checkpoints, measured reports and reproduction tools. Private claim records are excluded. See its manifest for the exact inventory and exclusions.
               </p>
               <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap" }}>
                 <a
@@ -298,14 +322,14 @@ export function ResearchPage() {
                   <span>📦</span> Download Submission ZIP
                 </a>
                 <a
-                  href="http://127.0.0.1:8001/?workspace=library&doc=report"
+                  href={`${portalUrl}/?workspace=library&doc=report`}
                   className="btn-secondary"
                   style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "0.5rem" }}
                 >
                   <span>📘</span> Read Project Report
                 </a>
                 <a
-                  href="http://127.0.0.1:8001/?workspace=library&doc=presentation"
+                  href={`${portalUrl}/?workspace=library&doc=presentation`}
                   className="btn-secondary"
                   style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "0.5rem" }}
                 >
@@ -322,19 +346,19 @@ export function ResearchPage() {
               <div style={{ padding: "0.75rem", background: "var(--surface-muted)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
                 <div style={{ fontWeight: 600, color: "var(--text-primary)" }}>J. Ganesh (23BDS024)</div>
                 <div style={{ fontSize: "0.8rem", color: "var(--accent)", marginTop: "0.2rem" }}>Approach 1 Lead (Classical ML & XAI)</div>
-                <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>Feature contract, 6 tabular classifiers, cost-sensitive tuning · 36.5% Contribution</div>
+                <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>Feature contract, six tabular classifiers, XAI and manuscript</div>
               </div>
 
               <div style={{ padding: "0.75rem", background: "var(--surface-muted)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
                 <div style={{ fontWeight: 600, color: "var(--text-primary)" }}>M. Jagadeshwar (23BDS033)</div>
                 <div style={{ fontSize: "0.8rem", color: "var(--accent)", marginTop: "0.2rem" }}>Approach 2 & Full-Stack Lead</div>
-                <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>5 PyTorch DL architectures, Node.js API Gateway, React UI · 33.0% Contribution</div>
+                <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>Five PyTorch architectures, Node.js gateway and React interface</div>
               </div>
 
               <div style={{ padding: "0.75rem", background: "var(--surface-muted)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
                 <div style={{ fontWeight: 600, color: "var(--text-primary)" }}>B. Varshith (23BDS011)</div>
                 <div style={{ fontSize: "0.8rem", color: "var(--accent)", marginTop: "0.2rem" }}>Approach 3 Lead (Agentic AI)</div>
-                <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>Agent K reasoning graph, LangGraph pipeline, forensic audit · 30.5% Contribution</div>
+                <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: "0.25rem" }}>Independent agent chain, Agent K workflow and audit traces</div>
               </div>
             </div>
 
@@ -353,7 +377,7 @@ export function ResearchPage() {
               <div>
                 <h3 style={{ fontSize: "1.05rem" }}>Technical Examiner Question Bank</h3>
                 <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                  61 Curated viva-voce questions and rigorous mathematical/architectural defenses.
+                  {VIVA_QUESTIONS.length} questions grounded in the current code and measured evidence.
                 </div>
               </div>
               <input
@@ -371,9 +395,10 @@ export function ResearchPage() {
             {filteredViva.map((item, idx) => {
               const isOpen = expandedQ === idx
               return (
-                <div
+                <button
+                  type="button" aria-expanded={isOpen}
                   key={idx}
-                  className="card"
+                  className="card viva-card"
                   style={{
                     cursor: "pointer",
                     borderLeft: isOpen ? "4px solid var(--accent)" : "4px solid transparent",
@@ -398,7 +423,7 @@ export function ResearchPage() {
                       <strong>Examiner-Ready Answer:</strong> {item.a}
                     </div>
                   )}
-                </div>
+                </button>
               )
             })}
           </div>
@@ -410,7 +435,7 @@ export function ResearchPage() {
         <div className="card">
           <h3 style={{ fontSize: "1.1rem", marginBottom: "0.5rem" }}>📅 Weekly Engineering Milestones (Weeks 1 to 12)</h3>
           <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "1.25rem" }}>
-            Academic progress tracking from project inception to final submission under the guidance of Prof. Ramesh Athe.
+            Proposed teaching and logbook sequence. Dates, hours and individual contributions require confirmation from the students and adviser; this display is not an attendance or completion record.
           </p>
 
           <div style={{ borderLeft: "2px solid var(--border-strong)", paddingLeft: "1.25rem", marginLeft: "0.5rem" }}>
@@ -426,7 +451,7 @@ export function ResearchPage() {
               <div style={{ position: "absolute", left: "-1.65rem", top: "0.2rem", width: "10px", height: "10px", borderRadius: "50%", background: "var(--accent)" }} />
               <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>Weeks 4–6 (Oct 2026): Approach 1 Classical ML & Local XAI</div>
               <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: "0.25rem" }}>
-                Trained 6 tabular classifiers (Random Forest, XGBoost, LightGBM/GB, SVM, Logistic Regression, DenseMLP); implemented sub-millisecond directional XAI waterfall attributions.
+                Six tabular classifiers (Random Forest, XGBoost, histogram gradient boosting, SVM, Logistic Regression and DenseMLP); measured feature sensitivity explanations. Timing depends on operation and host load.
               </div>
             </div>
 
@@ -434,7 +459,7 @@ export function ResearchPage() {
               <div style={{ position: "absolute", left: "-1.65rem", top: "0.2rem", width: "10px", height: "10px", borderRadius: "50%", background: "var(--accent)" }} />
               <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>Weeks 7–9 (Late Oct 2026): Approach 2 Deep Learning & PyTorch</div>
               <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: "0.25rem" }}>
-                Architected 5 PyTorch networks (MLP, ResidualMLP, CNN1D, TabTransformer, Autoencoder); calibrated 95th percentile reconstruction threshold (0.1286) for unsupervised anomaly detection.
+                Implemented 5 PyTorch comparators (MLP, ResidualMLP, CNN1D, TabTransformer-inspired network and Autoencoder). The Autoencoder uses a fitted reconstruction threshold and is not a calibrated fraud classifier.
               </div>
             </div>
 
@@ -442,7 +467,7 @@ export function ResearchPage() {
               <div style={{ position: "absolute", left: "-1.65rem", top: "0.2rem", width: "10px", height: "10px", borderRadius: "50%", background: "var(--accent)" }} />
               <div style={{ fontWeight: 700, fontSize: "0.9rem" }}>Weeks 10–12 (Nov 2026): Approach 3 Agentic AI, Tier-2 LLM & Master Package</div>
               <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)", marginTop: "0.25rem" }}>
-                Built 6-Agent LangGraph pipeline and Agent K 7-tool investigation with counterfactual analysis; integrated OpenRouter Tier-2 decision model with clinical fallback; packaged 23.25 MB master submission.
+                Independent six-stage rule pipeline and Agent K seven-tool investigation with counterfactual sensitivity; optional structured cloud evidence with labelled local review; portable submission archive with an external checksum and manifest.
               </div>
             </div>
           </div>
@@ -455,9 +480,9 @@ export function ResearchPage() {
           <div className="card" style={{ marginBottom: "1rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "1rem" }}>
               <div>
-                <h3 style={{ fontSize: "1.05rem" }}>Adjudication Portfolio Triage (20 Benchmark Claims)</h3>
+                <h3 style={{ fontSize: "1.05rem" }}>Study Portfolio Triage (20 Benchmark Claims)</h3>
                 <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
-                  Simultaneous batch inference across multiple claims for operational hospital workflow demonstration.
+                  Synthetic benchmark inputs and uncalibrated scores support human review. No output approves payment or establishes fraud.
                 </div>
               </div>
               <div style={{ display: "flex", gap: "0.5rem" }}>
@@ -509,15 +534,19 @@ export function ResearchPage() {
                     ? evalResult.risk_score * 100
                     : null
                   const isHighRisk = score !== null && score >= 50
-                  const verdictText = evalResult?.verdict ?? (isHighRisk ? "HIGH RISK" : "APPROVED")
+                  const policyCode = evalResult?.verdict
+                  const verdictText = score === null ? "Unavailable"
+                    : policyCode === "APPROVED" ? "Routine human review"
+                    : policyCode === "ESCALATED_TO_SIU" ? "Specialist human review"
+                    : "Manual human review"
                   return (
                     <tr key={idx}>
                       <td style={{ fontWeight: 600 }}>{claim.claim_reference ?? `CLM-${claim.claim_id ?? idx + 1}`}</td>
                       <td>{claim.ClaimType}</td>
                       <td>{claim.ProviderSpecialty}</td>
-                      <td>${claim.ClaimAmount?.toLocaleString()}</td>
+                      <td>{formatMoney(claim.ClaimAmount)}</td>
                       <td>{claim.PatientAge}y</td>
-                      <td>${claim.PatientIncome?.toLocaleString()}</td>
+                      <td>{formatMoney(claim.PatientIncome)}</td>
                       <td>{claim.ClaimSubmissionMethod}</td>
                       <td>
                         <span className={`badge ${claim.ground_truth === "Fraud" ? "badge-fraud" : "badge-legit"}`}>
@@ -528,14 +557,14 @@ export function ResearchPage() {
                         <td>
                           {score !== null ? (
                             <span style={{ fontWeight: 700, color: isHighRisk ? "var(--danger)" : "var(--success)" }}>
-                              {score.toFixed(1)}%
+                              {formatPercentPoints(score, 1)}
                             </span>
                           ) : "—"}
                         </td>
                       )}
                       {batchResults && (
                         <td>
-                          <span className={`badge ${isHighRisk ? "badge-fraud" : "badge-legit"}`}>
+                          <span title={policyCode ? `Study policy code: ${policyCode}` : undefined} className={`badge ${isHighRisk ? "badge-fraud" : "badge-legit"}`}>
                             {verdictText}
                           </span>
                         </td>
@@ -553,27 +582,23 @@ export function ResearchPage() {
       {subTab === "billing" && (
         <div>
           <div className="card" style={{ marginBottom: "1rem" }}>
-            <h3 style={{ fontSize: "1.05rem", marginBottom: "0.5rem" }}>🏥 Hospital Invoicing & CMS-1500 / UB-04 Audit Verification</h3>
+            <h3 style={{ fontSize: "1.05rem", marginBottom: "0.5rem" }}>🏥 Hospital bill and claim form comparison</h3>
             <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "1rem" }}>
-              150 Paired benchmark billing documents with clinical line items, CPT procedure codes, and digital anti-tampering verification.
+              Synthetic demonstration documents. Line items and INR PDFs are illustrative allocations of the tabular total. Verification checks the unchanged archived source PDF. A checksum identifies file bytes; it does not prove authenticity or clinical validity.
             </p>
+            {billError && <p role="alert">{billError}</p>}
+            <label htmlFor="benchmark-bill">Benchmark bill</label>
+            <select id="benchmark-bill" className="form-select" value={selectedBillId} onChange={event => void loadBill(event.target.value)}>
+              {billChoices.map(sample => <option key={sample.id} value={sample.claim_reference}>{sample.claim_reference} · {formatMoney(sample.claim_amount)}</option>)}
+            </select>
 
             <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
               <span style={{ fontSize: "0.85rem", fontWeight: 600 }}>Select Benchmark Bill:</span>
-              {[
-                { id: "BENCH-1001", ref: "BENCH-1001", type: "Legit", spec: "Cardiology", amount: "$9,074" },
-                { id: "BENCH-1002", ref: "BENCH-1002", type: "Fraud", spec: "Pediatrics", amount: "$8,719" },
-                { id: "BENCH-1003", ref: "BENCH-1003", type: "Legit", spec: "Pediatrics", amount: "$504" },
-                { id: "BENCH-1004", ref: "BENCH-1004", type: "Legit", spec: "Cardiology", amount: "$3,332" },
-                { id: "BENCH-1005", ref: "BENCH-1005", type: "Fraud", spec: "Oncology", amount: "$9,973" },
-                { id: "BENCH-1006", ref: "BENCH-1006", type: "Fraud", spec: "Cardiology", amount: "$8,243" },
-                { id: "BENCH-1007", ref: "BENCH-1007", type: "Fraud", spec: "Cardiology", amount: "$9,071" },
-                { id: "BENCH-1008", ref: "BENCH-1008", type: "Legit", spec: "Pediatrics", amount: "$3,570" },
-              ].map(sample => (
+              {billChoices.slice(0, 8).map(sample => (
                 <button
                   key={sample.id}
-                  onClick={() => loadBill(sample.id)}
-                  className={`inner-tab ${selectedBillId === sample.id ? "active" : ""}`}
+                  onClick={() => loadBill(sample.claim_reference)}
+                  className={`inner-tab ${selectedBillId === sample.claim_reference ? "active" : ""}`}
                   style={{
                     padding: "0.35rem 0.65rem",
                     fontSize: "0.8rem",
@@ -582,18 +607,18 @@ export function ResearchPage() {
                     gap: "0.35rem"
                   }}
                 >
-                  <span style={{ fontWeight: 600 }}>{sample.ref}</span>
+                  <span style={{ fontWeight: 600 }}>{sample.claim_reference}</span>
                   <span style={{
                     fontSize: "0.68rem",
                     padding: "0.1rem 0.35rem",
                     borderRadius: "4px",
-                    background: sample.type === "Fraud" ? "rgba(239, 68, 68, 0.15)" : "rgba(34, 197, 94, 0.15)",
-                    color: sample.type === "Fraud" ? "#ef4444" : "#22c55e",
+                    background: "var(--bg-raised)",
+                    color: "var(--text-secondary)",
                     fontWeight: 600
                   }}>
-                    {sample.type}
+                    {sample.ground_truth_label === 1 ? 'Fraud benchmark label' : 'Legitimate benchmark label'}
                   </span>
-                  <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{sample.amount}</span>
+                  <span style={{ fontSize: "0.72rem", color: "var(--text-muted)" }}>{formatMoney(sample.claim_amount)}</span>
                 </button>
               ))}
             </div>
@@ -611,18 +636,18 @@ export function ResearchPage() {
                   </div>
                   <div style={{ textAlign: "right", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "0.4rem" }}>
                     <div style={{ fontSize: "1.2rem", fontWeight: 700, color: "var(--accent)" }}>
-                      ${billData.total_billed?.toLocaleString()}
+                      {formatMoney(billData.total_billed)}
                     </div>
                     <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
                       <span style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>
                         Claim Ref: <code>{billData.claim_reference}</code>
                       </span>
                       <a
-                        href={`http://127.0.0.1:8001/?workspace=library&doc=bill-${encodeURIComponent(selectedBillId)}`}
+                        href={`/api/benchmark/bills/${encodeURIComponent(selectedBillId)}/pdf`}
                         className="btn btn-secondary"
                         style={{ fontSize: "0.75rem", padding: "0.25rem 0.6rem" }}
                       >
-                        📄 View bill PDF
+                        📄 Download INR bill
                       </a>
                     </div>
                   </div>
@@ -632,7 +657,7 @@ export function ResearchPage() {
                   <table>
                     <thead>
                       <tr>
-                        <th>CPT Code</th>
+                        <th>Procedure / package code</th>
                         <th>Description</th>
                         <th>Qty</th>
                         <th>Unit Price</th>
@@ -642,11 +667,11 @@ export function ResearchPage() {
                     <tbody>
                       {billData.line_items?.map((item, i) => (
                         <tr key={i}>
-                          <td><code>{item.cpt_code}</code></td>
+                          <td><code>{item.package_code ?? item.cpt_code}</code></td>
                           <td>{item.description}</td>
                           <td>{item.quantity}</td>
-                          <td>${item.unit_price?.toLocaleString()}</td>
-                          <td style={{ fontWeight: 600 }}>${item.total?.toLocaleString()}</td>
+                          <td>{formatMoney(item.unit_price)}</td>
+                          <td style={{ fontWeight: 600 }}>{formatMoney(item.total)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -654,53 +679,53 @@ export function ResearchPage() {
                 </div>
 
                 <div style={{ marginTop: "1rem", fontSize: "0.75rem", color: "var(--text-muted)", wordBreak: "break-all" }}>
-                  <strong>SHA-256 Tamper Hash:</strong> <code>{billData.tamper_hash}</code>
+                  <strong>Archived source PDF SHA-256:</strong> <code>{billData.tamper_hash}</code>
                 </div>
               </div>
 
               {/* Verification Panel */}
               <div className="result-panel">
                 <div className="result-verdict">
-                  <div className={`verdict-icon ${billData.is_flagged ? "verdict-fraud" : "verdict-legit"}`}>
-                    {billData.is_flagged ? "⚠️" : "🛡️"}
+                  <div className="verdict-icon">
+                    🔎
                   </div>
                   <div>
-                    <div className="verdict-label">Document Integrity</div>
-                    <div className={`verdict-value ${billData.is_flagged ? "verdict-fraud-text" : "verdict-legit-text"}`}>
-                      {billData.is_flagged ? "Anomalies Detected" : "Audit Verified"}
+                    <div className="verdict-label">Document-to-claim comparison</div>
+                    <div className="verdict-value">
+                      {!billVerifyResult?.verified ? 'Not verified' : billVerifyResult.discrepancies_count > 0 ? 'Discrepancies found' : 'Parsed fields consistent'}
                     </div>
                   </div>
                 </div>
 
                 <div className="result-meta">
                   <div className="result-meta-row">
-                    <span className="result-meta-key">Arithmetic Check</span>
+                    <span className="result-meta-key">Study consistency score</span>
                     <span className="result-meta-value">
-                      {billVerifyResult?.arithmetic_valid ? "✅ Passed" : "⚠️ Discrepancy"}
+                      {typeof billVerifyResult?.integrity_score === 'number' ? `${billVerifyResult.integrity_score} / 100` : 'Unavailable'}
                     </span>
                   </div>
                   <div className="result-meta-row">
-                    <span className="result-meta-key">Duplicate Lines</span>
+                    <span className="result-meta-key">Measured field discrepancies</span>
                     <span className="result-meta-value">
-                      {billVerifyResult?.has_duplicates ? "⚠️ Duplicates Found" : "✅ None"}
+                      {billVerifyResult?.verified ? billVerifyResult.discrepancies_count : 'Unavailable'}
                     </span>
                   </div>
                   <div className="result-meta-row">
-                    <span className="result-meta-key">Coding Upgrades</span>
+                    <span className="result-meta-key">Arithmetic, duplicates and coding</span>
                     <span className="result-meta-value">
-                      {billVerifyResult?.upcoding_risk ? "⚠️ High Risk" : "✅ Within Norm"}
+                      Not assessed by this endpoint
                     </span>
                   </div>
                 </div>
 
-                {billData.anomaly_notes?.length > 0 && (
+                {billVerifyResult?.discrepancies?.length > 0 && (
                   <div style={{ marginTop: "1rem" }}>
                     <div style={{ fontSize: "0.78rem", fontWeight: 700, color: "var(--danger)", marginBottom: "0.4rem" }}>
-                      Detected Billing Anomalies:
+                      Measured document discrepancies:
                     </div>
                     <ul style={{ fontSize: "0.8rem", color: "var(--text-secondary)", paddingLeft: "1.2rem", margin: 0 }}>
-                      {billData.anomaly_notes.map((note, i) => (
-                        <li key={i}>{note}</li>
+                      {billVerifyResult.discrepancies.map((finding: {description?: string; field?: string}, i: number) => (
+                        <li key={i}>{finding.field}: {finding.description || 'Extraction unavailable'}</li>
                       ))}
                     </ul>
                   </div>
